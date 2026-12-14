@@ -9,5 +9,5 @@ window.CHE_SETTINGS = {
   "showCheckValues": false,
   "gating": {},
   "labs": {},
-  "hubUrl": ""
+  "hubUrl": "https://script.google.com/macros/s/AKfycbxkC2J410QqeFZbYeNRrWb7VpGg3wbxhEf-1iEw5mNEpK23p3h8AxkxNWqhLLSTeFpD/exec"
 };
