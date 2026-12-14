@@ -179,14 +179,14 @@ footer{border-top:1px solid var(--line)}
 <ol class="steps">
 <li>Select Tank A, a Rushton turbine and water. Run a dry-run friction check at three speeds.</li>
 <li>Record torque at six or more speeds between 150 and 600 rpm. Inject tracer at three of those speeds.</li>
-<li>Choose a base speed N<sub>A</sub> (400 rpm is suggested). Using D<sub>B</sub>/D<sub>A</sub> = 2.25, calculate N<sub>B</sub> for constant P/V, constant tip speed, constant Re and constant N.</li>
+<li>Choose a base speed N<sub>A</sub> (400 rpm is suggested). Using D<sub>B</sub>/D<sub>A</sub> = 2.25, calculate N<sub>B</sub> for constant W/V, constant tip speed, constant Re and constant N.</li>
 <li>Switch to Tank B. Do a friction check, then run each N<sub>B</sub> you can reach: record torque and inject tracer at each.</li>
 <li>Repeat steps 2 to 4 with the pitched-blade turbine.</li>
 </ol>
 </div>
 <div class="card">
 <h3>What to compare</h3>
-<p style="margin:0">For each rule, tabulate P/V, tip speed πND, Re and θ<sub>95</sub> in both tanks. Explain why some rules cannot be run in Tank B, and which rule you would recommend for a blending duty.</p>
+<p style="margin:0">For each rule, tabulate W/V, tip speed πND, Re and θ<sub>95</sub> in both tanks. Explain why some rules cannot be run in Tank B, and which rule you would recommend for a blending duty.</p>
 </div>
 </div>
 </template>
@@ -206,7 +206,7 @@ footer{border-top:1px solid var(--line)}
 </div>
 <div class="card">
 <h3>Reduce the data</h3>
-<p style="margin:0">P = 2πN(Γ − Γ<sub>dry</sub>), Np = P/(ρN³D⁵), Re = ρND²/μ, with N in rev/s. Plot Np against Re on log–log axes and compare with the published curves in Coulson and Richardson Vol. 1A.</p>
+<p style="margin:0">W = 2πN(Γ − Γ<sub>dry</sub>), Np = W/(ρN³D⁵), Re = ρND²/μ, with N in rev/s. Plot Np against Re on log–log axes and compare with the published curves in Coulson and Richardson Vol. 1A.</p>
 </div>
 </div>
 </template>
@@ -238,7 +238,7 @@ footer{border-top:1px solid var(--line)}
 <ol class="steps">
 <li>Table of geometric ratios for both tanks, showing geometric similarity.</li>
 <li>Np against Re for Tank A and Tank B on one log–log plot.</li>
-<li>Table of N<sub>B</sub>, P/V, tip speed, Re and θ<sub>95</sub> for each scale-up rule.</li>
+<li>Table of N<sub>B</sub>, W/V, tip speed, Re and θ<sub>95</sub> for each scale-up rule.</li>
 <li>Discussion: which rule keeps kinematic or dynamic similarity, the cost of each in power, and your recommendation.</li>
 </ol></div>
 <div class="card"><h3>Lab 2: Flow patterns and power</h3>
@@ -478,7 +478,7 @@ requestAnimationFrame(frame);
 // ---------- quizzes ----------
 const PRE=[
 {q:"In the laminar regime (Re below about 10) the power number varies as",o:["K<sub>p</sub>/Re", "a constant", "Re", "Re<sup>0.5</sup>"],a:0,w:"Slope −1 on log–log axes."},
-{q:"In laminar flow the power drawn is",o:["proportional to density", "independent of liquid density", "proportional to Re²", "zero"],a:1,w:"P = K<sub>p</sub>μN²D³."},
+{q:"In laminar flow the power drawn is",o:["proportional to density", "independent of liquid density", "proportional to Re²", "zero"],a:1,w:"W = K<sub>p</sub>μN²D³."},
 {q:"Baffles are fitted to stop",o:["the impeller from turning", "heat loss", "solid-body swirl and vortexing", "the tracer from mixing"],a:2,w:"They turn tangential flow into axial and radial circulation and raise the power draw."},
 {q:"A Rushton turbine is",o:["an axial-flow impeller with one loop", "a close-clearance anchor", "a propeller", "a radial-flow impeller with two circulation loops"],a:3,w:"Its jet hits the wall and splits above and below the impeller."},
 {q:"A pitched-blade turbine or marine propeller produces",o:["axial flow, with a single circulation loop", "radial flow with two loops", "no circulation", "only swirl"],a:0,w:"They pump down the axis and up the walls."},

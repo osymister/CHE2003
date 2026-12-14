@@ -31,5 +31,5 @@ body{margin:0;color:var(--ink);font:17px/1.55 "Times New Roman",Times,"Liberatio
 .manual .pg{text-align:right;color:var(--mute);font-size:14px;margin-top:30px}
 .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px}
 .frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
-@media (max-width:700px){.manual{padding:28px 20px 40px}body{font-size:16px}.manual .eq{padding:0 30px}}
+@media (max-width:700px){.manual{padding:28px 20px 40px}body{font-size:16px}.manual .eq{padding:0 30px;overflow-x:auto}.manual .spec{grid-template-columns:1fr;gap:0;margin-left:0}.manual .spec>span:nth-child(odd){font-weight:600;margin-top:8px}.manual table{display:block;overflow-x:auto}}
 @media print{html{background:#fff}.manual{box-shadow:none;max-width:none;padding:0}@page{margin:22mm 20mm}}

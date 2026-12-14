@@ -213,8 +213,8 @@ textarea{width:100%;min-height:120px;font:13px "IBM Plex Mono",monospace;backgro
  <div class="out" id="filOut"></div>
  <details><summary>What your report should cover (outcomes 2.5 to 2.8)</summary>
   <ul>
-   <li>Clean water flux for each membrane and the membrane resistance R<sub>m</sub> = Δp/(μJ).</li>
-   <li>Normal flow: plot t/V against V, get the specific cake resistance α from the slope (μαc/2A²Δp) and R<sub>m</sub> from the intercept. Repeat at two pressures and comment on cake compressibility.</li>
+   <li>Clean water flux for each membrane and the membrane resistance R<sub>m</sub> = ΔP/(μJ).</li>
+   <li>Normal flow: plot t/V against V, get the specific cake resistance α from the slope (μαc/2A²ΔP) and R<sub>m</sub> from the intercept. Repeat at two pressures and comment on cake compressibility.</li>
    <li>Flux (L m⁻² h⁻¹) against time for normal and crossflow at the same pressure and feed. Explain the difference (outcome 2.6).</li>
    <li>Crossflow: flux against TMP at two crossflow velocities. Find where flux stops rising with pressure.</li>
    <li>Recovery = V<sub>permeate</sub>/V<sub>feed</sub> and concentration factor = V<sub>feed</sub>/V<sub>retentate</sub> for each run; rejection from turbidity (outcome 2.8).</li>
@@ -263,7 +263,7 @@ textarea{width:100%;min-height:120px;font:13px "IBM Plex Mono",monospace;backgro
    <li><b>Selective settling and pipette sampling:</b> lognormal silica flour (d₅₀ about 22 µm, σ<sub>g</sub> about 2.0, ρ = 2650 kg/m³), Stokes' law. The fraction left at 200 mm depth is the mass fraction with u<sub>t</sub> &lt; h/t.</li>
    <li><b>Tank hydraulics:</b> 800 × 200 × 250 mm tank (40 L). Residence time distribution is a short-circuit stream plus a delayed tanks-in-series main stream, with stagnant (dead) volume. No baffle: about 20% short circuit, 30% dead volume, N<sub>s</sub> ≈ 2.5. Baffle: about 5% short circuit, 13% dead volume, N<sub>s</sub> ≈ 5. Short-circuiting grows with flow rate. Conductivity = background + 1850 µS/cm per g/L NaCl.</li>
    <li><b>Settling efficiency:</b> each fluid element with residence time t removes particles with u<sub>t</sub>t ≥ H, integrated over the tank's own RTD and the feed size distribution, so the efficiency follows from the tracer result. Ideal Hazen removal is shown in the check for comparison.</li>
-   <li><b>Filtration:</b> resistances in series, J = Δp/μ(R<sub>m</sub> + R<sub>c</sub> + R<sub>p</sub>). Compressible cake α = α₀Δp^0.45. Crossflow deposition stops at a film-theory limiting flux k<sub>m</sub>ln(c<sub>g</sub>/c<sub>b</sub>) with k<sub>m</sub> ∝ u^0.8. Passage of fines through the membrane falls as the cake builds.</li>
+   <li><b>Filtration:</b> resistances in series, J = ΔP/μ(R<sub>m</sub> + R<sub>c</sub> + R<sub>p</sub>). Compressible cake α = α₀ΔP^0.45. Crossflow deposition stops at a film-theory limiting flux k<sub>m</sub>ln(c<sub>g</sub>/c<sub>b</sub>) with k<sub>m</sub> ∝ u^0.8. Passage of fines through the membrane falls as the cake builds.</li>
    <li><b>Falling particles:</b> Haider and Levenspiel (1989) drag correlation with sphericity, a wall-effect factor, ±0.08 s hand-timing error and small particle-to-particle variation.</li>
   </ul>
  </details>
@@ -614,7 +614,7 @@ function drawFil(a,p){
   s+=`<line x1="240" x2="470" y1="151" y2="151" stroke="var(--blue)" stroke-width="3" stroke-dasharray="3 3"/><rect x="242" y="153" width="226" height="17" fill="var(--water)" fill-opacity=".25"/>`;
   for(let i=0;i<5;i++)s+=`<path d="M${270+i*40} 140h18l-5 -4M${288+i*40} 140l-5 4" stroke="var(--ink)" fill="none" stroke-width="1.5"/>`;
   s+=`<path d="M470 140H540V60H80V96" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M532 92L548 108M548 92L532 108" stroke="var(--ink)" stroke-width="3"/><text x="552" y="104">Retentate valve</text><text x="250" y="52">Retentate returns to tank</text>`;
-  for(const [x,l] of [[240,'p in'],[470,'p out']])s+=`<line x1="${x}" x2="${x}" y1="128" y2="104" stroke="var(--ink)" stroke-width="2"/><circle cx="${x}" cy="94" r="11" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${x+16}" y="92">${l}</text>`;
+  for(const [x,l] of [[240,'P in'],[470,'P out']])s+=`<line x1="${x}" x2="${x}" y1="128" y2="104" stroke="var(--ink)" stroke-width="2"/><circle cx="${x}" cy="94" r="11" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${x+16}" y="92">${l}</text>`;
   s+=`<text x="300" y="122" class="ro">TMP ${fx(+o.p,2)} bar</text><text x="480" y="168">Membrane ${o.pore} µm</text>`;
   s+=`<path d="M355 172V240" fill="none" stroke="var(--water)" stroke-width="3"/>`;
   const bh=Math.min(34,34*vol/Vf);s+=`<path d="M315 248V286H395V248" fill="none" stroke="var(--ink)" stroke-width="2"/><rect x="316" y="${286-bh}" width="78" height="${bh}" fill="var(--water)" fill-opacity=".4"/><rect x="300" y="286" width="110" height="8" fill="var(--ink)"/>`;

@@ -24,13 +24,13 @@
 
 <h2>Theory</h2>
 <p>The parameter that decides whether flow is laminar or turbulent is the Reynolds number</p>
-<div class="eq">Re = <span class="frac"><span>ρ<i>uD</i></span><span>μ</span></span> = <span class="frac"><span><i>uD</i></span><span>ν</span></span>, &nbsp;&nbsp; <i>u</i> = <span class="frac"><span><i>Q</i></span><span><i>A</i></span></span> <span class="n">(1)</span></div>
-<p>where <i>D</i> is the pipe diameter, <i>u</i> the mean velocity, μ the absolute viscosity and ν = μ/ρ the kinematic viscosity. ν falls by about 2 % per °C near room temperature, so the water temperature must be recorded through the run.</p>
+<div class="eq">Re = <span class="frac"><span>ρ<i>VD</i></span><span>μ</span></span> = <span class="frac"><span><i>VD</i></span><span>ν</span></span>, &nbsp;&nbsp; <i>V</i> = <span class="frac"><span><i>Q</i></span><span><i>A</i></span></span> <span class="n">(1)</span></div>
+<p>where <i>D</i> is the pipe diameter, <i>V</i> the mean velocity, μ the absolute viscosity and ν = μ/ρ the kinematic viscosity. ν falls by about 2 % per °C near room temperature, so the water temperature must be recorded through the run.</p>
 <p>With <b>increasing</b> flow, the Re at which laminar flow breaks down depends on how carefully disturbances in the supply are removed; in a quiet system laminar flow can persist well above Re = 2000. With <b>decreasing</b> flow, the change from turbulent back to laminar is much less sensitive to disturbances and happens at about Re = 2000. That is why readings are taken with the flow falling. In the transition zone the flow switches between laminar and turbulent (intermittent puffs), and because turbulent flow has a higher loss the manometer jumps between two levels.</p>
 <p>In fully developed laminar flow the head loss is proportional to velocity. Poiseuille's equation gives the hydraulic gradient</p>
-<div class="eq"><i>i</i> = <span class="frac"><span><i>h</i><sub>f</sub></span><span><i>L</i></span></span> = <span class="frac"><span>32ν<i>u</i></span><span><i>gD</i>²</span></span> <span class="n">(2)</span></div>
-<p>For a measured flow rate <i>u</i> ∝ <i>Q</i>/<i>D</i>², so <i>i</i> ∝ <i>Q</i>/<i>D</i>⁴: a small error in the assumed bore gives a large error in the predicted gradient. In turbulent flow <i>h</i><sub>f</sub> ∝ <i>u</i><sup><i>n</i></sup>, with <i>n</i> about 1.75 for smooth pipes and 2.0 for very rough pipes or high Re. On a graph of log <i>i</i> against log <i>u</i> the laminar points have a slope of 1 and the turbulent points a slope of <i>n</i>. The Darcy equation, written with the <b>Fanning friction factor</b> <i>f</i>, is</p>
-<div class="eq"><i>h</i><sub>f</sub> = <span class="frac"><span>4<i>fLu</i>²</span><span>2<i>gD</i></span></span>, &nbsp;&nbsp; <i>i</i> = <span class="frac"><span>4<i>fu</i>²</span><span>2<i>gD</i></span></span> <span class="n">(3)</span></div>
+<div class="eq"><i>i</i> = <span class="frac"><span><i>h</i><sub>f</sub></span><span><i>L</i></span></span> = <span class="frac"><span>32ν<i>V</i></span><span><i>gD</i>²</span></span> <span class="n">(2)</span></div>
+<p>For a measured flow rate <i>V</i> ∝ <i>Q</i>/<i>D</i>², so <i>i</i> ∝ <i>Q</i>/<i>D</i>⁴: a small error in the assumed bore gives a large error in the predicted gradient. In turbulent flow <i>h</i><sub>f</sub> ∝ <i>V</i><sup><i>n</i></sup>, with <i>n</i> about 1.75 for smooth pipes and 2.0 for very rough pipes or high Re. On a graph of log <i>i</i> against log <i>V</i> the laminar points have a slope of 1 and the turbulent points a slope of <i>n</i>. The Darcy equation, written with the <b>Fanning friction factor</b> <i>f</i>, is</p>
+<div class="eq"><i>h</i><sub>f</sub> = <span class="frac"><span>4<i>fLV</i>²</span><span>2<i>gD</i></span></span>, &nbsp;&nbsp; <i>i</i> = <span class="frac"><span>4<i>fV</i>²</span><span>2<i>gD</i></span></span> <span class="n">(3)</span></div>
 <p>Equating (2) and (3) for laminar flow gives</p>
 <div class="eq"><i>f</i> = <span class="frac"><span>16</span><span>Re</span></span> <span class="n">(4)</span></div>
 <p>In turbulent flow <i>f</i> has to be found by experiment; it falls slowly as Re rises. Two correlations for smooth pipes are</p>
@@ -71,15 +71,15 @@
 
 <h2>Treatment of Results</h2>
 <ol class="alpha">
- <li data-l="a">Tabulate for both parts: quantity, time, <i>h</i><sub>1</sub>, <i>h</i><sub>2</sub>, temperature, <i>u</i>, log <i>u</i>, <i>i</i>, log <i>i</i>, <i>f</i>, log <i>f</i>, Re, log Re.</li>
- <li data-l="b">Plot <i>i</i> against <i>u</i> for Part A. Identify the transition point and the critical Re, and compare the laminar slope with 32ν/(<i>gD</i>²).</li>
- <li data-l="c">Plot log <i>i</i> against log <i>u</i> for both parts. Find the two slopes and the critical Re from their intersection.</li>
+ <li data-l="a">Tabulate for both parts: quantity, time, <i>h</i><sub>1</sub>, <i>h</i><sub>2</sub>, temperature, <i>V</i>, log <i>V</i>, <i>i</i>, log <i>i</i>, <i>f</i>, log <i>f</i>, Re, log Re.</li>
+ <li data-l="b">Plot <i>i</i> against <i>V</i> for Part A. Identify the transition point and the critical Re, and compare the laminar slope with 32ν/(<i>gD</i>²).</li>
+ <li data-l="c">Plot log <i>i</i> against log <i>V</i> for both parts. Find the two slopes and the critical Re from their intersection.</li>
  <li data-l="d">Plot log <i>f</i> against log Re with the lines <i>f</i> = 16/Re and <i>f</i> = 0.079/Re<sup>¼</sup>.</li>
  <li data-l="e">State whether Poiseuille's equation is verified, and discuss the main sources of error.</li>
 </ol>
 
 <h2>Properties of Water</h2>
-<table><thead><tr><th>T (°C)</th><th>ρ (kg/m³)</th><th>μ (mPa·s)</th><th>ν (10⁻⁶ m²/s)</th></tr></thead><tbody>
+<table><thead><tr><th>θ (°C)</th><th>ρ (kg/m³)</th><th>μ (mPa·s)</th><th>ν (10⁻⁶ m²/s)</th></tr></thead><tbody>
 <tr><td>20</td><td>998.2</td><td>1.0017</td><td>1.0035</td></tr>
 <tr><td>22</td><td>997.8</td><td>0.9548</td><td>0.9569</td></tr>
 <tr><td>24</td><td>997.3</td><td>0.9111</td><td>0.9136</td></tr>

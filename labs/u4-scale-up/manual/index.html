@@ -24,14 +24,14 @@
 <h2>Theory</h2>
 <h3>Power number and Reynolds number</h3>
 <p>The power drawn by an impeller of diameter <i>D</i> turning at <i>N</i> rev/s in a liquid of density ρ and viscosity μ is correlated with two dimensionless groups, the <b>power number</b> and the <b>impeller Reynolds number</b>:</p>
-<div class="eq">Np = <span class="frac"><span><i>P</i></span><span>ρ<i>N</i>³<i>D</i>⁵</span></span>, &nbsp;&nbsp; Re = <span class="frac"><span>ρ<i>ND</i>²</span><span>μ</span></span> <span class="n">(1)</span></div>
+<div class="eq">Np = <span class="frac"><span><i>W</i></span><span>ρ<i>N</i>³<i>D</i>⁵</span></span>, &nbsp;&nbsp; Re = <span class="frac"><span>ρ<i>ND</i>²</span><span>μ</span></span> <span class="n">(1)</span></div>
 <p>The length scale is the impeller diameter <i>D</i> and the velocity scale is <i>ND</i>. The power is found from the shaft torque Γ, less the bearing friction torque Γ<sub>dry</sub> measured with the tank empty:</p>
-<div class="eq"><i>P</i> = 2π<i>N</i> (Γ − Γ<sub>dry</sub>) <span class="n">(2)</span></div>
+<div class="eq"><i>W</i> = 2π<i>N</i> (Γ − Γ<sub>dry</sub>) <span class="n">(2)</span></div>
 <p>On a log–log plot of Np against Re each impeller gives its own <b>power curve</b>:</p>
 <ul>
- <li><b>Laminar</b> (Re below about 10): Np = <i>K</i><sub>p</sub>/Re, a slope of −1. Then <i>P</i> = <i>K</i><sub>p</sub>μ<i>N</i>²<i>D</i>³, independent of density.</li>
+ <li><b>Laminar</b> (Re below about 10): Np = <i>K</i><sub>p</sub>/Re, a slope of −1. Then <i>W</i> = <i>K</i><sub>p</sub>μ<i>N</i>²<i>D</i>³, independent of density.</li>
  <li><b>Transitional</b> (about 10 to 10⁴): Np changes gradually.</li>
- <li><b>Turbulent</b> (Re above about 10⁴, baffled tank): Np is constant, so <i>P</i> ∝ ρ<i>N</i>³<i>D</i>⁵. Typical values are 5.0 for a six-blade Rushton turbine, about 1.3 for a 45° four-blade pitched-blade turbine and about 0.35 for a three-blade marine propeller.</li>
+ <li><b>Turbulent</b> (Re above about 10⁴, baffled tank): Np is constant, so <i>W</i> ∝ ρ<i>N</i>³<i>D</i>⁵. Typical values are 5.0 for a six-blade Rushton turbine, about 1.3 for a 45° four-blade pitched-blade turbine and about 0.35 for a three-blade marine propeller.</li>
 </ul>
 <h3>Baffles and flow patterns</h3>
 <p>Without baffles a low-viscosity liquid swirls as a solid body, a <b>surface vortex</b> forms and, at high speed, air is drawn down to the impeller. Four wall baffles of width <i>D</i><sub>t</sub>/10 stop the swirl and turn the tangential flow into useful axial and radial circulation. They raise the power draw at a given speed. A Rushton turbine is a <b>radial-flow</b> impeller: it throws a jet towards the wall that splits into two circulation loops, one above and one below the impeller. Pitched-blade turbines and propellers are <b>axial-flow</b> impellers that pump liquid down the axis and up the walls in a single loop.</p>
@@ -43,12 +43,12 @@
 <h3>Similarity and scale-up rules</h3>
 <p>Two tanks are <b>geometrically similar</b> when every length ratio (<i>D</i>/<i>D</i><sub>t</sub>, <i>H</i>/<i>D</i><sub>t</sub>, <i>C</i>/<i>D</i><sub>t</sub>, baffle width/<i>D</i><sub>t</sub>) is the same. They are <b>kinematically similar</b> when velocity ratios at corresponding points are the same, and <b>dynamically similar</b> when force ratios (the dimensionless groups such as Re) are the same. Only geometric similarity can always be kept; the speed <i>N</i><sub>B</sub> in the large tank depends on which quantity the designer chooses to hold constant. For a diameter ratio <i>D</i><sub>B</sub>/<i>D</i><sub>A</sub>:</p>
 <table class="tab"><thead><tr><th>Held constant</th><th>Speed in the large tank</th><th>What it aims for</th></tr></thead><tbody>
-<tr><td>Power per unit volume <i>P</i>/<i>V</i></td><td><i>N</i><sub>B</sub> = <i>N</i><sub>A</sub>(<i>D</i><sub>A</sub>/<i>D</i><sub>B</sub>)<sup>2/3</sup></td><td>same turbulence intensity; usual rule for blending and dispersion</td></tr>
+<tr><td>Power per unit volume <i>W</i>/<i>V</i></td><td><i>N</i><sub>B</sub> = <i>N</i><sub>A</sub>(<i>D</i><sub>A</sub>/<i>D</i><sub>B</sub>)<sup>2/3</sup></td><td>same turbulence intensity; usual rule for blending and dispersion</td></tr>
 <tr><td>Tip speed π<i>ND</i></td><td><i>N</i><sub>B</sub> = <i>N</i><sub>A</sub>(<i>D</i><sub>A</sub>/<i>D</i><sub>B</sub>)</td><td>same maximum shear; shear-sensitive products</td></tr>
 <tr><td>Reynolds number</td><td><i>N</i><sub>B</sub> = <i>N</i><sub>A</sub>(<i>D</i><sub>A</sub>/<i>D</i><sub>B</sub>)²</td><td>dynamic similarity of viscous forces</td></tr>
 <tr><td>Speed <i>N</i></td><td><i>N</i><sub>B</sub> = <i>N</i><sub>A</sub></td><td>same mixing time in turbulent flow; very costly in power</td></tr>
 </tbody></table>
-<p>In turbulent flow, with Np constant, <i>P</i>/<i>V</i> ∝ <i>N</i>³<i>D</i>². Keeping <i>N</i> constant therefore raises <i>P</i>/<i>V</i> by (<i>D</i><sub>B</sub>/<i>D</i><sub>A</sub>)², while keeping <i>P</i>/<i>V</i> constant makes the mixing time longer in the large tank because <i>N</i> falls. Some rules call for a speed beyond the large tank's drive, which is why scale-up is a compromise.</p>
+<p>In turbulent flow, with Np constant, <i>W</i>/<i>V</i> ∝ <i>N</i>³<i>D</i>². Keeping <i>N</i> constant therefore raises <i>W</i>/<i>V</i> by (<i>D</i><sub>B</sub>/<i>D</i><sub>A</sub>)², while keeping <i>W</i>/<i>V</i> constant makes the mixing time longer in the large tank because <i>N</i> falls. Some rules call for a speed beyond the large tank's drive, which is why scale-up is a compromise.</p>
 <h2>Apparatus</h2>
 <div class="spec">
  <span>Tanks</span><span>flat-bottomed cylindrical, standard geometry: liquid height <i>H</i> = <i>D</i><sub>t</sub>, impeller <i>D</i> = <i>D</i><sub>t</sub>/3 at clearance <i>C</i> = <i>D</i><sub>t</sub>/3, four baffles of width <i>D</i><sub>t</sub>/10. Tank A <i>D</i><sub>t</sub> = 0.20 m (to 800 rpm); lab tank <i>D</i><sub>t</sub> = 0.30 m (to 600 rpm); Tank B <i>D</i><sub>t</sub> = 0.45 m (to 350 rpm)</span>
@@ -61,19 +61,19 @@
 
 <h2>Procedure</h2>
 <p>Select Tank A, the Rushton turbine and water, with baffles fitted. Run a <b>dry-run friction check</b> at three speeds. Record the torque at six or more speeds between 150 and 600 rpm, and inject tracer at three of those speeds to measure θ<sub>95</sub>.</p>
-<p>Choose a base speed <i>N</i><sub>A</sub> (400 rpm is suggested). With <i>D</i><sub>B</sub>/<i>D</i><sub>A</sub> = 2.25, calculate <i>N</i><sub>B</sub> for constant <i>P</i>/<i>V</i>, constant tip speed, constant Re and constant <i>N</i>. Switch to Tank B, do a friction check, then run each <i>N</i><sub>B</sub> that the drive can reach: record the torque and inject tracer at each. Repeat with the pitched-blade turbine.</p>
+<p>Choose a base speed <i>N</i><sub>A</sub> (400 rpm is suggested). With <i>D</i><sub>B</sub>/<i>D</i><sub>A</sub> = 2.25, calculate <i>N</i><sub>B</sub> for constant <i>W</i>/<i>V</i>, constant tip speed, constant Re and constant <i>N</i>. Switch to Tank B, do a friction check, then run each <i>N</i><sub>B</sub> that the drive can reach: record the torque and inject tracer at each. Repeat with the pitched-blade turbine.</p>
 <h2>Treatment of Results</h2>
 <ol class="alpha">
  <li data-l="a">Tabulate the geometric ratios of both tanks to show geometric similarity.</li>
- <li data-l="b">Calculate <i>P</i>, Np and Re from equations (1) and (2). Plot Np against Re for Tank A and Tank B on one log–log graph.</li>
- <li data-l="c">For each scale-up rule tabulate <i>N</i><sub>B</sub>, <i>P</i>/<i>V</i>, tip speed, Re and θ<sub>95</sub> in both tanks. Compare θ<sub>95</sub> with equation (3).</li>
+ <li data-l="b">Calculate <i>W</i>, Np and Re from equations (1) and (2). Plot Np against Re for Tank A and Tank B on one log–log graph.</li>
+ <li data-l="c">For each scale-up rule tabulate <i>N</i><sub>B</sub>, <i>W</i>/<i>V</i>, tip speed, Re and θ<sub>95</sub> in both tanks. Compare θ<sub>95</sub> with equation (3).</li>
  <li data-l="d">State which rule keeps kinematic or dynamic similarity, what each costs in power, and recommend a rule for a blending duty.</li>
 </ol>
 <h2>Questions for Discussion</h2>
 <ol>
  <li>Why can geometric, kinematic and dynamic similarity not all be kept at once on scale-up?</li>
  <li>Why do some rules give speeds that Tank B cannot reach?</li>
- <li>Why does a constant-<i>P</i>/<i>V</i> scale-up give a longer mixing time in the large tank?</li>
+ <li>Why does a constant-<i>W</i>/<i>V</i> scale-up give a longer mixing time in the large tank?</li>
 </ol>
 <div id="che-manual-confirm"></div>
 </article>

@@ -27,6 +27,12 @@ header{background:var(--navy);color:#e9f0f7;padding:22px 0}
 header .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
 header h1{margin:0;font-size:24px}header a{color:#cfe2f5}header .sp{flex:1}
 nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:22px 0 0}
+@media (max-width:640px){nav.tabs{flex-wrap:wrap;gap:0}nav.tabs button{padding:8px 10px;font-size:14px}
+ [id^="c-"] .tbl table,[id^="c-"] .tbl tbody,[id^="c-"] .tbl tr,[id^="c-"] .tbl td,[id^="c-"] .tbl th{display:block;width:auto}
+ [id^="c-"] .tbl thead{display:none}[id^="c-"] .tbl tr{border-bottom:1px solid var(--line);padding:6px 0}[id^="c-"] .tbl td{border:0;padding:3px 8px}
+ [id^="c-"] .tbl td input[type=datetime-local]{width:100%;box-sizing:border-box}[id^="c-"] .tbl td *{white-space:normal!important}
+ [id^="c-"] .tbl td:nth-child(3)::before{content:"Opens (optional)";display:block;font-size:12px;color:var(--mute)}
+ [id^="c-"] .tbl td:nth-child(4)::before{content:"Closes (optional)";display:block;font-size:12px;color:var(--mute)}}
 nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:600 15px "IBM Plex Sans";padding:10px 14px;cursor:pointer;border-radius:0}
 nav.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--navy)}
 section.pane{display:none;padding:22px 0 60px}section.pane.on{display:block}

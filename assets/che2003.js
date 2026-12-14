@@ -271,6 +271,9 @@
 .che-modal textarea{font:13px ui-monospace,Menlo,Consolas,monospace;height:96px;word-break:break-all}
 .che-modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.che-modal .err{color:#a3361f;font-size:14px;min-height:1.4em;margin:6px 0 0}
 .che-modal button.sec{background:#fff;color:#0f2133}
+.che-modal .card{max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box}
+.che-srow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-bottom:1px solid #dde4ea;font-size:14px}.che-sinfo{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.che-sst{color:#1d5f8a;font-weight:600}.che-srow button{flex:0 0 auto;font-size:15px!important;padding:8px 18px!important;background:#2e7d55!important;border-color:#3e9b6a!important}
 .che-tbar{position:sticky;top:0;z-index:700;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 14px;padding:10px 14px;background:#fff7e6;border:1px solid #e3b866;border-radius:8px;color:#3a2a00;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left}
 .che-tbar .sp{flex:1 1 auto}.che-tbar small{flex-basis:100%;color:#6b5a2e}.che-tbar a{color:#0f2133;font-weight:600}.che-tbar b{font-variant-numeric:tabular-nums}
 .che-tbar button{font:600 13px system-ui,sans-serif;border-radius:6px;padding:6px 12px;border:1px solid #0f2133;background:#0f2133;color:#fff;cursor:pointer}.che-tbar.low{background:#fde8e4;border-color:#d9826f}
@@ -320,11 +323,11 @@
     document.querySelectorAll('.che-modal[data-k="sub"]').forEach(m => m.remove());
     const L = LABS[LAB];
     const row = kind => { const r = rec(LAB, kind), s = subState(LAB, kind), t = SUBTXT[s];
-      return `<tr><td style="padding:8px 6px"><b>${kind === 'pre' ? 'Pre-lab' : 'Post-lab'} quiz</b><br><span style="color:#556">${r ? `Best ${r.best} / ${r.total} (${Math.round(pct(r))} %)${r.time != null ? ` in ${fmtDur(r.time)} of ${fmtDur(r.tlimit)}` : ''}, first ${r.first}, ${r.att} attempt${r.att > 1 ? 's' : ''}` : ''}</span></td>
-        <td style="padding:8px 6px;color:#556">${typeof t === 'function' ? t(subMark()) : t}${s === 'sent' || s === 'pending' ? `<br><small>${new Date(r.sub.at).toLocaleString()}</small>` : ''}</td>
-        <td style="padding:8px 6px;text-align:right">${s === 'ready' || s === 'improved' ? `<button type="button" data-go="${kind}">${s === 'improved' ? 'Submit new score' : 'Submit'}</button>` : ''}</td></tr>`; };
+      return `<div class="che-srow"><div class="che-sinfo"><b>${kind === 'pre' ? 'Pre-lab' : 'Post-lab'} quiz</b><br><span style="color:#556">${r ? `Best ${r.best} / ${r.total} (${Math.round(pct(r))} %)${r.time != null ? ` in ${fmtDur(r.time)} of ${fmtDur(r.tlimit)}` : ''}, first ${r.first}, ${r.att} attempt${r.att > 1 ? 's' : ''}` : ''}</span>
+        <br><span class="che-sst">${typeof t === 'function' ? t(subMark()) : t}${s === 'sent' || s === 'pending' ? ` · ${new Date(r.sub.at).toLocaleString()}` : ''}</span></div>
+        ${s === 'ready' || s === 'improved' ? `<button type="button" data-go="${kind}">${s === 'improved' ? 'Submit new score' : 'Submit'}</button>` : ''}</div>`; };
     const m = modal(`<h3>Submit to your instructor</h3><p style="margin:0 0 8px;color:#445">${esc(L.title)}. You can submit a quiz once your best score reaches <b>${subMark()} %</b>. Your instructor sees your best score, the time it took, your first score and how many attempts you took. If you improve later, you can submit again.</p>
-      <table style="width:100%;border-collapse:collapse;font-size:14px">${row('pre')}${row('post')}</table>
+      <div class="che-srows">${row('pre')}${row('post')}</div>
       <p style="margin:10px 0 0;color:#445;font-size:13px">Submitting as <b>${esc(DB.student.name)}</b>, ID <b>${esc(DB.student.id)}</b>.</p><div class="row"><button type="button" class="sec" data-x>Close</button></div>`);
     m.dataset.k = 'sub';
     m.querySelector('[data-x]').onclick = () => m.remove(); m.onclick = e => { if (e.target === m) m.remove(); };
@@ -456,7 +459,7 @@
   /* ---------- nomenclature: one symbol, one meaning, across every manual, rig and quiz ----------
      [symbol (HTML), meaning, SI unit, labs it appears in ('*' = all)] */
   const NOMEN = [
-    ['<i>A</i>', 'Cross-sectional or membrane area', 'm²', 'u2a u2b u3f u3l'],
+    ['<i>A</i>, <i>A</i><sub>1</sub>, <i>A</i><sub>2</sub>', 'Cross-sectional or membrane area (Exercise 4: inlet and throat areas)', 'm²', 'u2a u2b u3f u3l'],
     ['<i>B</i>', 'Gap between the parallel plates', 'm', 'u1a'],
     ['<i>c</i>', 'Concentration of solids (mass per volume of liquid or filtrate)', 'kg/m³', 'u2a u2b'],
     ['<i>C</i>', 'Impeller clearance above the tank base', 'm', 'u4a u4b'],
@@ -470,11 +473,11 @@
     ['<i>E</i><sub>a</sub>', 'Activation energy for viscous flow', 'J/mol', 'u1b'],
     ['<i>f</i>', 'Fanning friction factor', '–', 'u3l'],
     ['<i>F</i><sub>D</sub>', 'Drag force', 'N', 'u1b u2c'],
-    ['<i>g</i>', 'Acceleration due to gravity (9.81, unless the exercise gives a local value)', 'm/s²', '*'],
+    ['<i>g</i>', 'Acceleration due to gravity: 9.81, or 9.784 at UTech as in the Unit 3 handouts', 'm/s²', '*'],
     ['<i>G</i>', 'Solids flux, <i>c u</i>', 'kg m⁻² s⁻¹', 'u2a'],
     ['<i>h</i>', 'Height, depth or head of liquid (manometer and tapping readings)', 'm', 'u2a u3f u3l u3p'],
-    ['<i>h</i><sub>f</sub>, <i>h</i><sub>e</sub>, <i>h</i><sub>b</sub>', 'Head loss: friction, enlargement, bend', 'm', 'u3f u3l'],
-    ['<i>h</i><sub>fg</sub>', 'Latent heat (enthalpy) of vaporisation', 'J/kg', 'u3m'],
+    ['<i>h</i><sub>f</sub>, <i>h</i><sub>e</sub>, <i>h</i><sub>b</sub>', 'Head loss: friction, enlargement, bend (Exercises 4 and 8)', 'm', 'u3f u3l'],
+    ['<i>h</i><sub>f</sub>, <i>h</i><sub>g</sub>, <i>h</i><sub>fg</sub>', 'Exercise 1 only (as in its handout): specific enthalpy of saturated liquid, of saturated vapour, of vaporisation', 'J/kg', 'u3m'],
     ['<i>H</i>', 'Liquid height in a tank or settling cylinder', 'm', 'u2a u4a u4b'],
     ['<i>H</i><sub>m</sub>', 'Manometric (total) head of a pump', 'm', 'u3p'],
     ['<i>i</i>', 'Hydraulic gradient, <i>h</i><sub>f</sub>/<i>L</i>', '–', 'u3l'],
@@ -487,36 +490,39 @@
     ['<i>n</i>', 'Power-law exponent (flow behaviour index; slope of log <i>h</i><sub>f</sub> against log <i>u</i>)', '–', 'u1a u1c u3l'],
     ['<i>N</i>', 'Rotational speed', 'rev/s', 'u3p u4a u4b'],
     ['<i>N</i><sub>s</sub>', 'Equivalent number of tanks in series', '–', 'u2a'],
-    ['Np', 'Power number, <i>P</i>/(ρ<i>N</i>³<i>D</i>⁵)', '–', 'u4a u4b'],
+    ['Np', 'Power number, <i>W</i>/(ρ<i>N</i>³<i>D</i>⁵)', '–', 'u4a u4b'],
     ['NPSH<sub>A</sub>', 'Net positive suction head available', 'm', 'u3p'],
-    ['<i>p</i>', 'Pressure (subscripts: abs, gauge, atm; 1 suction, 2 delivery)', 'Pa', 'u1a u3m u3p'],
-    ['<i>p</i><sub>v</sub>', 'Vapour pressure', 'Pa', 'u3p'],
-    ['Δ<i>p</i>', 'Pressure difference (transmembrane pressure in Exercise 2.2)', 'Pa', 'u2b u3p'],
-    ['<i>P</i>', 'Power (<i>P</i><sub>h</sub> hydraulic, <i>P</i><sub>SH</sub> shaft, <i>P</i><sub>i</sub> electrical input)', 'W', 'u3p u4a u4b'],
+    ['<i>P</i>, <i>P</i><sub>1</sub>, <i>P</i><sub>2</sub>', 'Pressure (1 suction, 2 delivery)', 'Pa', 'u3p'],
+    ['<i>P</i><sub>v</sub>', 'Vapour pressure', 'Pa', 'u3p'],
+    ['Δ<i>P</i>', 'Pressure difference (transmembrane pressure in Exercise 2.2)', 'Pa', 'u2b u3p'],
+    ['<i>p</i>', 'Pressure in Exercise 1 (as in its handout: abs, gauge, atm) and in pressure gradients such as d<i>p</i>/d<i>x</i>', 'Pa', 'u1a u3m'],
+    ['<i>W</i>', 'Power (<i>W</i><sub>h</sub> hydraulic, <i>W</i><sub>SH</sub> shaft, <i>W</i><sub>i</sub> electrical input); impeller power in Unit 4', 'W', 'u3p u4a u4b'],
     ['<i>q</i>', 'Flow rate per unit width', 'm²/s', 'u1a'],
     ['<i>Q</i>', 'Volumetric flow rate', 'm³/s', 'u2a u3f u3l u3p'],
     ['<i>R</i>', 'Universal gas constant, 8.314', 'J mol⁻¹ K⁻¹', 'u1b'],
     ['<i>R</i><sub>i</sub>, <i>R</i><sub>o</sub>', 'Bob and cup radii', 'm', 'u1c'],
     ['<i>R</i><sub>m</sub>, <i>R</i><sub>c</sub>', 'Membrane and cake resistances', 'm⁻¹', 'u2b'],
-    ['Re', 'Reynolds number: ρ<i>uD</i>/μ in a pipe, ρ<i>ND</i>²/μ for an impeller', '–', 'u3f u3l u3p u4a u4b'],
+    ['Re', 'Reynolds number (written R<sub>e</sub> in the UTech handouts): ρ<i>VD</i>/μ in a pipe, ρ<i>ND</i>²/μ for an impeller', '–', 'u3f u3l u3p u4a u4b'],
     ['Re<sub>p</sub>', 'Particle Reynolds number, ρ<i>u</i><sub>t</sub><i>d</i>/μ', '–', 'u1b u2c'],
     ['<i>s</i>', 'Cake compressibility', '–', 'u2b'],
     ['<i>t</i>', 'Time', 's', '*'],
     ['<i>t</i><sub>h</sub>', 'Hydraulic (nominal) residence time, <i>V</i>/<i>Q</i>', 's', 'u2a'],
     ['<i>t</i><sub>m</sub>', 'Mean residence time from the tracer curve', 's', 'u2a'],
-    ['<i>T</i>', 'Temperature (K in equations, °C in tables)', 'K', 'u1b u2a u2b u2c u3l u3m u3p u4a u4b'],
-    ['<i>u</i>', 'Velocity (mean velocity in a pipe, or local velocity)', 'm/s', 'u1a u2a u3f u3l u3p'],
+    ['<i>T</i>', 'Temperature (K in equations, °C in tables)', 'K', 'u1b u2a u2b u2c u3m u3p u4a u4b'],
+    ['<i>V</i>, <i>V</i><sub>1</sub>', 'Mean flow velocity, <i>Q</i>/<i>A</i> (as in the UTech handouts)', 'm/s', 'u3f u3l u3p'],
+    ['<i>u</i>', 'Local velocity in a flow profile', 'm/s', 'u1a'],
     ['<i>u</i><sub>t</sub>', 'Terminal settling velocity', 'm/s', 'u1b u2a u2c'],
     ['<i>u</i><sub>0</sub>', 'Overflow rate (surface loading), <i>Q</i>/<i>A</i>', 'm/s', 'u2a'],
     ['<i>U</i>', 'Speed of the moving plate', 'm/s', 'u1a'],
     ['<i>v</i>, <i>v</i><sub>f</sub>, <i>v</i><sub>g</sub>', 'Specific volume (of liquid, of vapour)', 'm³/kg', 'u3m'],
-    ['<i>V</i>', 'Volume', 'm³', 'u2a u2b u4a'],
+    ['<i>V</i> (Units 2, 4)', 'Volume. No mean velocity appears in these labs, so <i>V</i> keeps its usual meaning there', 'm³', 'u2a u2b u4a'],
     ['<i>y</i>', 'Distance from the fixed plate', 'm', 'u1a'],
     ['α', 'Specific cake resistance', 'm/kg', 'u2b'],
     ['β', 'Ball-to-tube diameter ratio, <i>d</i>/<i>D</i>', '–', 'u1b'],
     ['γ̇', 'Shear rate', 's⁻¹', 'u1a u1c'],
     ['Γ', 'Torque (Γ<sub>dry</sub>: bearing friction torque)', 'N·m', 'u1c u4a u4b'],
-    ['η', 'Efficiency (settling efficiency; pump η<sub>o</sub> overall, η<sub>cm</sub> motor)', '–', 'u2a u3p'],
+    ['η', 'Efficiency (settling efficiency; pump η<sub>o</sub> overall, η<sub>em</sub> electrical-mechanical)', '–', 'u2a u3p'],
+    ['θ', 'Water temperature in Exercise 8 (as in its handout)', '°C', 'u3l'],
     ['θ<sub>95</sub>', 'Mixing time to 95 % uniformity', 's', 'u4a u4b'],
     ['λ', 'Darcy friction factor, 4<i>f</i>', '–', 'u3l'],
     ['μ', 'Dynamic viscosity', 'Pa·s', '*'],
@@ -537,7 +543,7 @@
     const rows = all || !LAB ? NOMEN : nomenFor(LAB), d = document.createElement('aside');
     d.className = 'che-drawer'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Nomenclature');
     d.innerHTML = `<div class="hd"><b>Nomenclature</b><span class="sp"></span><button type="button" data-x aria-label="Close">✕</button></div>
-      <p>${LAB && !all ? `Symbols used in this exercise. <a href="#" data-all>Show every symbol in the course</a>` : `Every symbol used in the CHE2003 virtual labs. ${LAB ? '<a href="#" data-lab>Only this exercise</a>' : ''}`}. The same symbol means the same thing in every manual, rig and quiz.</p>
+      <p>${LAB && !all ? `Symbols used in this exercise, following the UTech lab handouts. <a href="#" data-all>Show every symbol in the course</a>` : `Every symbol used in the CHE2003 virtual labs. ${LAB ? '<a href="#" data-lab>Only this exercise</a>' : ''}`}. Symbols follow the UTech lab handouts; the few exceptions are noted.</p>
       <input type="search" placeholder="Search symbols" aria-label="Search symbols">${nomenTable(rows)}`;
     document.body.appendChild(d);
     d.querySelector('[data-x]').onclick = () => d.remove();
