@@ -13,85 +13,64 @@
 <header><div class="layout" style="display:block">
  <p class="k">CHE2003 virtual labs</p>
  <h1>Instructor guide</h1>
- <p>Setting up a term, collecting quiz scores in a Google Sheet, changing settings, and what each lab assumes.</p>
+ <p>Setting up the gradebook, grading submitted quizzes, changing settings, and what each lab assumes.</p>
  <nav><a href="../../">Student front page</a><a href="../../instructor/">Instructor portal</a><a href="../students/">Student guide</a><a href="javascript:print()">Print this guide</a></nav>
 </div></header>
 <div class="layout">
 <aside class="toc"><b>Contents</b>
- <a href="#overview">How the site works</a><a href="#setup">First-time setup</a><a href="#term">Each new term</a><a href="#form">Setting up score collection</a><a href="#scores">Reading the results</a><a href="#settings">Settings reference</a><a href="#labs">Lab notes</a><a href="#assess">Fitting the assessment</a><a href="#security">Limits and security</a><a href="#edit">Changing the labs</a><a href="#help">Troubleshooting</a>
+ <a href="#overview">How the site works</a><a href="#setup">First-time setup</a><a href="#term">Each new term</a><a href="#gradebook">Using the gradebook</a><a href="#settings">Settings reference</a><a href="#labs">Lab notes</a><a href="#assess">Fitting the assessment</a><a href="#security">Limits and security</a><a href="#edit">Changing the labs</a><a href="#help">Troubleshooting</a>
 </aside>
 <main>
 
 <h2 id="overview">How the site works</h2>
 <ul>
- <li>The site is a set of static pages on GitHub Pages, served from the <code>CHE2003</code> repository. There is no server and no student accounts.</li>
- <li>Students sign in with their name and ID. Their readings, quiz answers and scores are kept in their own browser.</li>
- <li>Each lab is locked until the student passes its pre-lab quiz. Best score, first score and number of attempts are kept for every quiz.</li>
- <li>Every quiz attempt is sent to <b>your Google Form</b>, which fills a Google Sheet: one row per attempt with name, ID, lab, quiz, score, attempt number and Google's timestamp.</li>
- <li>The <b>instructor portal</b> at <code>/instructor/</code> sets up the Google Form, changes course settings and turns on preview mode in your browser.</li>
+ <li>The site is a set of static pages on GitHub Pages, served from the <code>CHE2003</code> repository. Students do not need accounts.</li>
+ <li>Students sign in with first name, last name and student ID. Their readings and quiz attempts are kept in their own browser.</li>
+ <li>Each lab is locked until the student passes its pre-lab quiz (<b>pass mark</b>, 70 % by default).</li>
+ <li>Once a quiz score reaches the <b>submit mark</b> (70 % by default), the student can press <b>Submit to instructor</b>. Their best score, first-attempt score and number of attempts are stored in a Google Sheet that you own.</li>
+ <li>The <b>instructor portal</b> at <code>/instructor/</code> shows the <b>Gradebook</b>: one row per student, one column per quiz, laid out like your LMS export, ready to download as Excel.</li>
 </ul>
 
-<h2 id="setup">First-time setup</h2>
-<h3>1. Make a GitHub token for the portal</h3>
+<h2 id="setup">First-time setup (about 3 minutes)</h2>
+<p>You do this once. It creates the Google Sheet that stores submissions and connects it to the portal.</p>
 <ol>
- <li>Signed in to GitHub, open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Settings › Developer settings › Fine-grained tokens › Generate new token</a>.</li>
- <li>Name it, for example "CHE2003 portal", and pick an expiry (the end of the term is sensible).</li>
- <li>Under <b>Repository access</b> choose <b>Only select repositories</b> and pick <code>CHE2003</code>.</li>
- <li>Under <b>Permissions › Repository permissions</b> set <b>Contents</b> to <b>Read and write</b>. Leave everything else as it is.</li>
- <li>Generate it and copy the token. GitHub shows it only once.</li>
+ <li>Open the portal and go to <b>Connect gradebook</b>. Press <b>Copy setup script</b>. The script already contains your private gradebook key.</li>
+ <li>Open <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> and name the sheet, for example "CHE2003 virtual lab grades". Choose <b>Extensions › Apps Script</b>, delete the code you see, paste the script and press the save icon.</li>
+ <li>Press <b>Deploy › New deployment</b>, click the gear next to "Select type" and choose <b>Web app</b>. Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, and press <b>Deploy</b>. Authorise it with your account; if Google says the app is not verified, choose <b>Advanced › Go to … (unsafe) › Allow</b>. It is your own script.</li>
+ <li>Copy the <b>Web app URL</b> (it ends in <code>/exec</code>), paste it in the portal and press <b>Connect</b>.</li>
+ <li>Students' pages need that link too. Press <b>Save to GitHub</b> if you have connected a GitHub token (see below), or send the link to whoever looks after the site, or press <b>Download config.js</b> and upload it to the repository.</li>
 </ol>
-<h3>2. Connect the portal</h3>
+<div class="tip">If your UTech Google account does not offer "Anyone" under "Who has access", the university has blocked public web apps. Use a personal Gmail account for the Sheet instead.</div>
+<div class="tip">Press <b>Make this an instructor browser</b> on the Access tab so you can walk through every lab without the pre-lab locks and see the Unit 2 check values.</div>
+
+<h3>Optional: a GitHub token, to change settings from the portal</h3>
+<p>Only needed to save settings (pass marks, locks, term) from the portal. Without it, settings can be changed by editing <code>config.js</code> on GitHub.</p>
 <ol>
- <li>Open the portal, go to <b>Access and this browser</b>, check the repository name, paste the token and press <b>Connect</b>.</li>
- <li>Tick "Remember the token" only on your own computer.</li>
- <li>Press <b>Make this an instructor browser</b> so you can walk through every lab without the pre-lab locks, and see the Unit 2 check values.</li>
+ <li>On GitHub open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Settings › Developer settings › Fine-grained tokens › Generate new token</a>.</li>
+ <li>Name it, pick an expiry, choose <b>Only select repositories › CHE2003</b>, and set <b>Contents</b> to <b>Read and write</b>.</li>
+ <li>Copy it, then in the portal's <b>Access</b> tab paste it and press <b>Connect</b>. Tick "Remember" only on your own computer.</li>
 </ol>
-<h3>3. Set up score collection</h3>
-<p>Follow <a href="#form">Setting up score collection</a> below. Until this is done, students can use the labs but no scores reach you.</p>
-<h3>4. Set the course</h3>
-<p>On <b>Settings</b>, fill in the term, check the pass mark and which labs are locked, and press <b>Save to GitHub</b>. The live site picks up the change in a minute or two.</p>
-<div class="tip">Without a token you can still change settings: press <b>Download config.js</b>, then on GitHub open the repository, choose <b>Add file › Upload files</b> and upload it to replace the old one.</div>
 
 <h2 id="term">Each new term</h2>
 <ol>
  <li>Set the new term name on <b>Settings</b>.</li>
- <li>Start a fresh results Sheet: in the form's Responses tab, unlink the old Sheet and link a new one (or download and delete last term's responses).</li>
+ <li>Start a fresh gradebook: in the Google Sheet, rename the <b>Submissions</b> tab (for example "Submissions 2026-27 S1"). The script makes a new empty Submissions tab on the next submission.</li>
  <li>Give each Unit 2 group its own <b>lab group code</b> (any word, such as <code>MON-A</code>) so groups get different rig properties.</li>
- <li>Save, and share the front page link and the <a href="../students/">student guide</a> with the class.</li>
+ <li>Share the front page link and the <a href="../students/">student guide</a> with the class.</li>
 </ol>
 
-<h2 id="form">Setting up score collection</h2>
-<p>This takes about ten minutes, once. You need a Google account.</p>
-<ol>
- <li>Go to <a href="https://forms.google.com" target="_blank" rel="noopener">Google Forms</a> and start a blank form called, for example, "CHE2003 virtual lab results".</li>
- <li>Add eleven <b>Short answer</b> questions with these titles, in this order: Name, Student ID, Lab, Quiz, Score, Total, Percent, Attempt, First score, Best score, Taken at. Leave them all optional.</li>
- <li>Open the form's <b>Settings › Responses</b>. Turn <b>off</b> "Collect email addresses" and "Limit to 1 response". If you use a UTech Google Workspace account, also turn <b>off</b> "Restrict to users in your organisation". Students are not signed in, so any sign-in requirement blocks every result.</li>
- <li>Open the ⋮ menu at the top right and choose <b>Get pre-filled link</b>. Type these words as the answers, one per question: <code>NAME</code>, <code>ID</code>, <code>LAB</code>, <code>QUIZ</code>, <code>SCORE</code>, <code>TOTAL</code>, <code>PERCENT</code>, <code>ATTEMPT</code>, <code>FIRST</code>, <code>BEST</code>, <code>TAKEN</code>. Press <b>Get link</b>, then <b>Copy link</b>.</li>
- <li>In the portal's <b>Score collection</b> tab, paste the link and press <b>Read link</b>. It should report the fields it found.</li>
- <li>Press <b>Send a test row</b>. In the form, open <b>Responses</b>; a "TEST ROW" entry should appear within a few seconds.</li>
- <li>In <b>Responses</b>, press <b>Link to Sheets</b> and create a new spreadsheet. Paste its address into the portal's second box so the portal can link to it.</li>
- <li>Tick "Send quiz results to this form" and press <b>Save to GitHub</b>. Students get the setting within a minute or two.</li>
-</ol>
-<div class="tip">Test it as a student: open the front page in a private window, sign in as "Test", take a pre-lab quiz and check the row arrives.</div>
-
-<h2 id="scores">Reading the results</h2>
-<p>Each row in the Sheet is one quiz attempt.</p>
+<h2 id="gradebook">Using the gradebook</h2>
+<p>Open the portal. The <b>Gradebook</b> tab loads the latest submissions; press <b>Refresh</b> to update it.</p>
 <table>
-<tr><th>Column</th><th>Meaning</th></tr>
-<tr><td>Timestamp</td><td>Added by Google when the row arrived. Usually the moment the quiz was submitted.</td></tr>
-<tr><td>Taken at</td><td>When the student submitted, by their computer's clock (UTC). Differs from Timestamp only if the result waited while they were offline.</td></tr>
-<tr><td>Lab, Quiz</td><td>Which lab, and Pre-lab or Post-lab.</td></tr>
-<tr><td>Score, Total, Percent</td><td>Result of this attempt.</td></tr>
-<tr><td>Attempt</td><td>1 for the first try at that quiz, 2 for the second, and so on.</td></tr>
-<tr><td>First score, Best score</td><td>The student's first and best result on that quiz so far.</td></tr>
+<tr><th>Option</th><th>What it does</th></tr>
+<tr><td>Mark each quiz by</td><td><b>Best score submitted</b>, or <b>First attempt</b> (the student's first try at that quiz, even if they retook it before submitting).</td></tr>
+<tr><td>Quizzes to include</td><td>Pre-lab, post-lab or both. The total uses only the included quizzes.</td></tr>
+<tr><td>A quiz not submitted</td><td>Counts as 0 in the total, or is left out of the average. Missing quizzes show "-", as in an LMS export.</td></tr>
+<tr><td>Match to your grade sheet</td><td>Choose your LMS grade export (Excel or CSV). The virtual-lab columns are added to the right of your own columns, matched by ID number if the export has one, otherwise by first and last name. Accents, capitals and spaces are ignored. The file is read in your browser only.</td></tr>
 </table>
-<h3>Useful views</h3>
-<ul>
- <li><b>One mark per student and quiz:</b> add a tab and use a pivot table (Insert › Pivot table) with Student ID and Name as rows, Lab and Quiz as columns, and MAX of Score for the best attempt. For first attempts, filter Attempt to 1.</li>
- <li><b>Check for guessing:</b> sort by Student ID then Timestamp. Many pre-lab attempts a few seconds apart show trial and error.</li>
- <li><b>Spot fakes:</b> a row with no earlier attempts for that ID, an Attempt number with missing rows before it, or an odd Timestamp deserves a second look.</li>
- <li><b>Export:</b> File › Download › Microsoft Excel or CSV for your gradebook.</li>
-</ul>
+<p>Warnings under the buttons list students in your grade sheet who have not submitted, and submissions that matched no one (usually a misspelt name). <b>Download Excel</b> gives the finished sheet with percentage formatting; <b>Download every submission</b> gives the raw list, including resubmissions.</p>
+<p>The same data is in your Google Sheet's <b>Submissions</b> tab: one row per submission with the time received, name, ID, lab, quiz, best score, total, percent, first score and attempts. If a student submits again after improving, the newest submission is used.</p>
+<div class="tip">LMS grade imports usually match rows on ID number or email, not names. To import the Excel file back into the LMS, include an ID number column in your export.</div>
 
 <h2 id="settings">Settings reference</h2>
 <table>
@@ -100,8 +79,8 @@
 <tr><td>Pre-lab pass mark</td><td>Percentage needed on a pre-lab quiz to unlock that lab. Default 70 %. Changing it applies at once to every student, including those who already passed.</td></tr>
 <tr><td>Lock each lab</td><td>Untick a lab to let students in without the pre-lab quiz, for example for a demonstration session.</td></tr>
 <tr><td>Show check values</td><td>Shows the Unit 2 "Check values" panels to students. Leave off while reports are being written.</td></tr>
-<tr><td>Google Form</td><td>Where quiz results are sent (Score collection tab).</td></tr>
-<tr><td>Results Sheet address</td><td>Only used for the "Open the results Sheet" button in the portal.</td></tr>
+<tr><td>Submit mark</td><td>Percentage a student's best score must reach before they can submit that quiz. Default 70 %. Applies to pre-lab and post-lab quizzes.</td></tr>
+<tr><td>Gradebook link</td><td>The web app URL from setup. Set on the Connect gradebook tab.</td></tr>
 </table>
 
 <h2 id="labs">Lab notes</h2>
@@ -117,7 +96,7 @@
 
 <h2 id="assess">Fitting the course assessment</h2>
 <ul>
- <li>Quizzes count for 10 % of the course. The Sheet gives every attempt at 10 quizzes (pre and post for 5 labs). Decide whether you mark the first attempt, the best, or post-lab only, and tell students.</li>
+ <li>Quizzes count for 10 % of the course. The gradebook gives up to 10 quiz marks per student (pre and post for 5 labs). Decide whether you mark the best or the first attempt, and whether pre-lab quizzes count, and tell students.</li>
  <li>Lab reports (8 × 10 %, two per unit) are marked outside the site. </li>
  <li>Units 1 and 2 hold three labs each in one page; Unit 3 has two separate labs; Unit 4 holds both labs in one page.</li>
 </ul>
@@ -126,9 +105,10 @@
 <ul>
  <li><b>Everything on the site is public</b>, including this guide, the portal page and <code>config.js</code>. The portal cannot change anything without a GitHub token that has write access to the repository.</li>
  <li><b>Your token</b> stays in your browser and is sent only to GitHub. Use "Forget token" on shared computers. If it leaks, delete it on GitHub under Fine-grained tokens.</li>
- <li><b>Google Form rows</b> are hard to fake after the fact, because Google stamps each row as it arrives. But the form address is in the public site files, so a determined student could post a made-up row. Such rows usually lack earlier attempts or have odd timing. For proof, ask the student to retake the quiz in front of you.</li>
+ <li><b>Your gradebook key</b> is the only way to read grades. Keep it private; it is also at the top of the script in your Sheet. If it leaks, copy a fresh setup script (clear the key on another computer first), paste it over the old one and deploy a new version.</li>
+ <li><b>Submissions</b> are checked for a valid lab and ID, and Google stamps each row when it arrives. The web app link is public in the site files, so a determined student could post a made-up submission. Such rows stand out in "Download every submission" because they have no matching history; for proof, ask the student to retake the quiz in front of you.</li>
  <li><b>Locks</b> can be bypassed by a determined student using browser developer tools. The first-score and attempt counts still show how they got there.</li>
- <li>Only quiz results (name, ID, lab, score, attempt) leave the student's browser, and only to your Google Form. Readings stay in the browser.</li>
+ <li>Only submitted quiz results (name, ID, lab, best and first score, attempts) leave the student's browser, and only to your Google Sheet. Readings stay in the browser.</li>
 </ul>
 
 <h2 id="edit">Changing the labs</h2>
@@ -143,10 +123,10 @@
  <dt>I saved settings but nothing changed.</dt><dd>Wait two minutes for GitHub Pages to rebuild (see the repository's Actions tab), then reload with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>.</dd>
  <dt>"GitHub said 401" or "403".</dt><dd>The token expired, was deleted, or lacks Contents: Read and write on this repository. Make a new one.</dd>
  <dt>"GitHub said 404".</dt><dd>The repository name on the Access tab is wrong, or the token does not include this repository.</dd>
- <dt>No rows arrive.</dt><dd>Use "Send a test row". If nothing appears, the form requires sign-in or is restricted to your organisation, or the link was not a pre-filled link. Fix the form, read the link again and save. Also check the form is "Accepting responses".</dd>
- <dt>A student says they took a quiz but there is no row.</dt><dd>They were probably offline; the result sends when they next open the site online on the same computer. The top bar in their labs shows "results waiting to send" until then.</dd>
- <dt>A student lost their lock status.</dt><dd>Lock status lives in one browser. Rows already in the Sheet are safe. They need to pass the pre-lab quiz again on the new browser; it shows as a new attempt.</dd>
- <dt>Rows show the wrong columns.</dt><dd>A question was added, removed or reordered after you read the link. Get a new pre-filled link, read it again and save.</dd>
+ <dt>The gradebook says it cannot reach the Sheet, or rejects the key.</dt><dd>On Connect gradebook, press Connect again. If the key is rejected, the script in your Sheet has a different key: copy the setup script, paste it over the old one, then Deploy › Manage deployments › edit (pencil) › Version: New version › Deploy. The URL stays the same.</dd>
+ <dt>A student says they submitted but they are not in the gradebook.</dt><dd>They were probably offline; the submission sends when they next open the site online on the same computer. Their lab's Submit window shows "Waiting to send" until then. Also check the name they typed: the gradebook warns about names that match no one in your grade sheet.</dd>
+ <dt>The Submit button does not appear.</dt><dd>The gradebook link has not been saved to the site yet (see First-time setup, step 5), or the student is not signed in.</dd>
+ <dt>A student lost their lock status.</dt><dd>Lock status lives in one browser. Submissions already in the Sheet are safe. They pass the pre-lab quiz again on the new browser; it counts as new attempts.</dd>
 </dl>
 </main>
 </div>

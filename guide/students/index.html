@@ -18,7 +18,7 @@
 </div></header>
 <div class="layout">
 <aside class="toc"><b>Contents</b>
- <a href="#start">Before you start</a><a href="#signin">Signing in</a><a href="#prelab">Pre-lab quiz and locks</a><a href="#labs">Doing a lab</a><a href="#each">Lab by lab</a><a href="#data">Keeping your data</a><a href="#scores">How your scores are sent</a><a href="#help">Problems and fixes</a><a href="#honesty">Honesty</a>
+ <a href="#start">Before you start</a><a href="#signin">Signing in</a><a href="#prelab">Pre-lab quiz and locks</a><a href="#labs">Doing a lab</a><a href="#each">Lab by lab</a><a href="#data">Keeping your data</a><a href="#scores">Submitting your scores</a><a href="#help">Problems and fixes</a><a href="#honesty">Honesty</a>
 </aside>
 <main>
 
@@ -27,12 +27,12 @@
  <li>Use a laptop or desktop with an up-to-date Chrome, Edge, Firefox or Safari. Phones work but the rigs are cramped.</li>
  <li>Use the <b>same browser on the same computer</b> for a whole lab. Your readings and quiz scores are saved in that browser only.</li>
  <li>Do not use a private or incognito window. Everything is wiped when it closes.</li>
- <li>No account or password is needed. Be online when you submit a quiz, so your score reaches your instructor.</li>
+ <li>No account or password is needed. Be online when you submit your scores.</li>
 </ul>
 
 <h2 id="signin">Signing in</h2>
 <ol>
- <li>Open the front page and type your <b>full name</b> and <b>student ID</b>, then press <b>Start</b>.</li>
+ <li>Open the front page and type your <b>first name</b>, <b>last name</b> and <b>student ID</b>, then press <b>Start</b>. Spell your name exactly as on your course registration, so your scores land against your name in the gradebook.</li>
  <li>Your name and ID appear in the dark bar at the top of every lab, with your pre-lab and post-lab scores for that lab.</li>
  <li>Use exactly the same ID every time. Scores are stored under your ID, so a different ID starts a fresh record.</li>
 </ol>
@@ -54,6 +54,7 @@
  <li><b>Run the rig.</b> Set the controls, wait for readings to settle and record them. The readings include realistic instrument noise, so repeat points as you would in the real lab.</li>
  <li><b>Take your data away.</b> Copy the data tables (most labs have a copy or CSV button) into your spreadsheet and report.</li>
  <li><b>Take the post-lab quiz</b> after you have analysed your data. Some questions use your own results.</li>
+ <li><b>Submit your scores</b> with the Submit to instructor button.</li>
 </ol>
 
 <h2 id="each">Lab by lab</h2>
@@ -73,20 +74,27 @@
  <li>Copy your data into your own spreadsheet at the end of every session. That copy is your real record.</li>
 </ul>
 
-<h2 id="scores">How your scores are sent</h2>
-<p>Each time you submit a quiz, your name, student ID, lab, score and attempt number are sent to your instructor automatically. There is nothing to copy or hand in.</p>
+<h2 id="scores">Submitting your scores</h2>
+<p>Your quiz scores reach your instructor only when you submit them.</p>
+<ol>
+ <li>Take the quiz. Retake it if you need to; each attempt is counted.</li>
+ <li>Once your best score reaches <b><span class="sm">70</span> %</b>, the <b>Submit to instructor</b> button in the lab's top bar turns green.</li>
+ <li>Press it, check your name and ID, and press <b>Submit</b> next to the quiz. A message confirms it was sent.</li>
+</ol>
 <ul>
- <li>Every attempt is sent, including retakes. Your instructor sees all of them, with the time each was taken.</li>
- <li>If you are offline when you submit, your score is kept in the browser and the top bar shows "results waiting to send". It sends by itself the next time you open any lab or the front page while online, on the same computer and browser.</li>
- <li>Do not clear your browser data while results are waiting to send, or they are lost.</li>
+ <li>Your instructor sees your best score, your first score and how many attempts you took.</li>
+ <li>If you improve after submitting, the window shows "Better score not yet submitted". Submit again; the newest submission counts.</li>
+ <li>If you are offline, the submission waits in your browser ("Waiting to send") and sends by itself the next time you open a lab online on the same computer. Do not clear your browser data until it has gone.</li>
+ <li>The front page shows which quizzes you have submitted.</li>
 </ul>
 
 <h2 id="help">Problems and fixes</h2>
 <dl>
  <dt>I passed the pre-lab quiz but the lab is still locked.</dt><dd>Reload the page. Check the top bar shows your pre-lab score in green, and that your score reached the pass mark.</dd>
- <dt>My scores have disappeared.</dt><dd>You are probably in a different browser, computer or student ID. Go back to the one you used. Scores that were already sent are safe with your instructor; only the lock status in this browser is lost, so you may need to pass the pre-lab quiz again.</dd>
+ <dt>My scores have disappeared.</dt><dd>You are probably in a different browser, computer or student ID. Go back to the one you used. Scores you already submitted are safe with your instructor; only the lock status in this browser is lost, so you may need to pass the pre-lab quiz again.</dd>
  <dt>I typed my ID wrongly.</dt><dd>Press <b>Change</b> and enter the right one. Tell your instructor the wrong ID you used, so they can match the scores that were sent under it.</dd>
- <dt>The top bar says results are waiting to send.</dt><dd>You were offline when you submitted. Connect to the internet and reload the page; the message goes away once they are sent.</dd>
+ <dt>My submission says "Waiting to send".</dt><dd>You were offline. Connect to the internet and reload the page; it changes to "Submitted" once sent.</dd>
+ <dt>There is no Submit to instructor button.</dt><dd>Sign in first. If you are signed in, your instructor has not switched submissions on yet.</dd>
  <dt>A box asks for my name every time I open a lab.</dt><dd>Your browser is not saving site data. Leave private browsing, or allow site data for this site.</dd>
  <dt>The page looks broken or blank.</dt><dd>Update your browser and reload. If it persists, tell your instructor which lab and browser.</dd>
 </dl>
@@ -95,6 +103,6 @@
 <p>Treat the virtual rig like the real one. Record what you observe, do your own analysis, and take the quizzes yourself under your own ID. Your quiz results are part of your assessed lab work.</p>
 </main>
 </div>
-<script>document.querySelectorAll('.pm').forEach(e=>e.textContent=(window.CHE_SETTINGS||{}).passMark??70)</script>
+<script>const _s=window.CHE_SETTINGS||{};document.querySelectorAll('.pm').forEach(e=>e.textContent=_s.passMark??70);document.querySelectorAll('.sm').forEach(e=>e.textContent=_s.submitMark??_s.passMark??70)</script>
 </body>
 </html>

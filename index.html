@@ -69,10 +69,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
  <h2>How it works</h2>
  <div class="steps">
-  <div><b>1. Sign in</b><p>Enter your name and student ID. Use the same ID on every visit and every computer you use, or your scores and data sets will not match.</p></div>
+  <div><b>1. Sign in</b><p>Enter your first name, last name and student ID, spelt as on your course registration. Use the same ID on every visit and every computer you use, or your scores and data sets will not match.</p></div>
   <div><b>2. Pass the pre-lab quiz</b><p>Each lab is locked until you score at least <span class="pm">70</span> % on its pre-lab quiz. You can retake it; your first score and number of attempts are kept.</p></div>
   <div><b>3. Run the rig and take the post-lab quiz</b><p>Collect your readings, copy them into your report, then take the post-lab quiz.</p></div>
-  <div><b>4. Your scores reach your instructor</b><p>Each time you submit a quiz, your name, ID and score are sent to your instructor automatically. You need to be online; if you are not, it sends the next time you open a lab online.</p></div>
+  <div><b>4. Submit your scores</b><p>Once a quiz score reaches <span class="sm">70</span> %, press <b>Submit to instructor</b> in the lab's top bar. Your best score, first score and number of attempts go to your instructor. You can resubmit if you improve.</p></div>
  </div>
  <p style="color:var(--mute);font-size:14px;margin-top:18px">Your readings and lock status live in this browser. Use the same browser and computer for a whole lab, and copy your data into your own spreadsheet before you leave.</p>
 </main>
@@ -82,17 +82,17 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <script>
 const $=s=>document.querySelector(s),E=CHE.esc,S=CHE.settings;
 $('#course').textContent=S.course+(S.term?' · '+S.term:'');
-document.querySelectorAll('.pm').forEach(e=>e.textContent=S.passMark);
+document.querySelectorAll('.pm').forEach(e=>e.textContent=S.passMark);document.querySelectorAll('.sm').forEach(e=>e.textContent=S.submitMark??S.passMark);
 
 function who(){const st=CHE.student(),box=$('#who');
  if(!st){box.innerHTML=`<div class="id"><b>Sign in to start</b><small>Your name and student ID are attached to your quiz scores.</small></div>
-  <form id="f"><div><label for="n">Full name</label><input id="n" autocomplete="name" required></div><div><label for="i">Student ID</label><input id="i" autocomplete="off" inputmode="numeric" placeholder="e.g. 2201234" required></div><button type="submit">Start</button><span id="err" style="color:#a3361f;font-size:14px"></span></form>`;
-  $('#f').onsubmit=e=>{e.preventDefault();if(CHE.setStudent($('#n').value,$('#i').value)){who();units()}else $('#err').textContent='Use letters and digits only for the ID.'};return}
+  <form id="f"><div><label for="fn">First name</label><input id="fn" autocomplete="given-name" required></div><div><label for="ln">Last name</label><input id="ln" autocomplete="family-name" required></div><div><label for="i">Student ID</label><input id="i" autocomplete="off" inputmode="numeric" placeholder="e.g. 2201234" required></div><button type="submit">Start</button><span id="err" style="color:#a3361f;font-size:14px"></span></form>`;
+  $('#f').onsubmit=e=>{e.preventDefault();if(CHE.setStudent($('#fn').value,$('#ln').value,$('#i').value)){who();units()}else $('#err').textContent='Fill in first name, last name and an ID (letters and digits only).'};return}
  let pre=0,post=0;for(const k of CHE.LAB_IDS){if(CHE.prePassed(k))pre++;if(CHE.rec(k,'post'))post++}
  box.innerHTML=`<div class="id"><b>${E(st.name)}</b><small>Student ID ${E(st.id)}</small></div>
   <div class="prog"><span class="num">${pre}/${CHE.LAB_IDS.length}</span><small>pre-lab quizzes passed</small></div>
   <div class="prog"><span class="num">${post}/${CHE.LAB_IDS.length}</span><small>post-lab quizzes done</small></div>
-  <div style="display:flex;gap:8px">${CHE.formOn()&&CHE.outbox().length?`<span class="chip warn">${CHE.outbox().length} result(s) waiting to send</span>`:''}<button type="button" class="sec" id="out">Not you?</button></div>`;
+  <div style="display:flex;gap:8px">${CHE.storeOn()&&CHE.outbox().length?`<span class="chip warn">${CHE.outbox().length} submission(s) waiting to send</span>`:''}<button type="button" class="sec" id="out">Not you?</button></div>`;
  $('#out').onclick=()=>{CHE.signOut();who();units()}}
 
 function units(){const st=CHE.student();
@@ -100,10 +100,11 @@ function units(){const st=CHE.student();
   CHE.LAB_IDS.filter(k=>CHE.LABS[k].unit===u.n).map(k=>{const L=CHE.LABS[k],pre=CHE.rec(k,'pre'),post=CHE.rec(k,'post'),gated=S.gating[k];
    const pc=!pre?`<span class="chip">Pre-lab not taken</span>`:CHE.prePassed(k)?`<span class="chip ok">Pre-lab passed ${pre.best}/${pre.total}</span>`:`<span class="chip warn">Pre-lab ${pre.best}/${pre.total}, need ${S.passMark} %</span>`;
    const qc=post?`<span class="chip ok">Post-lab ${post.best}/${post.total}</span>`:`<span class="chip">Post-lab not taken</span>`;
+   const sub=CHE.storeOn()?['pre','post'].map(q=>{const s=CHE.subState(k,q),n=q==='pre'?'Pre-lab':'Post-lab';return s==='sent'?`<span class="chip ok">${n} submitted</span>`:s==='pending'?`<span class="chip warn">${n} waiting to send</span>`:s==='ready'||s==='improved'?`<span class="chip warn">${n} ready to submit</span>`:''}).join(''):'';
    const lk=!gated?'<small>Open, no quiz needed</small>':CHE.isLocked(k)?'<small>🔒 Rig locked until pre-lab passed</small>':'<small>Rig open</small>';
-   return `<article class="lab"><h4>${E(L.title)}</h4><p>${E(L.sub)}</p>${st?`<div class="chips">${pc}${qc}</div>`:''}<div class="go"><a class="btn" href="${L.path}${CHE.isLocked(k)?L.pre:''}">${CHE.isLocked(k)&&st?'Start pre-lab quiz':'Open lab'}</a>${lk}</div></article>`}).join('')}</div></section>`).join('')}
+   return `<article class="lab"><h4>${E(L.title)}</h4><p>${E(L.sub)}</p>${st?`<div class="chips">${pc}${qc}${sub}</div>`:''}<div class="go"><a class="btn" href="${L.path}${CHE.isLocked(k)?L.pre:''}">${CHE.isLocked(k)&&st?'Start pre-lab quiz':'Open lab'}</a>${lk}</div></article>`}).join('')}</div></section>`).join('')}
 who();units();
-CHE.flush(false).then(()=>who());
+CHE.flush(false).then(()=>{who();units()});
 addEventListener('storage',()=>location.reload());
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>

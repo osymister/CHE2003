@@ -12,11 +12,10 @@
   const DEFAULTS = {
     course: 'CHE2003 Unit Operation Laboratory 1', term: '', passMark: 70,
     gating: { u1: true, u2: true, u3f: true, u3m: true, u4: true },
-    showCheckValues: false, googleForm: { enabled: false, action: '', fields: {} }
+    showCheckValues: false, submitMark: null, scoreUrl: ''
   };
   const S = Object.assign({}, DEFAULTS, window.CHE_SETTINGS || {});
   S.gating = Object.assign({}, DEFAULTS.gating, S.gating || {});
-  S.googleForm = Object.assign({}, DEFAULTS.googleForm, S.googleForm || {});
 
   /* ---------- catalogue ---------- */
   const UNITS = [
@@ -47,12 +46,15 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { } }
   const isInstructor = () => { try { return localStorage.getItem(IKEY) === '1'; } catch (e) { return false; } };
 
+  /* older saves held one "name" field: split it so first/last name both exist */
+  if (DB.student && DB.student.name && !DB.student.last) { const p = DB.student.name.split(' '); DB.student.last = p.length > 1 ? p.pop() : ''; DB.student.first = p.join(' '); }
   function student() { return DB.student || null; }
-  function setStudent(name, id) {
-    name = String(name || '').replace(/[~|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const clean = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  function setStudent(first, last, id) {
+    first = clean(first); last = clean(last);
     id = String(id || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 20);
-    if (!name || !id) return false;
-    DB.student = { name, id }; save(); return true;
+    if (!first || !last || !id) return false;
+    DB.student = { first, last, name: first + ' ' + last, id }; save(); return true;
   }
   function signOut() { delete DB.student; save(); }
   function myScores(id) { id = id || (DB.student && DB.student.id); if (!id) return {}; return DB.scores[id] || (DB.scores[id] = {}); }
@@ -73,50 +75,56 @@
     if (r.att === 1) r.first = sc;
     if (sc >= r.best) { r.best = sc; r.at = Date.now(); }
     save();
-    queueResult(lab, kind, sc, total, r);
     if (LAB === lab) {
       applyLocks(); renderBar();
-      const p = Math.round(100 * sc / total);
+      const p = Math.round(100 * sc / total), st = subState(lab, kind);
+      const hint = () => st === 'ready' || st === 'improved' ? ' Press "Submit to instructor" in the top bar to send it.' : st === 'below' ? ` You can submit it once you reach ${subMark()} %.` : '';
       if (kind === 'pre') {
-        if (wasLocked && !isLocked(lab)) toast(`Pre-lab quiz passed with ${sc} / ${total} (${p} %). The lab is now open.`);
+        if (wasLocked && !isLocked(lab)) toast(`Pre-lab quiz passed with ${sc} / ${total} (${p} %). The lab is now open.${hint()}`);
         else if (isLocked(lab)) toast(`${sc} / ${total} (${p} %). You need ${S.passMark} % to open the lab. Read the explanations and try again.`);
-        else toast(`Pre-lab score saved: ${sc} / ${total}.`);
-      } else toast(`Post-lab score saved: ${sc} / ${total} (${p} %).${formOn() ? ' It has been sent to your instructor.' : ''}`);
+        else toast(`Pre-lab score saved: ${sc} / ${total}.${hint()}`);
+      } else toast(`Post-lab score saved: ${sc} / ${total} (${p} %).${hint()}`);
     }
   }
 
-  /* ---------- Google Form: the score route ----------
-     Each complete quiz attempt is queued, then posted to the instructor's Google Form.
-     The queue survives reloads and offline spells; it is retried on every page load and
-     whenever the browser comes back online. Google gives no readable reply (no-cors), so a
-     resolved fetch is taken as delivered and a network error leaves the item queued. */
-  const QKEY = 'che2003-outbox-v1';
-  const formOn = () => !!(S.googleForm && S.googleForm.enabled && S.googleForm.action && S.googleForm.fields && S.googleForm.fields.id);
+  /* ---------- submitting scores to the instructor ----------
+     A student can submit a quiz once its best score reaches the submit mark. A submission is
+     queued in localStorage, then POSTed (JSON as text/plain, no preflight) to the instructor's
+     Apps Script web app, which appends one row to the Attempts sheet and answers with the keys it
+     stored. Unsent items survive reloads and are retried on load and when the browser is online. */
+  const QKEY = 'che2003-outbox-v2';
+  const storeOn = () => /^https:\/\/script\.google(usercontent)?\.com\//.test(S.scoreUrl || '');
+  const subMark = () => S.submitMark == null ? S.passMark : S.submitMark;
   function outbox() { try { return JSON.parse(localStorage.getItem(QKEY)) || []; } catch (e) { return []; } }
   function setOutbox(q) { try { localStorage.setItem(QKEY, JSON.stringify(q)); } catch (e) { } }
-  function queueResult(lab, kind, sc, total, r) {
-    if (!formOn()) return;
-    const st = DB.student, q = outbox();
-    q.push({ k: Date.now() + '-' + Math.random().toString(36).slice(2, 7), v: {
-      name: st.name, id: st.id, lab: LABS[lab].title + ' (U' + LABS[lab].unit + ')', quiz: kind === 'pre' ? 'Pre-lab' : 'Post-lab',
-      score: sc, total, percent: Math.round(100 * sc / total), attempt: r.att, first: r.first, best: r.best,
-      taken: new Date().toISOString() } });
-    setOutbox(q); flush(true);
+  function canSubmit(lab, kind) { const r = rec(lab, kind); return !!r && pct(r) >= subMark() - 1e-9; }
+  /* 'none' | 'below' | 'ready' | 'sent' | 'pending' | 'improved' */
+  function subState(lab, kind) {
+    const r = rec(lab, kind); if (!r) return 'none'; if (!canSubmit(lab, kind)) return 'below';
+    if (!r.sub) return 'ready'; if (r.sub.best < r.best) return 'improved';
+    return outbox().some(x => x.k === r.sub.k) ? 'pending' : 'sent';
+  }
+  function submit(lab, kind) {
+    if (!DB.student || !canSubmit(lab, kind)) return false;
+    const st = DB.student, r = rec(lab, kind), k = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    r.sub = { k, best: r.best, at: Date.now() }; save();
+    const q = outbox().filter(x => !(x.v.id === st.id && x.v.lab === lab && x.v.quiz === kind));
+    q.push({ k, v: { firstname: st.first, lastname: st.last, id: st.id, lab, labTitle: LABS[lab].title + ' (U' + LABS[lab].unit + ')', quiz: kind,
+      score: r.best, total: r.total, percent: Math.round(1000 * r.best / r.total) / 10, firstscore: r.first, attempts: r.att, submitted: new Date().toISOString() } });
+    setOutbox(q); renderBar(); return flush(true);
   }
   let flushing = false;
   async function flush(announce) {
-    if (flushing || !formOn()) return; const q = outbox(); if (!q.length) return; flushing = true;
-    let sent = 0;
-    for (const it of q) {
-      const body = new URLSearchParams();
-      for (const [k, entry] of Object.entries(S.googleForm.fields)) if (entry && it.v[k] != null) body.append(entry, it.v[k]);
-      try { await fetch(S.googleForm.action, { method: 'POST', mode: 'no-cors', body }); setOutbox(outbox().filter(x => x.k !== it.k)); sent++; }
-      catch (e) { break; }
-    }
-    flushing = false; renderBar();
-    const left = outbox().length;
-    if (announce && LAB) { if (left) toast(`Saved here, but not sent to your instructor yet (no connection). It will send automatically next time you are online on this computer.`); }
-    return sent;
+    if (flushing || !storeOn()) return 0; const q = outbox(); if (!q.length) return 0; flushing = true;
+    let ok = false;
+    try {
+      const r = await fetch(S.scoreUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ items: q.map(x => Object.assign({ k: x.k }, x.v)) }) });
+      const j = await r.json();
+      if (j && j.ok) { const done = new Set(j.done || []); setOutbox(outbox().filter(x => !done.has(x.k))); ok = true; }
+    } catch (e) { }
+    flushing = false; renderBar(); document.dispatchEvent(new CustomEvent('che:sent'));
+    if (announce) toast(ok ? 'Sent. Your instructor now has this score.' : 'Saved, but not sent yet: no connection to the gradebook. It sends by itself the next time you open a lab online on this computer.');
+    return ok;
   }
   window.addEventListener('online', () => flush(false));
 
@@ -157,17 +165,34 @@
     if (document.querySelector('.che-modal[data-k="who"]')) return;
     const st = DB.student || {};
     const m = modal(`<h3>Who is doing this lab?</h3><p style="margin:0;color:#445">Your name and student ID are sent with your quiz scores to your instructor. Use the same ID every time, or your scores will not carry over.</p>
-      <form><label for="che-n">Full name</label><input id="che-n" autocomplete="name" required value="${esc(st.name || '')}">
+      <form><div style="display:flex;gap:10px"><div style="flex:1"><label for="che-f">First name</label><input id="che-f" autocomplete="given-name" required value="${esc(st.first || '')}"></div>
+      <div style="flex:1"><label for="che-l">Last name</label><input id="che-l" autocomplete="family-name" required value="${esc(st.last || '')}"></div></div>
       <label for="che-i">Student ID</label><input id="che-i" autocomplete="off" inputmode="numeric" required value="${esc(st.id || '')}" placeholder="e.g. 2201234">
       <p class="err" aria-live="polite"></p><div class="row">${force && DB.student ? '<button type="button" class="sec" data-x>Cancel</button>' : ''}<button type="submit">Continue</button></div></form>`);
     m.dataset.k = 'who';
     const f = m.querySelector('form');
-    f.onsubmit = e => { e.preventDefault(); if (!setStudent(f.querySelector('#che-n').value, f.querySelector('#che-i').value)) { m.querySelector('.err').textContent = 'Enter your name and a student ID (letters and digits only).'; return; }
+    f.onsubmit = e => { e.preventDefault(); if (!setStudent(f.querySelector('#che-f').value, f.querySelector('#che-l').value, f.querySelector('#che-i').value)) { m.querySelector('.err').textContent = 'Enter your first and last name and a student ID (letters and digits only).'; return; }
       m.remove(); syncLabId(); applyLocks(); renderBar(); document.dispatchEvent(new CustomEvent('che:student')); };
     const x = m.querySelector('[data-x]'); if (x) x.onclick = () => m.remove();
-    setTimeout(() => f.querySelector('#che-n').focus(), 30);
+    setTimeout(() => f.querySelector('#che-f').focus(), 30);
   }
 
+  const SUBTXT = { none: 'Not taken yet', below: m => `Reach ${m} % to submit`, ready: 'Ready to submit', improved: 'Better score not yet submitted', pending: 'Waiting to send (offline)', sent: 'Submitted' };
+  function showSubmit() {
+    if (!DB.student) { ensureStudent(); return; }
+    document.querySelectorAll('.che-modal[data-k="sub"]').forEach(m => m.remove());
+    const L = LABS[LAB];
+    const row = kind => { const r = rec(LAB, kind), s = subState(LAB, kind), t = SUBTXT[s];
+      return `<tr><td style="padding:8px 6px"><b>${kind === 'pre' ? 'Pre-lab' : 'Post-lab'} quiz</b><br><span style="color:#556">${r ? `Best ${r.best} / ${r.total} (${Math.round(pct(r))} %), first ${r.first}, ${r.att} attempt${r.att > 1 ? 's' : ''}` : ''}</span></td>
+        <td style="padding:8px 6px;color:#556">${typeof t === 'function' ? t(subMark()) : t}${s === 'sent' || s === 'pending' ? `<br><small>${new Date(r.sub.at).toLocaleString()}</small>` : ''}</td>
+        <td style="padding:8px 6px;text-align:right">${s === 'ready' || s === 'improved' ? `<button type="button" data-go="${kind}">${s === 'improved' ? 'Submit new score' : 'Submit'}</button>` : ''}</td></tr>`; };
+    const m = modal(`<h3>Submit to your instructor</h3><p style="margin:0 0 8px;color:#445">${esc(L.title)}. You can submit a quiz once your best score reaches <b>${subMark()} %</b>. Your instructor sees your best score, your first score and how many attempts you took. If you improve later, you can submit again.</p>
+      <table style="width:100%;border-collapse:collapse;font-size:14px">${row('pre')}${row('post')}</table>
+      <p style="margin:10px 0 0;color:#445;font-size:13px">Submitting as <b>${esc(DB.student.name)}</b>, ID <b>${esc(DB.student.id)}</b>.</p><div class="row"><button type="button" class="sec" data-x>Close</button></div>`);
+    m.dataset.k = 'sub';
+    m.querySelector('[data-x]').onclick = () => m.remove(); m.onclick = e => { if (e.target === m) m.remove(); };
+    m.querySelectorAll('[data-go]').forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = 'Sending…'; await submit(LAB, b.dataset.go); showSubmit(); });
+  }
   function renderBar() {
     if (!LAB) return; let bar = document.querySelector('.che-bar');
     if (!bar) { bar = document.createElement('div'); bar.className = 'che-bar'; document.body.prepend(bar); }
@@ -176,7 +201,8 @@
     bar.innerHTML = `<div class="in"><a href="${BASE}">← All CHE2003 labs</a><span>Unit ${L.unit} · ${esc(L.title)}</span><a href="${BASE}guide/students/#each" style="font-weight:500">Help</a><span class="sp"></span>
       ${isInstructor() ? '<span class="pill ok">Instructor preview: locks off</span>' : ''}
       ${pill('Pre-lab', pre, true)}${pill('Post-lab', post, false)}
-      ${st ? `<span>${esc(st.name)} · ${esc(st.id)}</span><button type="button" data-who>Change</button>` : ''}${formOn() && outbox().length ? `<span class="pill no" title="Will send when online">${outbox().length} result${outbox().length > 1 ? 's' : ''} waiting to send</span>` : ''}</div>`;
+      ${st ? `<span>${esc(st.name)} · ${esc(st.id)}</span><button type="button" data-who>Change</button>` : ''}${st && storeOn() ? `<button type="button" data-sub${['ready', 'improved'].includes(subState(LAB, 'pre')) || ['ready', 'improved'].includes(subState(LAB, 'post')) ? ' style="background:#2e7d55;border-color:#3e9b6a"' : ''}>Submit to instructor</button>` : ''}</div>`;
+    const sb = bar.querySelector('[data-sub]'); if (sb) sb.onclick = showSubmit;
     const w = bar.querySelector('[data-who]'); if (w) w.onclick = () => ensureStudent(true);
   }
 
@@ -203,7 +229,7 @@
   }
 
   window.CHE = { settings: S, LABS, UNITS, LAB_IDS, student, setStudent, signOut, score, rec, pct, prePassed, isLocked, isInstructor,
-    formOn, outbox, flush, ensureStudent, toast, esc, BASE,
+    storeOn, outbox, flush, submit, subState, subMark, showSubmit, ensureStudent, toast, esc, BASE,
     showCheckValues: () => !!S.showCheckValues || isInstructor(), all: () => DB };
 
   if (LAB) {
