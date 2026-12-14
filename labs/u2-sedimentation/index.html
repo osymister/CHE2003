@@ -728,7 +728,7 @@ function quiz(el,key,title,Qs){
  const f=el.querySelector('form');
  function mark(fresh){const a=Qs.map((q,i)=>{const c=f.querySelector(`input[name="${key}${i}"]:checked`);return c?+c.value:null});let sc=0;
   Qs.forEach((q,i)=>{const li=f.querySelectorAll('li')[i];li.querySelectorAll('label').forEach((l,j)=>{l.className=j===q[2]?'ok':a[i]===j?'bad':''});li.querySelector('.why').hidden=false;if(a[i]===q[2])sc++});
-  f.querySelector('.score').textContent=`${sc} of ${Qs.length} correct`;store.quiz[key]={a,done:true};save();if(fresh&&window.CHE)CHE.score('u2a',key,sc,Qs.length)}
+  f.querySelector('.score').textContent=`${sc} of ${Qs.length} correct (${Math.round(100*sc/Qs.length)} %)`;store.quiz[key]={a,done:true};save();if(fresh&&window.CHE)CHE.score('u2a',key,sc,Qs.length)}
  f.addEventListener('submit',e=>{e.preventDefault();mark(true)});
  f.querySelector('[data-r]').addEventListener('click',()=>{store.quiz[key]={};save();quiz(el,key,title,Qs)});
  if(st.done)mark();

@@ -218,7 +218,11 @@
 .che-bar .ok{border-color:#3e9b6a;color:#bff0d3}.che-bar .che-man.new{background:#c98a2e;color:#1a1200;border-radius:6px;padding:3px 10px}
 #che-manual-confirm{margin:28px 0 8px;padding:16px 18px;border:2px solid #0f2133;border-radius:8px;font-family:system-ui,sans-serif}#che-manual-confirm p{margin:0 0 10px}.che-mdone{color:#1d7a4c;font-weight:600}
 .che-mbtn{display:inline-block;font:600 15px system-ui,sans-serif;background:#0f2133;color:#fff!important;border:0;border-radius:6px;padding:9px 18px;cursor:pointer;text-decoration:none}
-@media print{.che-bar,#che-manual-confirm,.che-toast{display:none!important}}.che-bar .no{border-color:#c98a2e;color:#ffdca8}
+@media print{.che-bar,#che-manual-confirm,.che-toast,.che-steps{display:none!important}}
+.che-steps{max-width:1200px;margin:36px auto 44px;padding:0 16px;display:flex;gap:12px;font:15px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;box-sizing:border-box;clear:both}
+.che-steps a{flex:0 1 50%;display:block;border:1px solid #c7d2dc;border-radius:10px;padding:12px 16px;background:#fff;color:#0f2133;text-decoration:none;font-weight:600;box-shadow:0 2px 8px rgba(15,33,51,.06)}
+.che-steps a:hover{border-color:#0f2133}.che-steps small{display:block;color:#5a6b7c;font-weight:500;font-size:13px;margin-bottom:2px}
+.che-steps .nx{margin-left:auto;text-align:right;background:#0f2133;color:#fff;border-color:#0f2133}.che-steps .nx small{color:#c7d6e4}.che-bar .no{border-color:#c98a2e;color:#ffdca8}
 .che-bar button,.che-modal button{font:600 13px system-ui,sans-serif;border-radius:6px;padding:5px 12px;cursor:pointer;border:1px solid #6d8aa6;background:#1d3a56;color:#fff}
 .che-locked{position:relative!important;min-height:340px}
 .che-locked>*:not(.che-lock){filter:blur(4px) grayscale(.6);opacity:.35;pointer-events:none;user-select:none}
@@ -284,7 +288,7 @@
     if (!LAB) return; let bar = document.querySelector('.che-bar');
     if (!bar) { bar = document.createElement('div'); bar.className = 'che-bar'; document.body.prepend(bar); }
     const st = DB.student, pre = rec(LAB, 'pre'), post = rec(LAB, 'post'), L = LABS[LAB];
-    const pill = (lbl, r, passCheck) => r ? `<span class="pill ${passCheck ? (pct(r) >= S.passMark ? 'ok' : 'no') : ''}">${lbl} ${r.best} / ${r.total}</span>` : `<span class="pill">${lbl} not taken</span>`;
+    const pill = (lbl, r, passCheck) => r ? `<span class="pill ${passCheck ? (pct(r) >= S.passMark ? 'ok' : 'no') : ''}">${lbl} ${r.best} / ${r.total} (${Math.round(pct(r))} %)</span>` : `<span class="pill">${lbl} not taken</span>`;
     bar.innerHTML = `<div class="in"><a href="${BASE}">← All labs</a>${MANUAL ? `<a href="../">← Back to the lab</a>` : `<a href="manual/" class="che-man${manualRead(LAB) ? '' : ' new'}">📘 Lab manual</a>`}<span>Unit ${L.unit} · Exercise ${exNo(LAB)} · ${esc(L.title)}</span><a href="${BASE}guide/students/" style="font-weight:500">Help</a><span class="sp"></span>
       ${isInstructor() ? '<span class="pill ok">Instructor preview: locks off</span>' : ''}${avail(LAB).close ? `<span class="pill">Closes ${esc(fmtWhen(avail(LAB).close))}</span>` : ''}
       ${pill('Pre-lab', pre, true)}${pill('Post-lab', post, false)}
@@ -334,6 +338,31 @@
     applyLocks(); if (MANUAL) renderManualEnd();
   }
 
+  /* ---------- Previous / Next at the bottom of every lab page ----------
+     The steps are the page's own tabs (manual, pre-lab, rig, ..., post-lab), in order. */
+  function steps() {
+    if (MANUAL) return [{ href: '../', label: 'Back to the lab' }, { href: '../' + LABS[LAB].pre, label: 'Pre-lab quiz' }];
+    const nav = document.querySelector('#nav, #tabs, header nav'); if (!nav) return [];
+    return [...nav.querySelectorAll('a[href]')].map(a => ({ href: a.getAttribute('href'), label: a.textContent.trim() }));
+  }
+  function renderSteps() {
+    if (!LAB) return; const st = steps(); let el = document.querySelector('.che-steps');
+    if (!el) { el = document.createElement('nav'); el.className = 'che-steps'; el.setAttribute('aria-label', 'Previous and next step'); document.body.appendChild(el); }
+    let prev, next;
+    if (MANUAL) { prev = st[0]; next = st[1]; }
+    else {
+      const cur = document.querySelector('#nav a[aria-current], #tabs a[aria-current], header nav a[aria-current]');
+      const routed = !!cur, i = routed ? st.findIndex(s => s.href === cur.getAttribute('href')) : -1;
+      if (routed && i >= 0) { prev = st[i - 1] || { href: BASE, label: 'All labs' }; next = st[i + 1] || { href: BASE, label: 'All labs' }; }
+      else { prev = st.find(s => !s.href.startsWith('#')) || { href: BASE, label: 'All labs' }; next = { href: BASE, label: 'All labs' }; }
+    }
+    const a = (s, cls, cap) => s ? `<a href="${esc(s.href)}" class="${cls}"><small>${cap}</small>${cls === 'pv' ? '← ' : ''}${esc(s.label)}${cls === 'nx' ? ' →' : ''}</a>` : '';
+    el.innerHTML = a(prev, 'pv', 'Previous') + a(next, 'nx', 'Next');
+    el.querySelectorAll('a').forEach(x => { const h = x.getAttribute('href'); if (h.startsWith('#')) x.onclick = e => {
+      e.preventDefault(); if (location.hash === h) return; location.hash = h;
+      const t = document.getElementById(h.slice(1)); setTimeout(() => { if (t && t.offsetParent !== null) t.scrollIntoView(); else window.scrollTo(0, 0); }, 0); }; });
+  }
+
   /* ---------- manual pages ---------- */
   function renderManualEnd() {
     const box = document.getElementById('che-manual-confirm'); if (!box) return;
@@ -361,7 +390,7 @@
 
   if (LAB) {
     injectCSS();
-    const boot = () => { renderBar(); const b = blocked(); document.addEventListener('che:class', afterClass); refreshClass();
+    const boot = () => { renderBar(); renderSteps(); window.addEventListener('hashchange', () => setTimeout(renderSteps, 0)); const b = blocked(); document.addEventListener('che:class', afterClass); refreshClass();
       if (b) { blockedNow = true; blockPage(b); flush(false); return; } applyLocks(); syncLabId(); ensureStudent(); flush(false); if (MANUAL) { renderManualEnd(); document.addEventListener('che:student', renderManualEnd); }
       /* labs redraw parts of locked sections; keep new content inert while locked */
       setInterval(() => { if (MANUAL) return; if (mLocked() && document.querySelector(LABS[LAB].quiz.split(',').map(s => s + '>:not(.che-lock):not([inert])').join(','))) applyLocks(); if (isLocked(LAB) && document.querySelector(LABS[LAB].lock.split(',').map(s => s + '>:not(.che-lock):not([inert])').join(','))) applyLocks(); }, 1000); };

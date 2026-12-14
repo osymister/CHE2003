@@ -639,7 +639,7 @@ post:[
 function renderQuiz(w){const box=$('q-'+w),A=S.quiz[w];
  box.innerHTML=QZ[w].map((q,i)=>{const a=A[i];return `<div class="q"><h3>${i+1}. ${q[0]}</h3><ol>${q[1].map((o,j)=>`<li><button data-q="${i}" data-o="${j}" ${a!=null?'disabled':''} class="${a!=null&&j==q[2]?'right':''} ${a==j&&j!=q[2]?'wrong':''}">${o}</button></li>`).join('')}</ol>${a!=null?`<p class="why"><b class="${a==q[2]?'ok':'bad'}">${a==q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`}).join('');
  const done=Object.keys(A).length,sc=QZ[w].filter((q,i)=>A[i]==q[2]).length;
- $('s-'+w).textContent=sc+' / '+done;$('d-'+w).textContent=done<QZ[w].length?(QZ[w].length-done)+' of '+QZ[w].length+' questions left.':'Finished: '+Math.round(sc/QZ[w].length*100)+' %.'}
+ $('s-'+w).textContent=sc+' / '+done+(done?' ('+Math.round(100*sc/done)+' %)':'');$('d-'+w).textContent=done<QZ[w].length?(QZ[w].length-done)+' of '+QZ[w].length+' questions left.':'Finished: '+Math.round(sc/QZ[w].length*100)+' %.'}
 ['pre','post'].forEach(w=>{$('q-'+w).addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b||b.disabled)return;S.quiz[w][b.dataset.q]=+b.dataset.o;save();renderQuiz(w);const A=S.quiz[w];if(window.CHE&&Object.keys(A).length==QZ[w].length)CHE.score(LAB,w,QZ[w].filter((q,i)=>A[i]==q[2]).length,QZ[w].length)});
  $('r-'+w).addEventListener('click',()=>{S.quiz[w]={};save();renderQuiz(w)})});
 

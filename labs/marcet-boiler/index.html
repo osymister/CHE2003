@@ -481,7 +481,7 @@ function check(form,Q,pref,out){let sc=0,tot=0;Q.forEach((x,i)=>{const fb=$('#'+
   tot++;const ok=isFinite(v)&&Math.abs(v-ref)<=Math.abs(ref)*0.03;if(ok)sc++;fb.classList.add(ok?'good':'bad');
   fb.textContent=(ok?'Correct. ':'Not quite. ')+(x.num=='ts'?`The tables give ${ref.toFixed(1)} °C at ${postCtx.pa.toFixed(3)} bar.`:x.num=='cc'?`h_fg/(T·v_g) gives ${ref.toFixed(4)} bar/K (${(ref*100).toFixed(2)} kPa/K).`:`(P11 − P9)/(T11 − T9) from your means gives ${ref.toFixed(4)} bar/K.`);return}
  tot++;const c=form.querySelector(`input[name="${pref}${i}"]:checked`);const ok=c&&+c.value===x.a;if(ok)sc++;fb.classList.add(ok?'good':'bad');fb.textContent=(ok?'Correct. ':c?'Not quite. ':'No answer. ')+x.w});
- $(out).textContent=`${sc} out of ${tot}`;if(window.CHE&&tot===Q.length)CHE.score('u3m',pref==='a'?'pre':'post',sc,tot)}
+ $(out).textContent=`${sc} out of ${tot} (${tot?Math.round(100*sc/tot):0} %)`;if(window.CHE&&tot===Q.length)CHE.score('u3m',pref==='a'?'pre':'post',sc,tot)}
 quiz($('#preQ'),PRE,'a');quiz($('#postQ'),POST,'b');
 $('#preChk').onclick=()=>check($('#preQ'),PRE,'a','#preScore');
 $('#postChk').onclick=()=>check($('#postQ'),POST,'b','#postScore');

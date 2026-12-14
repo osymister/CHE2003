@@ -2,7 +2,7 @@
    Pages and config.js: network first, so updates arrive at once, with the saved copy offline.
    Everything else on this site: saved copy first, refreshed in the background.
    The gradebook (Google) is never cached. */
-const VERSION = 'ea8b03d9cdf3';
+const VERSION = 'fe7afca065dd';
 const CACHE = 'che2003-' + VERSION;
 const FILES = [
   './config.js',

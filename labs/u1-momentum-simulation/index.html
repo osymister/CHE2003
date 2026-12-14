@@ -275,7 +275,7 @@ footer{color:var(--mute);font-size:14px}
 </div></section>
 </main>
 
-<footer class="band"><div class="wrap">CHE2003 Unit 1 virtual lab, first version. Readings are simulated from physical models with instrument noise; see the assumptions in the Guide.</div></footer>
+<footer class="band"><div class="wrap">CHE2003 Unit 1 virtual lab, first version. Readings are simulated from physical models with instrument noise; see the assumptions in the lab manual.</div></footer>
 <div id="ovl" role="dialog" aria-modal="true" aria-label="Copy data"><div><p>Copy is blocked here. Select all and copy this text.</p><textarea id="ovl-t" readonly></textarea><div class="row" style="margin-top:8px"><button id="ovl-x">Close</button></div></div></div>
 
 <script>
@@ -501,9 +501,9 @@ post:[
 function quiz(k){const qs=QZ[k],ans=st.quiz[k],g=st.graded[k];let sc=0;
  const h=qs.map((q,i)=>{const ord=order(k,i,q[1].length),a=ans[i];if(g&&a===q[2])sc++;
   return `<div class="q ${g?'graded':''}"><p>${i+1}. ${q[0]}</p>${ord.map(j=>`<label><input type="radio" name="${k}${i}" value="${j}" ${a===j?'checked':''} ${g?'disabled':''}><span>${q[1][j]}${g&&j===q[2]?' <span class="right">correct answer</span>':''}${g&&a===j&&j!==q[2]?' <span class="wrong">your answer</span>':''}</span></label>`).join('')}<div class="why">${q[3]}</div></div>`}).join('');
- $('#q-'+k).innerHTML=h+`<div class="row" style="margin-top:16px">${g?`<div><div class="score">${sc} / ${qs.length}</div><div class="note">${esc(g)}</div></div><button id="${k}-cp">Copy result</button><button id="${k}-re">Try again</button>`:`<button class="go" id="${k}-go">Submit answers</button><span class="note" id="${k}-n"></span>`}</div>`;
+ $('#q-'+k).innerHTML=h+`<div class="row" style="margin-top:16px">${g?`<div><div class="score">${sc} / ${qs.length} (${Math.round(100*sc/qs.length)} %)</div><div class="note">${esc(g)}</div></div><button id="${k}-cp">Copy result</button><button id="${k}-re">Try again</button>`:`<button class="go" id="${k}-go">Submit answers</button><span class="note" id="${k}-n"></span>`}</div>`;
  if(g){$('#'+k+'-re').onclick=()=>{st.quiz[k]={};delete st.graded[k];save();quiz(k)};
-  $('#'+k+'-cp').onclick=e=>{const t=`CHE2003 Exercise 1.1 ${k==='pre'?'pre-lab':'post-lab'} quiz. Student ID: ${st.id||'guest'}. Score ${sc}/${qs.length}. ${g}`;navigator.clipboard?.writeText(t).then(()=>e.target.textContent='Copied',()=>showOvl(t))??showOvl(t)}}
+  $('#'+k+'-cp').onclick=e=>{const t=`CHE2003 Exercise 1.1 ${k==='pre'?'pre-lab':'post-lab'} quiz. Student ID: ${st.id||'guest'}. Score ${sc}/${qs.length} (${Math.round(100*sc/qs.length)} %). ${g}`;navigator.clipboard?.writeText(t).then(()=>e.target.textContent='Copied',()=>showOvl(t))??showOvl(t)}}
  else{$('#q-'+k).onchange=e=>{const m=e.target.name?.match(/(\d+)$/);if(m){st.quiz[k][m[1]]=+e.target.value;save()}};
   $('#'+k+'-go').onclick=()=>{const miss=qs.length-Object.keys(st.quiz[k]).length;if(miss){$('#'+k+'-n').textContent=`${miss} unanswered.`;return}
    const d=new Date();st.graded[k]=`Submitted ${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`;save();quiz(k);$('#q-'+k).scrollIntoView();if(window.CHE)CHE.score('u1a',k,qs.filter((q,i)=>st.quiz[k][i]===q[2]).length,qs.length)}}}
