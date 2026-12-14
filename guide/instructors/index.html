@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Instructor guide · CHE2003 virtual labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/guide.css">
+</head>
+<body>
+<header><div class="layout" style="display:block">
+ <p class="k">CHE2003 virtual labs</p>
+ <h1>Instructor guide</h1>
+ <p>Setting up a term, collecting quiz scores, changing settings, and what each lab assumes.</p>
+ <nav><a href="../../">Student front page</a><a href="../../instructor/">Instructor portal</a><a href="../students/">Student guide</a><a href="javascript:print()">Print this guide</a></nav>
+</div></header>
+<div class="layout">
+<aside class="toc"><b>Contents</b>
+ <a href="#overview">How the site works</a><a href="#setup">First-time setup</a><a href="#term">Each new term</a><a href="#scores">Collecting scores</a><a href="#form">Google Form (optional)</a><a href="#settings">Settings reference</a><a href="#labs">Lab notes</a><a href="#assess">Fitting the assessment</a><a href="#security">Limits and security</a><a href="#edit">Changing the labs</a><a href="#help">Troubleshooting</a>
+</aside>
+<main>
+
+<h2 id="overview">How the site works</h2>
+<ul>
+ <li>The site is a set of static pages on GitHub Pages, served from the <code>CHE2003</code> repository. There is no server and no student accounts.</li>
+ <li>Students sign in with their name and ID. Their readings, quiz answers and scores are kept in their own browser.</li>
+ <li>Each lab is locked until the student passes its pre-lab quiz. Best score, first score and number of attempts are kept for every quiz.</li>
+ <li>Scores reach you through a <b>score code</b> that students paste into their reports, and optionally through a <b>Google Form</b> that fills a Sheet.</li>
+ <li>The <b>instructor portal</b> at <code>/instructor/</code> decodes codes, changes course settings, sets up the Google Form and turns on preview mode in your browser.</li>
+</ul>
+
+<h2 id="setup">First-time setup</h2>
+<h3>1. Make a GitHub token for the portal</h3>
+<ol>
+ <li>Signed in to GitHub, open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Settings › Developer settings › Fine-grained tokens › Generate new token</a>.</li>
+ <li>Name it, for example "CHE2003 portal", and pick an expiry (the end of the term is sensible).</li>
+ <li>Under <b>Repository access</b> choose <b>Only select repositories</b> and pick <code>CHE2003</code>.</li>
+ <li>Under <b>Permissions › Repository permissions</b> set <b>Contents</b> to <b>Read and write</b>. Leave everything else as it is.</li>
+ <li>Generate it and copy the token. GitHub shows it only once.</li>
+</ol>
+<h3>2. Connect the portal</h3>
+<ol>
+ <li>Open the portal, go to <b>Access and this browser</b>, check the repository name, paste the token and press <b>Connect</b>.</li>
+ <li>Tick "Remember the token" only on your own computer.</li>
+ <li>Press <b>Make this an instructor browser</b> so you can walk through every lab without the pre-lab locks, and see the Unit 2 check values.</li>
+</ol>
+<h3>3. Set the course</h3>
+<p>On <b>Settings</b>, fill in the term, check the pass mark and which labs are locked, and press <b>Save to GitHub</b>. The live site picks up the change in a minute or two.</p>
+<div class="tip">Without a token you can still change settings: press <b>Download config.js</b>, then on GitHub open the repository, choose <b>Add file › Upload files</b> and upload it to replace the old one.</div>
+
+<h2 id="term">Each new term</h2>
+<ol>
+ <li>Set the new term name on <b>Settings</b>.</li>
+ <li>Press <b>Make a new key</b> so last term's codes cannot be reused. The old key moves to "Old keys" so you can still decode older codes; delete it when you no longer need them.</li>
+ <li>Give each Unit 2 group its own <b>lab group code</b> (any word, such as <code>MON-A</code>) so groups get different rig properties.</li>
+ <li>Save, and share the front page link and the <a href="../students/">student guide</a> with the class.</li>
+</ol>
+
+<h2 id="scores">Collecting scores with score codes</h2>
+<h3>Tell students</h3>
+<p>"Press <b>Score code</b>, copy it, and paste it as the last line of each lab report." Each code covers every lab done so far, so the code in their latest report is enough, but a code per report gives you a dated trail.</p>
+<h3>Decode</h3>
+<ol>
+ <li>Gather the codes: paste text from several reports, a column from a spreadsheet, or a block of emails or LMS submissions. Anything that is not a code is ignored.</li>
+ <li>On the portal's <b>Score codes</b> tab paste everything and press <b>Decode</b>.</li>
+ <li>One row appears per student ID. If a student handed in several codes, the newest verified one is used and the count is shown.</li>
+ <li>Press <b>Download CSV</b> to open the results in Excel or your gradebook.</li>
+</ol>
+<h3>Reading the results</h3>
+<table>
+<tr><th>Shown</th><th>Meaning</th></tr>
+<tr><td><b>8/10</b> (best)</td><td>Highest score on that quiz. Green for a pre-lab means it reached the pass mark.</td></tr>
+<tr><td>first 5 · 3 att.</td><td>Score on the first attempt and the number of attempts. A low first score with many attempts suggests guessing until the pass.</td></tr>
+<tr><td>Verified</td><td>The code is unchanged and was made with the current or an old key you listed.</td></tr>
+<tr><td>Edited or other key</td><td>The code was altered, or made with a key you have not listed. Treat it as not handed in, or ask the student for a fresh code.</td></tr>
+<tr><td>Code made</td><td>When the student generated the code. Compare it with deadlines.</td></tr>
+</table>
+
+<h2 id="form">Google Form (optional)</h2>
+<p>When switched on, every quiz a student submits is also sent to your Google Form, and Google collects the rows in a Sheet. It needs the student to be online and does not replace the score code.</p>
+<ol>
+ <li>Create a Google Form with nine <b>short answer</b> questions: Name, Student ID, Lab, Quiz, Score, Total, Percent, Attempt, Score code. Turn off email collection and any sign-in requirement under Settings › Responses.</li>
+ <li>⋮ menu › <b>Get pre-filled link</b>. Type <code>NAME</code>, <code>ID</code>, <code>LAB</code>, <code>QUIZ</code>, <code>SCORE</code>, <code>TOTAL</code>, <code>PERCENT</code>, <code>ATTEMPT</code>, <code>CODE</code> as the answers, press <b>Get link</b> and copy it.</li>
+ <li>In the portal's <b>Google Form</b> tab paste the link, press <b>Read link</b>, then <b>Send a test row</b> and check it appears under Responses.</li>
+ <li>Tick "Send quiz results to this form", go to <b>Settings</b> and press <b>Save to GitHub</b>.</li>
+ <li>In the form's Responses tab, link it to a Sheet.</li>
+</ol>
+<div class="warn">The form address is in the public site files, so anyone could post fake rows. Use the Sheet for a quick overview, and check the <b>Score code</b> column (paste it into the decoder) when a mark matters.</div>
+
+<h2 id="settings">Settings reference</h2>
+<table>
+<tr><th>Setting</th><th>What it does</th></tr>
+<tr><td>Course title, term</td><td>Shown on the front page and the portal.</td></tr>
+<tr><td>Pre-lab pass mark</td><td>Percentage needed on a pre-lab quiz to unlock that lab. Default 70 %. Changing it applies at once to every student, including those who already passed.</td></tr>
+<tr><td>Lock each lab</td><td>Untick a lab to let students in without the pre-lab quiz, for example for a demonstration session.</td></tr>
+<tr><td>Show check values</td><td>Shows the Unit 2 "Check values" panels to students. Leave off while reports are being written.</td></tr>
+<tr><td>Score code key, old keys</td><td>Key used to sign new codes, and older keys still accepted by the decoder.</td></tr>
+<tr><td>Google Form</td><td>Where quiz results are sent, if switched on.</td></tr>
+</table>
+
+<h2 id="labs">Lab notes</h2>
+<table>
+<tr><th>Lab</th><th>Data and seeding</th><th>Visible to students that you may want to know about</th></tr>
+<tr><td>Unit 1 · Viscosity and rheology</td><td>Student ID seeds the noise and the identity of Unknown X. Glycerol-water viscosities from Cheng (2008).</td><td>Unit objectives, lab report split (Report 1 viscometry, Report 2 rheology, assumed), performance criteria. Each student's data is unique.</td></tr>
+<tr><td>Unit 2 · Sedimentation, filtration, particle size</td><td>The lab group code (default <code>DEMO</code>) shifts hidden rig properties such as cake resistance and dead volume.</td><td>"Notes for staff" tab explains the models and assumptions. Check values are hidden unless switched on.</td></tr>
+<tr><td>Unit 3 · Orifice and Venturi</td><td>Random rig seed per browser.</td><td>"Model notes for instructors" on the brief tab, and a "Computed values" panel on the analysis tab that students are told to open after their own calculations.</td></tr>
+<tr><td>Unit 3 · Marcet boiler</td><td>IAPWS-IF97 steam tables with instrument noise and lag. Rig of 2 kW, 0 to 16 bar g, relief at 11 bar g assumed.</td><td>Results charts compare readings with steam tables as they are recorded.</td></tr>
+<tr><td>Unit 4 · Mixing</td><td>Tanks of 0.20, 0.30 and 0.45 m assumed. Grenville mixing-time correlation and a smooth Np-Re fit.</td><td>"Model notes for instructors" and a report guide.</td></tr>
+</table>
+<p>All equipment sizes are textbook values, not the UTech rigs. They will be replaced once the real dimensions are available.</p>
+
+<h2 id="assess">Fitting the course assessment</h2>
+<ul>
+ <li>Quizzes count for 10 % of the course. The decoded CSV gives a best and first score for 10 quizzes (pre and post for 5 labs). Decide whether you mark the first attempt, the best, or post-lab only, and tell students.</li>
+ <li>Lab reports (8 × 10 %, two per unit) are marked outside the site. Ask for the score code as the last line of each report.</li>
+ <li>Units 1 and 2 hold three labs each in one page; Unit 3 has two separate labs; Unit 4 holds both labs in one page.</li>
+</ul>
+
+<h2 id="security">Limits and security</h2>
+<ul>
+ <li><b>Everything on the site is public</b>, including this guide, the portal page and <code>config.js</code>. The portal cannot change anything without a GitHub token that has write access to the repository.</li>
+ <li><b>Your token</b> stays in your browser and is sent only to GitHub. Use "Forget token" on shared computers. If it leaks, delete it on GitHub under Fine-grained tokens.</li>
+ <li><b>Score codes</b> stop casual editing. The signing key is in the public files, so a student who reads the source code could forge a code. Treat codes as a convenience check, and ask for a live demonstration if something looks wrong.</li>
+ <li><b>Locks</b> can be bypassed by a determined student using browser developer tools. The first-score and attempt counts still show how they got there.</li>
+ <li>Student data never leaves the student's browser unless the Google Form is switched on.</li>
+</ul>
+
+<h2 id="edit">Changing the labs</h2>
+<ul>
+ <li>Each lab is a single file under <code>labs/</code> in the repository. Edit it on GitHub (pencil icon) and commit; the site updates in a minute or two.</li>
+ <li>Quiz questions are near the end of each lab file, in lists named <code>PRE</code>/<code>POST</code> or <code>QZ</code>.</li>
+ <li>To add a lab, follow the steps in the repository's README.</li>
+</ul>
+
+<h2 id="help">Troubleshooting</h2>
+<dl>
+ <dt>I saved settings but nothing changed.</dt><dd>Wait two minutes for GitHub Pages to rebuild (see the repository's Actions tab), then reload with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>.</dd>
+ <dt>"GitHub said 401" or "403".</dt><dd>The token expired, was deleted, or lacks Contents: Read and write on this repository. Make a new one.</dd>
+ <dt>"GitHub said 404".</dt><dd>The repository name on the Access tab is wrong, or the token does not include this repository.</dd>
+ <dt>A student's code shows "Edited or other key".</dt><dd>If you changed the key, add the old key under Settings. Otherwise ask the student to generate a fresh code in front of you.</dd>
+ <dt>A student lost their scores.</dt><dd>Scores live in one browser. Any code they handed in earlier still decodes. Otherwise they must retake the quizzes; their first score will then be their new first attempt.</dd>
+ <dt>No Google Form rows arrive.</dt><dd>Use "Send a test row". If nothing appears, the form requires sign-in, or the link was not a pre-filled link. Read the link again and save.</dd>
+</dl>
+</main>
+</div>
+</body>
+</html>

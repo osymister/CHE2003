@@ -213,7 +213,7 @@
     if (!bar) { bar = document.createElement('div'); bar.className = 'che-bar'; document.body.prepend(bar); }
     const st = DB.student, pre = rec(LAB, 'pre'), post = rec(LAB, 'post'), L = LABS[LAB];
     const pill = (lbl, r, passCheck) => r ? `<span class="pill ${passCheck ? (pct(r) >= S.passMark ? 'ok' : 'no') : ''}">${lbl} ${r.best} / ${r.total}</span>` : `<span class="pill">${lbl} not taken</span>`;
-    bar.innerHTML = `<div class="in"><a href="${BASE}">← All CHE2003 labs</a><span>Unit ${L.unit} · ${esc(L.title)}</span><span class="sp"></span>
+    bar.innerHTML = `<div class="in"><a href="${BASE}">← All CHE2003 labs</a><span>Unit ${L.unit} · ${esc(L.title)}</span><a href="${BASE}guide/students/#each" style="font-weight:500">Help</a><span class="sp"></span>
       ${isInstructor() ? '<span class="pill ok">Instructor preview: locks off</span>' : ''}
       ${pill('Pre-lab', pre, true)}${pill('Post-lab', post, false)}
       ${st ? `<span>${esc(st.name)} · ${esc(st.id)}</span><button type="button" data-who>Change</button>` : ''}<button type="button" data-code>Score code</button></div>`;

@@ -19,6 +19,11 @@ Virtual unit operations labs for CHE2003 Unit Operation Laboratory 1 (BEng Chemi
 
 All progress is stored in the student's browser (`localStorage`). Equipment sizes are typical textbook values, not the UTech rigs.
 
+## Guides
+
+- Student guide: `guide/students/`
+- Instructor guide: `guide/instructors/` (first-time setup, collecting scores, Google Form, settings, lab notes, troubleshooting)
+
 ## Settings and security
 
 Course settings live in `config.js`. The portal saves them by committing to this repository with a fine-grained GitHub token (Contents: read and write) that stays in the instructor's browser, so only people with write access to the repository can change them. Everything on a GitHub Pages site is public, including `config.js`: the score-code key stops casual editing of codes, but a student who reads the source could forge one. Treat codes as a convenience check, not proof.
