@@ -121,6 +121,12 @@ input[type=datetime-local]{font:inherit;font-size:13.5px;padding:5px 6px;border:
   <label class="check" style="margin-top:4px"><input type="checkbox" id="cl-old"><span>Show retired classes</span></label>
  </div>
  <div id="cl-list"></div>
+ <div class="card">
+  <h2>Student recovery codes</h2>
+  <p class="note">Each student gets a recovery code the first time they sign in. With their student ID and that code they can get back their grades and progress on another device. If a student loses their code, enter their student ID to give them a new one. The old code stops working.</p>
+  <form id="rs-f" class="row"><input type="text" id="rs-id" placeholder="Student ID" autocomplete="off" style="flex:1 1 200px"><button type="submit">New recovery code</button></form>
+  <p class="status" id="rs-st"></p><div id="rs-out"></div>
+ </div>
  <div class="card" data-owner hidden>
   <h2>Term</h2>
   <p class="note">The term name labels the gradebook. Starting a new term moves the current submissions to their own tab in the Google Sheet, named after the term that is ending, and starts an empty gradebook. Past terms stay viewable on the Gradebook tab.</p>
@@ -305,6 +311,12 @@ $('#t-ok').onclick=async()=>{$('#t-ok').hidden=true;st('#t-st','Working…',1);
   TERM=j.term;TERMS=j.terms;showTerm();$('#t-next').value='';GB.loaded=false;st('#t-st',`Done. The new term is ${TERM}. Past terms are on the Gradebook tab.`,1);loadClasses()}
  catch(e){st('#t-st',typeof e==='string'?e:'Could not start the new term.')}};
 $('#t-name').onclick=async()=>{const t=$('#t-end').value.trim();try{const j=await api('setTerm',{term:t});if(!j.ok)throw j.error;TERM=j.term;showTerm();st('#t-st','Term renamed.',1)}catch(e){st('#t-st',typeof e==='string'?e:'Could not rename.')}};
+
+/* ---------- student recovery codes ---------- */
+$('#rs-f').onsubmit=async e=>{e.preventDefault();const id=$('#rs-id').value.trim();$('#rs-out').innerHTML='';if(!id){st('#rs-st','Enter the student ID.');return}
+ st('#rs-st','Working…',1);try{const j=await api('resetStudent',{sid:id});if(!j.ok)throw j.error;st('#rs-st','',1);
+  $('#rs-out').innerHTML=`<div class="newcode"><p style="margin:0 0 6px">New recovery code for <b>${E(j.name)}</b> (${E(id)}, class ${E(j.cls)}). Give it to the student privately.</p><div class="code">${E(j.code)}</div></div>`}
+ catch(err){st('#rs-st',typeof err==='string'?err:'Could not reset the code. Check your connection.')}};
 
 /* ---------- instructors (owner) ---------- */
 async function loadPeople(){if(!ME.owner)return;$('#pi-list').innerHTML='<p class="note" style="padding:10px">Loading…</p>';

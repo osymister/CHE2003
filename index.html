@@ -99,15 +99,16 @@ document.getElementById('sym').onclick=e=>{e.preventDefault();CHE.showSymbols(tr
 
 function who(){const st=CHE.student(),box=$('#who');
  if(!st){box.innerHTML=`<div class="id"><b>Sign in to start</b><small>Your name and student ID are attached to your quiz scores.</small></div>
-  <form id="f"><div><label for="fn">First name</label><input id="fn" autocomplete="given-name" required></div><div><label for="ln">Last name</label><input id="ln" autocomplete="family-name" required></div><div><label for="i">Student ID</label><input id="i" autocomplete="off" inputmode="numeric" placeholder="e.g. 2201234" required></div>${CHE.hubOn()?`<div><label for="c">Class code</label><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. SYM-25S2-K7Q" required></div>`:''}<button type="submit">Start</button><span id="err" style="color:#a3361f;font-size:14px"></span></form>`;
+  <form id="f"><div><label for="fn">First name</label><input id="fn" autocomplete="given-name" required></div><div><label for="ln">Last name</label><input id="ln" autocomplete="family-name" required></div><div><label for="i">Student ID</label><input id="i" autocomplete="off" inputmode="numeric" placeholder="e.g. 2201234" required></div>${CHE.hubOn()?`<div><label for="c">Class code</label><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. SYM-25S2-K7Q" required></div><div><label for="rc">Recovery code <small style="font-weight:400">(only if used before)</small></label><input id="rc" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. K7QA-M3XP"></div>`:''}<button type="submit">Start</button><span id="err" style="color:#a3361f;font-size:14px"></span></form>`;
   $('#f').onsubmit=async e=>{e.preventDefault();const b=$('#f [type=submit]');b.disabled=true;$('#err').textContent=CHE.hubOn()?'Checking…':'';
-   const err=await CHE.signIn($('#fn').value,$('#ln').value,$('#i').value,$('#c')?$('#c').value:'');b.disabled=false;$('#err').textContent=err;if(!err){all();CHE.flush(false)}};return}
+   const err=await CHE.signIn($('#fn').value,$('#ln').value,$('#i').value,$('#c')?$('#c').value:'',$('#rc')?$('#rc').value:'');b.disabled=false;$('#err').textContent=err;if(!err){all();CHE.flush(false)}};return}
  if(CHE.hubOn()&&!st.cls){box.innerHTML=`<div class="id"><b>${E(st.name)}</b><small>Enter your class code to carry on. Codes from a past term no longer work.</small></div><button type="button" id="addc">Add class code</button>`;$('#addc').onclick=()=>CHE.ensureStudent(true);return}
  let pre=0,post=0;for(const k of SHOWN){if(CHE.prePassed(k))pre++;if(CHE.rec(k,'post'))post++}
  box.innerHTML=`<div class="id"><b>${E(st.name)}</b><small>Student ID ${E(st.id)}${CHE.classInfo()?' · '+E(CHE.classInfo().name)+' ('+E(CHE.classInfo().code)+')':''}</small></div>
   <div class="prog"><span class="num">${pre}/${SHOWN.length}</span><small>pre-lab quizzes passed</small></div>
   <div class="prog"><span class="num">${post}/${SHOWN.length}</span><small>post-lab quizzes done</small></div>
-  <div style="display:flex;gap:8px">${CHE.storeOn()&&CHE.outbox().length?`<span class="chip warn">${CHE.outbox().length} submission(s) waiting to send</span>`:''}<button type="button" class="sec" id="out">Not you?</button></div>`;
+  <div style="display:flex;gap:8px">${CHE.storeOn()&&CHE.outbox().length?`<span class="chip warn">${CHE.outbox().length} submission(s) waiting to send</span>`:''}${CHE.recoveryCode()?'<button type="button" class="sec" id="rcb">Recovery code</button>':''}<button type="button" class="sec" id="out">Not you?</button></div>`;
+ if($('#rcb'))$('#rcb').onclick=()=>CHE.showRecovery();
  $('#out').onclick=()=>{CHE.signOut();all()}}
 
 function units(){const st=CHE.student();

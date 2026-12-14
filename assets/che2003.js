@@ -88,6 +88,7 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   let DB = load();
   DB.scores = DB.scores || {};
+  DB.codes = DB.codes || {};
   function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { } }
   const isInstructor = () => { try { return localStorage.getItem(IKEY) === '1'; } catch (e) { return false; } };
 
@@ -120,7 +121,7 @@
   async function refreshClass() {
     const st = DB.student; if (!hubOn() || !st || !st.cls) return;
     const j = await checkClass(st.cls);
-    if (j.ok) { DB.cls = Object.assign(j.cls, { at: Date.now() }); save(); applyClass(); document.dispatchEvent(new CustomEvent('che:class')); }
+    if (j.ok) { DB.cls = Object.assign(j.cls, { at: Date.now() }); save(); applyClass(); document.dispatchEvent(new CustomEvent('che:class')); ensureCode(); }
     else if (j.error === 'class') { DB.cls = null; st.cls = ''; save(); applyClass(); document.dispatchEvent(new CustomEvent('che:class')); }
   }
   const needsClass = () => hubOn() && !!DB.student && !DB.student.cls;
@@ -135,13 +136,79 @@
     save(); applyClass(); return true;
   }
   /* Sign in from a form: checks the class code with the gradebook first. Resolves to '' or an error message. */
-  async function signIn(first, last, id, code) {
+  async function signIn(first, last, id, code, rc) {
     if (!clean(first) || !clean(last) || !String(id || '').replace(/[^A-Za-z0-9-]/g, '')) return 'Enter your first and last name and a student ID (letters and digits only).';
     if (!hubOn()) { setStudent(first, last, id); return ''; }
     if (!cleanCls(code)) return 'Enter the class code your instructor gave you.';
     const j = await checkClass(code);
     if (!j.ok) return j.error === 'offline' ? 'Could not check the class code: you seem to be offline. Connect to the internet and try again.' : 'That class code was not found. Check it with your instructor.';
-    setStudent(first, last, id, j.cls); return '';
+    /* recovery code: typed, or kept in this browser from an earlier sign-in */
+    const sid = String(id).replace(/[^A-Za-z0-9-]/g, '').slice(0, 20), key = sid.toUpperCase();
+    rc = cleanRc(rc) || DB.codes[key] || '';
+    if (rc) {
+      const r = await hubPost({ action: 'restore', id: sid, code: rc });
+      if (!r.ok) return r.error === 'offline' ? 'Could not reach the gradebook: you seem to be offline.' : r.error === 'locked' ? 'Too many wrong recovery codes. Wait an hour, or ask your instructor for a new code.' : r.error === 'unknown' ? 'No one has signed in with that student ID yet. Leave the recovery code empty.' : 'That recovery code does not match this student ID. Check it, or ask your instructor for a new one.';
+      setStudent(first, last, id, j.cls); DB.codes[key] = rc; mergeRestore(r); save(); return '';
+    }
+    const r = await hubPost({ action: 'register', id: sid, cls: j.cls.code, first: clean(first), last: clean(last) });
+    if (!r.ok) return r.error === 'offline' ? 'Could not reach the gradebook: you seem to be offline.' : 'Could not sign you in. Check the class code with your instructor.';
+    if (r.exists) return 'This student ID has been used before, on this or another device. Enter your recovery code (you were shown it the first time you signed in). Lost it? Ask your instructor for a new one.';
+    setStudent(first, last, id, j.cls); DB.codes[key] = r.code; save(); setTimeout(() => showRecovery(r.code, true), 50); return '';
+  }
+  const cleanRc = v => { const x = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return x.length === 8 ? x.slice(0, 4) + '-' + x.slice(4) : ''; };
+  async function hubPost(o) {
+    try { const r = await fetch(S.hubUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) }); return await r.json(); }
+    catch (e) { return { ok: false, error: 'offline' }; }
+  }
+  function recoveryCode() { return DB.student ? DB.codes[DB.student.id.toUpperCase()] || '' : ''; }
+  function showRecovery(code, isNew) {
+    code = code || recoveryCode(); if (!code) return;
+    document.querySelectorAll('.che-modal[data-k="rc"]').forEach(m => m.remove());
+    const m = modal(`<h3>${isNew ? 'Your recovery code' : 'Recovery code'}</h3><p style="margin:0 0 10px;color:#445">${isNew ? 'Write this down or take a screenshot. ' : ''}On another phone, tablet or laptop, sign in with your student ID and this code to get back your grades and progress. Keep it to yourself.</p>
+      <div style="font:700 28px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-align:center;padding:12px;border:2px dashed #9fb0c0;border-radius:8px">${esc(code)}</div>
+      <p style="margin:10px 0 0;color:#445;font-size:13px">You can see it again on the front page under <b>Recovery code</b>. Lost it? Your instructor can give you a new one.</p><div class="row"><button type="button" data-x>I have saved it</button></div>`);
+    m.dataset.k = 'rc'; m.querySelector('[data-x]').onclick = () => m.remove();
+  }
+  /* bring back grades and progress from the gradebook, keeping whatever is better locally */
+  function mergeRestore(r) {
+    const mine = myScores(), p = r.progress || {}, rs = p.scores || {};
+    Object.keys(rs).forEach(lab => { if (!LABS[lab]) return; const L = mine[lab] || (mine[lab] = {}), R = rs[lab] || {};
+      ['pre', 'post'].forEach(k => { if (R[k] && (!L[k] || R[k].best > L[k].best)) L[k] = R[k]; });
+      if (R.manual && !L.manual) L.manual = R.manual;
+      if (R.timer && !L.timer) L.timer = R.timer; });
+    (r.subs || []).forEach(x => { if (!LABS[x.lab] || !(x.total > 0)) return; const L = mine[x.lab] || (mine[x.lab] = {});
+      const at = Date.parse(x.at) || Date.now();
+      if (!L[x.quiz] || L[x.quiz].best < x.score) L[x.quiz] = { best: x.score, total: x.total, first: x.first, att: x.attempts || 1, last: x.score, at };
+      const q = L[x.quiz]; if (!q.sub || q.sub.best < x.score) q.sub = { k: 'restored-' + at, best: x.score, at }; });
+    const labs = p.labs || {}; Object.keys(labs).forEach(k => { try { if (localStorage.getItem(k) == null) localStorage.setItem(k, labs[k]); } catch (e) { } });
+    save();
+  }
+  /* keep a copy of this student's progress in the gradebook, so another device can restore it */
+  const SKIP = new Set([KEY, 'che2003-outbox-v2', IKEY, 'che2003-hub-url', 'che2003-ic', 'che2003-gh-token', 'che2003-gh-repo']);
+  let backupT = null;
+  function backup() {
+    clearTimeout(backupT);
+    backupT = setTimeout(async () => {
+      const st = DB.student, rc = recoveryCode(); if (!st || !rc || !hubOn() || !st.cls || isInstructor()) return;
+      const labs = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if ((/^che2003-/.test(k) && !SKIP.has(k)) || /^u4[ab](pre|post)$/.test(k)) labs[k] = localStorage.getItem(k); } } catch (e) { }
+      let progress = { scores: myScores(), labs };
+      if (JSON.stringify(progress).length > 44000) progress = { scores: myScores() };
+      await hubPost({ action: 'saveProgress', id: st.id, code: rc, cls: st.cls, first: st.first, last: st.last, progress });
+    }, 2500);
+  }
+  /* students who signed in before recovery codes existed get one now */
+  let codeAsked = false;
+  async function ensureCode() {
+    const st = DB.student; if (codeAsked || !st || !st.cls || !hubOn() || isInstructor() || recoveryCode()) return; codeAsked = true;
+    const r = await hubPost({ action: 'register', id: st.id, cls: st.cls, first: st.first, last: st.last });
+    if (r.ok && r.code) { DB.codes[st.id.toUpperCase()] = r.code; save(); showRecovery(r.code, true); }
+    else if (r.ok && r.exists) {
+      delete DB.student; save(); ensureStudent();
+      const m = document.querySelector('.che-modal[data-k="who"]'); if (!m) return;
+      [['#che-f', st.first], ['#che-l', st.last], ['#che-i', st.id], ['#che-c', st.cls]].forEach(([q, v]) => { const el = m.querySelector(q); if (el) el.value = v || ''; });
+      m.querySelector('.err').textContent = 'This student ID has been used on another device. Enter your recovery code to carry on here. Lost it? Ask your instructor for a new one.';
+      const rc = m.querySelector('#che-r'); if (rc) rc.focus();
+    }
   }
   function signOut() { delete DB.student; save(); }
   function myScores(id) { id = id || (DB.student && DB.student.id); if (!id) return {}; return DB.scores[id] || (DB.scores[id] = {}); }
@@ -149,7 +216,7 @@
   const pct = r => r && r.total ? 100 * r.best / r.total : 0;
   function prePassed(lab) { return pct(rec(lab, 'pre')) >= S.passMark - 1e-9; }
   function manualRead(lab) { const s = myScores()[lab]; return !!(s && s.manual) || isInstructor(); }
-  function markManual(lab) { if (!DB.student) return; const mine = myScores(), L = mine[lab] || (mine[lab] = {}); if (!L.manual) L.manual = Date.now(); save(); }
+  function markManual(lab) { if (!DB.student) return; const mine = myScores(), L = mine[lab] || (mine[lab] = {}); if (!L.manual) L.manual = Date.now(); save(); backup(); }
   function isLocked(lab) { return !!S.gating[lab] && !prePassed(lab) && !isInstructor(); }
 
   /* ---------- quiz timer ----------
@@ -187,7 +254,7 @@
     if (r.att === 1) r.first = sc;
     if (sc >= r.best) { r.best = sc; r.at = Date.now(); if (tm) { r.time = tm.ms; r.tlimit = tm.limit; } else { delete r.time; delete r.tlimit; } }
     if (tm) { r.lastTime = tm.ms; r.limit = tm.limit; }
-    save();
+    save(); backup();
     if (LAB === lab) {
       applyLocks(); renderBar(); tick();
       const p = Math.round(100 * sc / total), st = subState(lab, kind), up = forcing ? 'Time is up. ' : '';
@@ -305,12 +372,13 @@
       <form><div style="display:flex;gap:10px"><div style="flex:1"><label for="che-f">First name</label><input id="che-f" autocomplete="given-name" required value="${esc(st.first || '')}"></div>
       <div style="flex:1"><label for="che-l">Last name</label><input id="che-l" autocomplete="family-name" required value="${esc(st.last || '')}"></div></div>
       <label for="che-i">Student ID</label><input id="che-i" autocomplete="off" inputmode="numeric" required value="${esc(st.id || '')}" placeholder="e.g. 2201234">
-      ${hubOn() ? `<label for="che-c">Class code</label><input id="che-c" autocomplete="off" autocapitalize="characters" spellcheck="false" required value="${esc(st.cls || '')}" placeholder="from your instructor, e.g. SYM-25S2-K7Q">` : ''}
+      ${hubOn() ? `<label for="che-c">Class code</label><input id="che-c" autocomplete="off" autocapitalize="characters" spellcheck="false" required value="${esc(st.cls || '')}" placeholder="from your instructor, e.g. SYM-25S2-K7Q">
+      <label for="che-r">Recovery code <span style="font-weight:400;color:#556">(only if you have used the labs before)</span></label><input id="che-r" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. K7QA-M3XP">` : ''}
       <p class="err" aria-live="polite"></p><div class="row">${force && DB.student ? '<button type="button" class="sec" data-x>Cancel</button>' : ''}<button type="submit">Continue</button></div></form>`);
     m.dataset.k = 'who';
     const f = m.querySelector('form');
     f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector('[type=submit]'); b.disabled = true; m.querySelector('.err').textContent = hubOn() ? 'Checking…' : '';
-      const err = await signIn(f.querySelector('#che-f').value, f.querySelector('#che-l').value, f.querySelector('#che-i').value, (f.querySelector('#che-c') || {}).value);
+      const err = await signIn(f.querySelector('#che-f').value, f.querySelector('#che-l').value, f.querySelector('#che-i').value, (f.querySelector('#che-c') || {}).value, (f.querySelector('#che-r') || {}).value);
       b.disabled = false; m.querySelector('.err').textContent = err; if (err) return;
       m.remove(); syncLabId(); afterClass(); document.dispatchEvent(new CustomEvent('che:student')); flush(false); };
     const x = m.querySelector('[data-x]'); if (x) x.onclick = () => m.remove();
@@ -401,7 +469,7 @@
     if (!DB.student) { ensureStudent(); return; }
     if (tState(kind) !== 'none' && tState(kind) !== 'done') return;
     const L = LABS[LAB];
-    timers()[kind] = { start: Date.now(), limit: tLimit(kind) }; save();
+    timers()[kind] = { start: Date.now(), limit: tLimit(kind) }; save(); backup();
     applyLocks();
     try { const b = document.querySelector(fill(L.rst, kind)); if (b) b.click(); } catch (e) { } /* clear the last attempt */
     renderBar(); tick();
@@ -602,7 +670,7 @@
   }
 
   window.CHE = { settings: S, site: SITE, hubOn, signIn, checkClass, refreshClass, classInfo: () => (DB.cls && DB.student && DB.cls.code === DB.student.cls ? DB.cls : null), LABS, UNITS, LAB_IDS, exNo, avail, fmtWhen, manualRead, student, setStudent, signOut, score, rec, pct, prePassed, isLocked, isInstructor,
-    storeOn, outbox, flush, submit, showSymbols, NOMEN, quizMinutes: k => Math.round(tLimit(k) / 60000), fmtDur, subState, subMark, showSubmit, ensureStudent, toast, esc, BASE,
+    storeOn, outbox, flush, submit, showSymbols, recoveryCode, showRecovery, backup, NOMEN, quizMinutes: k => Math.round(tLimit(k) / 60000), fmtDur, subState, subMark, showSubmit, ensureStudent, toast, esc, BASE,
     showCheckValues: () => !!S.showCheckValues || isInstructor(), all: () => DB };
 
   /* installable app: offline copies of every page (see sw.js) */
