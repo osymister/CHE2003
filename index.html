@@ -72,9 +72,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div><b>1. Sign in</b><p>Enter your name and student ID. Use the same ID on every visit and every computer you use, or your scores and data sets will not match.</p></div>
   <div><b>2. Pass the pre-lab quiz</b><p>Each lab is locked until you score at least <span class="pm">70</span> % on its pre-lab quiz. You can retake it; your first score and number of attempts are kept.</p></div>
   <div><b>3. Run the rig and take the post-lab quiz</b><p>Collect your readings, copy them into your report, then take the post-lab quiz.</p></div>
-  <div><b>4. Hand in your score code</b><p>Press <b>Score code</b> and paste the code at the end of your lab report. It holds your name, ID and best scores, and it is checked when your instructor decodes it.</p></div>
+  <div><b>4. Your scores reach your instructor</b><p>Each time you submit a quiz, your name, ID and score are sent to your instructor automatically. You need to be online; if you are not, it sends the next time you open a lab online.</p></div>
  </div>
- <p style="color:var(--mute);font-size:14px;margin-top:18px">Scores live in this browser only. If you clear your browsing data or switch computers, your quiz scores start again, so copy your score code after each quiz.</p>
+ <p style="color:var(--mute);font-size:14px;margin-top:18px">Your readings and lock status live in this browser. Use the same browser and computer for a whole lab, and copy your data into your own spreadsheet before you leave.</p>
 </main>
 
 <footer><div class="wrap"><span>BEng Chemical Engineering · Level 3 · Equipment sizes are typical textbook values, not the UTech rigs.</span><span><a href="guide/students/">Student guide</a> · <a href="guide/instructors/">Instructor guide</a> · <a href="instructor/">Instructor portal</a></span></div></footer>
@@ -92,8 +92,7 @@ function who(){const st=CHE.student(),box=$('#who');
  box.innerHTML=`<div class="id"><b>${E(st.name)}</b><small>Student ID ${E(st.id)}</small></div>
   <div class="prog"><span class="num">${pre}/${CHE.LAB_IDS.length}</span><small>pre-lab quizzes passed</small></div>
   <div class="prog"><span class="num">${post}/${CHE.LAB_IDS.length}</span><small>post-lab quizzes done</small></div>
-  <div style="display:flex;gap:8px"><button type="button" id="code">Score code</button><button type="button" class="sec" id="out">Not you?</button></div>`;
- $('#code').onclick=CHE.showCode;
+  <div style="display:flex;gap:8px">${CHE.formOn()&&CHE.outbox().length?`<span class="chip warn">${CHE.outbox().length} result(s) waiting to send</span>`:''}<button type="button" class="sec" id="out">Not you?</button></div>`;
  $('#out').onclick=()=>{CHE.signOut();who();units()}}
 
 function units(){const st=CHE.student();
@@ -104,6 +103,7 @@ function units(){const st=CHE.student();
    const lk=!gated?'<small>Open, no quiz needed</small>':CHE.isLocked(k)?'<small>🔒 Rig locked until pre-lab passed</small>':'<small>Rig open</small>';
    return `<article class="lab"><h4>${E(L.title)}</h4><p>${E(L.sub)}</p>${st?`<div class="chips">${pc}${qc}</div>`:''}<div class="go"><a class="btn" href="${L.path}${CHE.isLocked(k)?L.pre:''}">${CHE.isLocked(k)&&st?'Start pre-lab quiz':'Open lab'}</a>${lk}</div></article>`}).join('')}</div></section>`).join('')}
 who();units();
+CHE.flush(false).then(()=>who());
 addEventListener('storage',()=>location.reload());
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>

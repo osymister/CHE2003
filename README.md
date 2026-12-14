@@ -13,11 +13,10 @@ Virtual unit operations labs for CHE2003 Unit Operation Laboratory 1 (BEng Chemi
 ## How it works
 
 - **Students** open the front page, enter their name and student ID, and pick a lab. Each lab's rig, analysis and post-lab quiz stay locked until the student scores at least the pass mark (70 % by default) on the pre-lab quiz. Retakes are allowed; the first score and attempt count are kept.
-- **Score codes.** The "Score code" button gives a code holding the student's name, ID and best, first and attempt counts for every quiz. Students paste it into their lab report.
-- **Instructor portal** (`/instructor/`): decode a whole class of codes at once and download CSV, change course settings, set up the optional Google Form, and turn on instructor preview (no locks) in your own browser.
-- **Google Form (optional).** When set up in the portal, every quiz submission is also posted to a Google Form, so results collect in a Sheet.
+- **Scores go to a Google Sheet.** Every quiz attempt (name, ID, lab, quiz, score, attempt, first and best) is posted to the instructor's Google Form, which fills a Sheet. Results made offline are queued in the browser and sent when the student is next online.
+- **Instructor portal** (`/instructor/`): set up the Google Form, change course settings, and turn on instructor preview (no locks) in your own browser.
 
-All progress is stored in the student's browser (`localStorage`). Equipment sizes are typical textbook values, not the UTech rigs.
+Readings and lock status are stored in the student's browser (`localStorage`). Equipment sizes are typical textbook values, not the UTech rigs.
 
 ## Guides
 
@@ -26,7 +25,7 @@ All progress is stored in the student's browser (`localStorage`). Equipment size
 
 ## Settings and security
 
-Course settings live in `config.js`. The portal saves them by committing to this repository with a fine-grained GitHub token (Contents: read and write) that stays in the instructor's browser, so only people with write access to the repository can change them. Everything on a GitHub Pages site is public, including `config.js`: the score-code key stops casual editing of codes, but a student who reads the source could forge one. Treat codes as a convenience check, not proof.
+Course settings live in `config.js`. The portal saves them by committing to this repository with a fine-grained GitHub token (Contents: read and write) that stays in the instructor's browser, so only people with write access to the repository can change them. Everything on a GitHub Pages site is public, including `config.js` and the Google Form address, so a determined student could post a fake row to the form. Google timestamps every row, and fake rows usually lack an attempt history.
 
 ## Run locally
 

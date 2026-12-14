@@ -13,12 +13,12 @@
 <header><div class="layout" style="display:block">
  <p class="k">CHE2003 virtual labs</p>
  <h1>Student guide</h1>
- <p>How to sign in, unlock each lab, keep your data safe and hand in your quiz scores. Each lab also has its own instructions inside it.</p>
+ <p>How to sign in, unlock each lab, keep your data safe and get your quiz scores to your instructor. Each lab also has its own instructions inside it.</p>
  <nav><a href="../../">Front page</a><a href="../instructors/">Instructor guide</a><a href="javascript:print()">Print this guide</a></nav>
 </div></header>
 <div class="layout">
 <aside class="toc"><b>Contents</b>
- <a href="#start">Before you start</a><a href="#signin">Signing in</a><a href="#prelab">Pre-lab quiz and locks</a><a href="#labs">Doing a lab</a><a href="#each">Lab by lab</a><a href="#data">Keeping your data</a><a href="#code">Your score code</a><a href="#help">Problems and fixes</a><a href="#honesty">Honesty</a>
+ <a href="#start">Before you start</a><a href="#signin">Signing in</a><a href="#prelab">Pre-lab quiz and locks</a><a href="#labs">Doing a lab</a><a href="#each">Lab by lab</a><a href="#data">Keeping your data</a><a href="#scores">How your scores are sent</a><a href="#help">Problems and fixes</a><a href="#honesty">Honesty</a>
 </aside>
 <main>
 
@@ -27,7 +27,7 @@
  <li>Use a laptop or desktop with an up-to-date Chrome, Edge, Firefox or Safari. Phones work but the rigs are cramped.</li>
  <li>Use the <b>same browser on the same computer</b> for a whole lab. Your readings and quiz scores are saved in that browser only.</li>
  <li>Do not use a private or incognito window. Everything is wiped when it closes.</li>
- <li>No account or password is needed, and nothing is sent anywhere unless your instructor has switched on online score collection.</li>
+ <li>No account or password is needed. Be online when you submit a quiz, so your score reaches your instructor.</li>
 </ul>
 
 <h2 id="signin">Signing in</h2>
@@ -54,7 +54,6 @@
  <li><b>Run the rig.</b> Set the controls, wait for readings to settle and record them. The readings include realistic instrument noise, so repeat points as you would in the real lab.</li>
  <li><b>Take your data away.</b> Copy the data tables (most labs have a copy or CSV button) into your spreadsheet and report.</li>
  <li><b>Take the post-lab quiz</b> after you have analysed your data. Some questions use your own results.</li>
- <li><b>Copy your score code</b> into your report (see below).</li>
 </ol>
 
 <h2 id="each">Lab by lab</h2>
@@ -74,27 +73,26 @@
  <li>Copy your data into your own spreadsheet at the end of every session. That copy is your real record.</li>
 </ul>
 
-<h2 id="code">Your score code</h2>
-<p>The score code is how your quiz results reach your instructor. It is one line of text that holds your name, ID and best, first and attempt counts for <b>every</b> lab so far.</p>
-<ol>
- <li>Press <b>Score code</b> in the top bar of any lab, or on the front page.</li>
- <li>Press <b>Copy code</b>, then paste it at the end of your lab report, or wherever your instructor asks.</li>
- <li>Make a <b>new</b> code after each quiz. An old code does not include later scores.</li>
-</ol>
-<div class="warn">Do not change any character of the code. Your instructor's decoder checks every code and flags any that have been edited, and an edited code counts as not handed in.</div>
+<h2 id="scores">How your scores are sent</h2>
+<p>Each time you submit a quiz, your name, student ID, lab, score and attempt number are sent to your instructor automatically. There is nothing to copy or hand in.</p>
+<ul>
+ <li>Every attempt is sent, including retakes. Your instructor sees all of them, with the time each was taken.</li>
+ <li>If you are offline when you submit, your score is kept in the browser and the top bar shows "results waiting to send". It sends by itself the next time you open any lab or the front page while online, on the same computer and browser.</li>
+ <li>Do not clear your browser data while results are waiting to send, or they are lost.</li>
+</ul>
 
 <h2 id="help">Problems and fixes</h2>
 <dl>
  <dt>I passed the pre-lab quiz but the lab is still locked.</dt><dd>Reload the page. Check the top bar shows your pre-lab score in green, and that your score reached the pass mark.</dd>
- <dt>My scores have disappeared.</dt><dd>You are probably in a different browser, computer or student ID. Go back to the one you used. If the browser data was cleared, the scores are gone, but any score code you copied still holds them.</dd>
- <dt>I typed my ID wrongly.</dt><dd>Press <b>Change</b> and enter the right one. Scores made under the wrong ID stay under that ID, so tell your instructor and hand in codes from both.</dd>
- <dt>The Copy button does nothing.</dt><dd>Click in the code box, select everything (<kbd>Ctrl</kbd>+<kbd>A</kbd>, or <kbd>⌘</kbd>+<kbd>A</kbd> on a Mac) and copy (<kbd>Ctrl</kbd>+<kbd>C</kbd>).</dd>
+ <dt>My scores have disappeared.</dt><dd>You are probably in a different browser, computer or student ID. Go back to the one you used. Scores that were already sent are safe with your instructor; only the lock status in this browser is lost, so you may need to pass the pre-lab quiz again.</dd>
+ <dt>I typed my ID wrongly.</dt><dd>Press <b>Change</b> and enter the right one. Tell your instructor the wrong ID you used, so they can match the scores that were sent under it.</dd>
+ <dt>The top bar says results are waiting to send.</dt><dd>You were offline when you submitted. Connect to the internet and reload the page; the message goes away once they are sent.</dd>
  <dt>A box asks for my name every time I open a lab.</dt><dd>Your browser is not saving site data. Leave private browsing, or allow site data for this site.</dd>
  <dt>The page looks broken or blank.</dt><dd>Update your browser and reload. If it persists, tell your instructor which lab and browser.</dd>
 </dl>
 
 <h2 id="honesty">Honesty</h2>
-<p>Treat the virtual rig like the real one. Record what you observe, do your own analysis, and hand in your own score code. The quizzes and codes are part of your assessed lab work.</p>
+<p>Treat the virtual rig like the real one. Record what you observe, do your own analysis, and take the quizzes yourself under your own ID. Your quiz results are part of your assessed lab work.</p>
 </main>
 </div>
 <script>document.querySelectorAll('.pm').forEach(e=>e.textContent=(window.CHE_SETTINGS||{}).passMark??70)</script>

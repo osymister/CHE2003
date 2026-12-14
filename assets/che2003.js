@@ -1,4 +1,4 @@
-/* CHE2003 virtual labs: shared student, score, lock and score-code logic.
+/* CHE2003 virtual labs: shared student, score, lock and Google Form logic.
    Loaded in <head> of every page after config.js:
      <script src="../../config.js"></script>
      <script src="../../assets/che2003.js" data-lab="u3f"></script>
@@ -12,7 +12,7 @@
   const DEFAULTS = {
     course: 'CHE2003 Unit Operation Laboratory 1', term: '', passMark: 70,
     gating: { u1: true, u2: true, u3f: true, u3m: true, u4: true },
-    showCheckValues: false, codeKey: 'che2003', googleForm: { enabled: false, action: '', fields: {} }
+    showCheckValues: false, googleForm: { enabled: false, action: '', fields: {} }
   };
   const S = Object.assign({}, DEFAULTS, window.CHE_SETTINGS || {});
   S.gating = Object.assign({}, DEFAULTS.gating, S.gating || {});
@@ -73,7 +73,7 @@
     if (r.att === 1) r.first = sc;
     if (sc >= r.best) { r.best = sc; r.at = Date.now(); }
     save();
-    sendForm(lab, kind, sc, total, r.att);
+    queueResult(lab, kind, sc, total, r);
     if (LAB === lab) {
       applyLocks(); renderBar();
       const p = Math.round(100 * sc / total);
@@ -81,72 +81,44 @@
         if (wasLocked && !isLocked(lab)) toast(`Pre-lab quiz passed with ${sc} / ${total} (${p} %). The lab is now open.`);
         else if (isLocked(lab)) toast(`${sc} / ${total} (${p} %). You need ${S.passMark} % to open the lab. Read the explanations and try again.`);
         else toast(`Pre-lab score saved: ${sc} / ${total}.`);
-      } else toast(`Post-lab score saved: ${sc} / ${total} (${p} %). Copy your score code from the bar at the top.`);
+      } else toast(`Post-lab score saved: ${sc} / ${total} (${p} %).${formOn() ? ' It has been sent to your instructor.' : ''}`);
     }
   }
 
-  /* ---------- SHA-256 (works on file:// and http too) ---------- */
-  const rot = (x, n) => (x >>> n) | (x << (32 - n));
-  const K = [], H0 = [];
-  (function () { let n = 2, c = 0; const isP = k => { for (let d = 2; d * d <= k; d++) if (k % d === 0) return false; return true; };
-    while (c < 64) { if (isP(n)) { const fr = x => ((x - Math.floor(x)) * 4294967296) >>> 0; K.push(fr(Math.cbrt(n))); if (c < 8) H0.push(fr(Math.sqrt(n))); c++; } n++; } })();
-  function sha256(str) {
-    const m = new TextEncoder().encode(str), l = m.length, n = ((l + 9 + 63) >> 6) << 6, b = new Uint8Array(n);
-    b.set(m); b[l] = 0x80; const dv = new DataView(b.buffer), bits = l * 8;
-    dv.setUint32(n - 4, bits >>> 0); dv.setUint32(n - 8, Math.floor(bits / 4294967296));
-    const H = H0.slice(), w = new Int32Array(64);
-    for (let o = 0; o < n; o += 64) {
-      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
-      for (let i = 16; i < 64; i++) { const a = w[i - 15], c = w[i - 2];
-        w[i] = (w[i - 16] + (rot(a, 7) ^ rot(a, 18) ^ (a >>> 3)) + w[i - 7] + (rot(c, 17) ^ rot(c, 19) ^ (c >>> 10))) | 0; }
-      let [a, bb, c, d, e, f, g, h] = H;
-      for (let i = 0; i < 64; i++) {
-        const t1 = (h + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
-        const t2 = ((rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c))) | 0;
-        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
-      }
-      H[0] += a; H[1] += bb; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+  /* ---------- Google Form: the score route ----------
+     Each complete quiz attempt is queued, then posted to the instructor's Google Form.
+     The queue survives reloads and offline spells; it is retried on every page load and
+     whenever the browser comes back online. Google gives no readable reply (no-cors), so a
+     resolved fetch is taken as delivered and a network error leaves the item queued. */
+  const QKEY = 'che2003-outbox-v1';
+  const formOn = () => !!(S.googleForm && S.googleForm.enabled && S.googleForm.action && S.googleForm.fields && S.googleForm.fields.id);
+  function outbox() { try { return JSON.parse(localStorage.getItem(QKEY)) || []; } catch (e) { return []; } }
+  function setOutbox(q) { try { localStorage.setItem(QKEY, JSON.stringify(q)); } catch (e) { } }
+  function queueResult(lab, kind, sc, total, r) {
+    if (!formOn()) return;
+    const st = DB.student, q = outbox();
+    q.push({ k: Date.now() + '-' + Math.random().toString(36).slice(2, 7), v: {
+      name: st.name, id: st.id, lab: LABS[lab].title + ' (U' + LABS[lab].unit + ')', quiz: kind === 'pre' ? 'Pre-lab' : 'Post-lab',
+      score: sc, total, percent: Math.round(100 * sc / total), attempt: r.att, first: r.first, best: r.best,
+      taken: new Date().toISOString() } });
+    setOutbox(q); flush(true);
+  }
+  let flushing = false;
+  async function flush(announce) {
+    if (flushing || !formOn()) return; const q = outbox(); if (!q.length) return; flushing = true;
+    let sent = 0;
+    for (const it of q) {
+      const body = new URLSearchParams();
+      for (const [k, entry] of Object.entries(S.googleForm.fields)) if (entry && it.v[k] != null) body.append(entry, it.v[k]);
+      try { await fetch(S.googleForm.action, { method: 'POST', mode: 'no-cors', body }); setOutbox(outbox().filter(x => x.k !== it.k)); sent++; }
+      catch (e) { break; }
     }
-    return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+    flushing = false; renderBar();
+    const left = outbox().length;
+    if (announce && LAB) { if (left) toast(`Saved here, but not sent to your instructor yet (no connection). It will send automatically next time you are online on this computer.`); }
+    return sent;
   }
-
-  /* ---------- score codes ---------- */
-  const b64u = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const unb64u = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
-  const sign = (p, key) => sha256((key || S.codeKey) + '|' + p).slice(0, 10);
-  function makeCode() {
-    const st = DB.student; if (!st) return '';
-    const mine = myScores(), parts = [];
-    for (const lab of LAB_IDS) for (const k of ['pre', 'post']) { const r = mine[lab] && mine[lab][k];
-      if (r) parts.push([lab, k === 'pre' ? 'p' : 'q', r.best, r.total, r.first, r.att].join('.')); }
-    const p = ['2', st.id, st.name, Math.floor(Date.now() / 60000).toString(36), parts.join(',')].join('~');
-    return 'CHE-' + b64u(p) + '.' + sign(p);
-  }
-  /* Returns {ok, name, id, time, scores:{lab:{pre:{best,total,first,att},post:{}}}, error} */
-  function decode(code, keys) {
-    code = String(code || '').trim();
-    const m = code.match(/^CHE-([A-Za-z0-9_-]+)\.([0-9a-f]{10})$/);
-    if (!m) return { ok: false, error: 'Not a CHE2003 score code' };
-    let p; try { p = unb64u(m[1]); } catch (e) { return { ok: false, error: 'Code is damaged' }; }
-    const f = p.split('~');
-    if (f[0] !== '2' || f.length !== 5) return { ok: false, error: 'Unknown code version' };
-    keys = (keys && keys.length ? keys : [S.codeKey]);
-    const valid = keys.some(k => sign(p, k) === m[2]);
-    const out = { ok: true, valid, id: f[1], name: f[2], time: new Date(parseInt(f[3], 36) * 60000), scores: {} };
-    if (f[4]) for (const e of f[4].split(',')) { const [lab, k, best, total, first, att] = e.split('.');
-      (out.scores[lab] = out.scores[lab] || {})[k === 'p' ? 'pre' : 'post'] = { best: +best, total: +total, first: +first, att: +att }; }
-    return out;
-  }
-
-  /* ---------- optional Google Form ---------- */
-  function sendForm(lab, kind, sc, total, att) {
-    const g = S.googleForm; if (!g || !g.enabled || !g.action || !g.fields) return;
-    const st = DB.student, v = { name: st.name, id: st.id, lab: LABS[lab].title + ' (' + lab + ')', quiz: kind === 'pre' ? 'Pre-lab' : 'Post-lab',
-      score: sc, total, percent: Math.round(100 * sc / total), attempt: att, code: makeCode() };
-    const body = new URLSearchParams();
-    for (const [k, entry] of Object.entries(g.fields)) if (entry && v[k] != null) body.append(entry, v[k]);
-    try { fetch(g.action, { method: 'POST', mode: 'no-cors', body }).catch(() => { }); } catch (e) { }
-  }
+  window.addEventListener('online', () => flush(false));
 
   /* ---------- UI (lab pages) ---------- */
   const CSS = `
@@ -184,7 +156,7 @@
     if (DB.student && !force) return;
     if (document.querySelector('.che-modal[data-k="who"]')) return;
     const st = DB.student || {};
-    const m = modal(`<h3>Who is doing this lab?</h3><p style="margin:0;color:#445">Your name and student ID go on your quiz scores and score code. Use the same ID every time, or your scores will not carry over.</p>
+    const m = modal(`<h3>Who is doing this lab?</h3><p style="margin:0;color:#445">Your name and student ID are sent with your quiz scores to your instructor. Use the same ID every time, or your scores will not carry over.</p>
       <form><label for="che-n">Full name</label><input id="che-n" autocomplete="name" required value="${esc(st.name || '')}">
       <label for="che-i">Student ID</label><input id="che-i" autocomplete="off" inputmode="numeric" required value="${esc(st.id || '')}" placeholder="e.g. 2201234">
       <p class="err" aria-live="polite"></p><div class="row">${force && DB.student ? '<button type="button" class="sec" data-x>Cancel</button>' : ''}<button type="submit">Continue</button></div></form>`);
@@ -196,18 +168,6 @@
     setTimeout(() => f.querySelector('#che-n').focus(), 30);
   }
 
-  function showCode() {
-    if (!DB.student) { ensureStudent(); return; }
-    const code = makeCode();
-    const m = modal(`<h3>Your score code</h3><p style="margin:0;color:#445">This code holds your name, ID and best quiz scores for every lab so far. Paste it at the end of your lab report, or where your instructor asks. Make a new one after each quiz.</p>
-      <label for="che-c">Code</label><textarea id="che-c" readonly>${esc(code)}</textarea><div class="row"><button type="button" class="sec" data-x>Close</button><button type="button" data-c>Copy code</button></div>`);
-    const ta = m.querySelector('textarea'); ta.onfocus = () => ta.select();
-    m.querySelector('[data-x]').onclick = () => m.remove();
-    m.querySelector('[data-c]').onclick = e => { ta.select(); const done = () => e.target.textContent = 'Copied';
-      if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, () => { document.execCommand('copy'); done(); }); else { document.execCommand('copy'); done(); } };
-    m.onclick = e => { if (e.target === m) m.remove(); };
-  }
-
   function renderBar() {
     if (!LAB) return; let bar = document.querySelector('.che-bar');
     if (!bar) { bar = document.createElement('div'); bar.className = 'che-bar'; document.body.prepend(bar); }
@@ -216,8 +176,7 @@
     bar.innerHTML = `<div class="in"><a href="${BASE}">← All CHE2003 labs</a><span>Unit ${L.unit} · ${esc(L.title)}</span><a href="${BASE}guide/students/#each" style="font-weight:500">Help</a><span class="sp"></span>
       ${isInstructor() ? '<span class="pill ok">Instructor preview: locks off</span>' : ''}
       ${pill('Pre-lab', pre, true)}${pill('Post-lab', post, false)}
-      ${st ? `<span>${esc(st.name)} · ${esc(st.id)}</span><button type="button" data-who>Change</button>` : ''}<button type="button" data-code>Score code</button></div>`;
-    bar.querySelector('[data-code]').onclick = showCode;
+      ${st ? `<span>${esc(st.name)} · ${esc(st.id)}</span><button type="button" data-who>Change</button>` : ''}${formOn() && outbox().length ? `<span class="pill no" title="Will send when online">${outbox().length} result${outbox().length > 1 ? 's' : ''} waiting to send</span>` : ''}</div>`;
     const w = bar.querySelector('[data-who]'); if (w) w.onclick = () => ensureStudent(true);
   }
 
@@ -244,12 +203,12 @@
   }
 
   window.CHE = { settings: S, LABS, UNITS, LAB_IDS, student, setStudent, signOut, score, rec, pct, prePassed, isLocked, isInstructor,
-    makeCode, decode, sha256, showCode, ensureStudent, toast, esc, BASE,
+    formOn, outbox, flush, ensureStudent, toast, esc, BASE,
     showCheckValues: () => !!S.showCheckValues || isInstructor(), all: () => DB };
 
   if (LAB) {
     injectCSS();
-    const boot = () => { renderBar(); applyLocks(); syncLabId(); ensureStudent();
+    const boot = () => { renderBar(); applyLocks(); syncLabId(); ensureStudent(); flush(false);
       /* labs redraw parts of locked sections; keep new content inert while locked */
       setInterval(() => { if (isLocked(LAB) && document.querySelector(LABS[LAB].lock.split(',').map(s => s + '>:not(.che-lock):not([inert])').join(','))) applyLocks(); }, 1000); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

@@ -11,7 +11,7 @@
 <script src="../assets/che2003.js"></script>
 <style>
 :root{--ink:#132232;--mute:#56687a;--line:#d6dee6;--bg:#f4f6f8;--card:#fff;--navy:#0f2133;--acc:#1f6fb2;--ok:#1d7a4c;--okbg:#e3f4ea;--bad:#a3361f;--badbg:#fbe7e2;--warn:#9a5b0c;--warnbg:#fdf0dc}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font:15.5px/1.55 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
 a{color:var(--acc)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
@@ -50,26 +50,11 @@ ol.howto{margin:6px 0 0;padding-left:20px}ol.howto li{margin:3px 0}
 <header><div class="wrap"><h1>Instructor portal</h1><span id="course"></span><span class="sp"></span><a href="../guide/instructors/">Instructor guide</a><a href="../">Student front page</a></div></header>
 <div class="wrap">
 <nav class="tabs" role="tablist">
- <button role="tab" data-t="scores" aria-selected="true">Score codes</button>
+ <button role="tab" data-t="form" aria-selected="true">Score collection</button>
  <button role="tab" data-t="settings" aria-selected="false">Settings</button>
- <button role="tab" data-t="form" aria-selected="false">Google Form</button>
  <button role="tab" data-t="access" aria-selected="false">Access and this browser</button>
 </nav>
 
-<!-- ========== SCORES ========== -->
-<section class="pane on" id="p-scores">
- <div class="card">
-  <h2>Decode score codes</h2>
-  <p class="note">Paste one or many codes, in any layout: a column copied from a spreadsheet, a block of emails, or text from lab reports. Every <code>CHE-…</code> code found is decoded. When a student hands in several codes, the newest verified one is used, and any edited codes are flagged.</p>
-  <textarea id="codes" placeholder="CHE-Mn4yMjAxMjM0fkphbmUg…"></textarea>
-  <div class="row"><button id="dec">Decode</button><button class="sec" id="csv" disabled>Download CSV</button><button class="sec" id="clr">Clear</button><span class="note" id="dsum" style="margin:0"></span></div>
-  <div class="tbl" id="out" hidden></div>
- </div>
- <div class="card">
-  <h2>What the columns mean</h2>
-  <p class="note" style="margin:0">Each quiz shows <b>best</b> score / total, then <b>first</b> attempt and number of <b>attempts</b>. <span class="tag ok">Verified</span> means the code matches this course's signing key. <span class="tag bad">Edited or other key</span> means the code was changed after it was made, or was made with an old key (add old keys under Settings). The key stops casual editing; it is public in the site's files, so a student who reads the source could forge a code.</p>
- </div>
-</section>
 
 <!-- ========== SETTINGS ========== -->
 <section class="pane" id="p-settings">
@@ -85,31 +70,31 @@ ol.howto{margin:6px 0 0;padding-left:20px}ol.howto li{margin:3px 0}
   <div id="s-gating"></div>
   <h3>Check values</h3>
   <label class="check"><input type="checkbox" id="s-check"><span>Show check values to students (Unit 2 results panels). Browsers set up as instructor browsers always see them.</span></label>
-  <h3>Score code key</h3>
-  <p class="note">Codes are signed with this key. Making a new key means codes made before the change show as "other key", unless you keep the old key in the box below.</p>
-  <div class="cols"><div><label class="f" for="s-key">Current key</label><input type="text" id="s-key" spellcheck="false"></div>
-   <div><label class="f" for="s-old">Old keys to still accept (one per line)</label><textarea id="s-old" style="min-height:42px"></textarea></div></div>
-  <div class="row"><button class="sec" id="s-newkey">Make a new key</button></div>
   <div class="row" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><button id="s-save">Save to GitHub</button><button class="sec" id="s-dl">Download config.js</button></div>
   <p class="status" id="s-st"></p>
  </div>
 </section>
 
 <!-- ========== GOOGLE FORM ========== -->
-<section class="pane" id="p-form">
+<section class="pane on" id="p-form">
  <div class="card">
-  <h2>Send quiz results to a Google Form</h2>
-  <p class="note">Optional, and works alongside score codes. When switched on, every quiz a student submits is also posted to your form, and Google collects the answers in a Sheet. Students must be online. Anyone who finds the form link could submit fake rows, so treat the Sheet as a convenience and the score code as the record.</p>
+  <h2>Collect quiz results in a Google Sheet</h2>
+  <p class="note">Every quiz a student submits is posted to your Google Form, and Google adds it as a row in the linked Sheet with its own timestamp. If a student is offline, the result waits in their browser and sends the next time they open a lab online. Until a form is set up and saved, no scores reach you.</p>
+  <div class="row" id="g-sheetrow" hidden><a id="g-sheet" target="_blank" rel="noopener"><button type="button">Open the results Sheet</button></a></div>
   <ol class="howto">
-   <li>In Google Forms, make a form with these <b>short answer</b> questions: Name, Student ID, Lab, Quiz, Score, Total, Percent, Attempt, Score code. Turn off "Collect email addresses" and any sign-in requirement.</li>
-   <li>Open the form's ⋮ menu and choose <b>Get pre-filled link</b>. Type these exact words as the answers: <code>NAME</code>, <code>ID</code>, <code>LAB</code>, <code>QUIZ</code>, <code>SCORE</code>, <code>TOTAL</code>, <code>PERCENT</code>, <code>ATTEMPT</code>, <code>CODE</code>. You may leave out any you do not want.</li>
+   <li>In Google Forms, make a form with these <b>short answer</b> questions: Name, Student ID, Lab, Quiz, Score, Total, Percent, Attempt, First score, Best score, Taken at. In the form's Settings › Responses, turn off "Collect email addresses" and "Limit to 1 response", and make sure no Google sign-in is required.</li>
+   <li>Open the form's ⋮ menu and choose <b>Get pre-filled link</b>. Type these exact words as the answers: <code>NAME</code>, <code>ID</code>, <code>LAB</code>, <code>QUIZ</code>, <code>SCORE</code>, <code>TOTAL</code>, <code>PERCENT</code>, <code>ATTEMPT</code>, <code>FIRST</code>, <code>BEST</code>, <code>TAKEN</code>. Name, ID, Lab, Quiz, Score and Total are needed; the rest are optional.</li>
    <li>Press <b>Get link</b>, copy it, and paste it below.</li>
+   <li>In the form's <b>Responses</b> tab press <b>Link to Sheets</b>, and paste that Sheet's address in the second box.</li>
   </ol>
   <label class="f" for="g-link">Pre-filled link</label><input type="url" id="g-link" placeholder="https://docs.google.com/forms/d/e/…/viewform?usp=pp_url&entry.123=NAME…">
+  <label class="f" for="g-sheeturl">Results Sheet address (optional, for the button above)</label><input type="url" id="g-sheeturl" placeholder="https://docs.google.com/spreadsheets/d/…">
   <div class="row"><button class="sec" id="g-parse">Read link</button><button class="sec" id="g-test" disabled>Send a test row</button></div>
   <p class="status" id="g-st"></p>
   <label class="check" style="margin-top:12px"><input type="checkbox" id="g-on"><span>Send quiz results to this form</span></label>
-  <p class="note">Then press <b>Save to GitHub</b> on the Settings tab.</p>
+  <div class="row"><button id="g-save">Save to GitHub</button></div>
+  <p class="status" id="g-save-st"></p>
+  <p class="note">Anyone who finds the form address in the site's files could post a fake row. A fake row usually stands out: it has no earlier attempts for that ID, or odd timing. Sort by Student ID to review.</p>
  </div>
 </section>
 
@@ -139,49 +124,21 @@ ol.howto{margin:6px 0 0;padding-left:20px}ol.howto li{margin:3px 0}
 <script>
 const $=s=>document.querySelector(s),E=CHE.esc;
 let S=JSON.parse(JSON.stringify(CHE.settings));
-S.oldKeys=S.oldKeys||[];
 $('#course').textContent=S.course+(S.term?' · '+S.term:'');
 
 /* tabs */
 function tab(t){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));history.replaceState(null,'','#'+t)}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();tab(a.dataset.go)});
-if(['scores','settings','form','access'].includes(location.hash.slice(1)))tab(location.hash.slice(1));
+if(['settings','form','access'].includes(location.hash.slice(1)))tab(location.hash.slice(1));
 
-/* ---------- decode ---------- */
-let rows=[];
+
 const LABS=CHE.LAB_IDS;
 const lab=k=>`U${CHE.LABS[k].unit} ${CHE.LABS[k].title}`;
-function keys(){return [S.codeKey,...(S.oldKeys||[])].filter(Boolean)}
-$('#dec').onclick=()=>{
- const found=$('#codes').value.match(/CHE-[A-Za-z0-9_-]+\.[0-9a-f]{10}/g)||[];
- const by={};let bad=0,badSig=0;
- for(const c of found){const d=CHE.decode(c,keys());if(!d.ok){bad++;continue}const k=d.id.toUpperCase();
-  if(!d.valid)badSig++;
-  const o=by[k];if(!o||(d.valid&&!o.valid)||(d.valid===o.valid&&d.time>o.time)){d.n=(o?o.n:0)+1;d.bad=(o?o.bad:0)+(d.valid?0:1);by[k]=d}else{o.n++;if(!d.valid)o.bad++}}
- rows=Object.values(by).sort((a,b)=>a.name.localeCompare(b.name));
- const fmt=r=>r?`<b>${r.best}/${r.total}</b><span class="sub">first ${r.first} · ${r.att} att.</span>`:'<span class="sub">–</span>';
- $('#out').hidden=!rows.length;
- $('#out').innerHTML=`<table><thead><tr><th>Name</th><th>ID</th><th>Code made</th><th>Check</th>${LABS.map(k=>`<th colspan="2">${E(lab(k))}</th>`).join('')}</tr>
-  <tr><th></th><th></th><th></th><th></th>${LABS.map(()=>'<th>Pre</th><th>Post</th>').join('')}</tr></thead><tbody>${
-  rows.map(d=>`<tr><td>${E(d.name)}${d.n>1?`<span class="sub">${d.n} codes, newest${d.valid?' verified':''} used</span>`:''}${d.bad&&d.valid?`<span class="sub" style="color:var(--bad)">${d.bad} edited code${d.bad>1?'s':''} also handed in</span>`:''}</td><td class="n">${E(d.id)}</td><td>${d.time.toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}</td><td>${d.valid?'<span class="tag ok">Verified</span>':'<span class="tag bad">Edited or other key</span>'}</td>${
-   LABS.map(k=>{const s=d.scores[k]||{};const p=s.pre,ok=p&&p.total&&100*p.best/p.total>=S.passMark;return `<td>${p?`<span class="tag ${ok?'ok':'warn'}" style="padding:0 6px">${p.best}/${p.total}</span><span class="sub">first ${p.first} · ${p.att} att.</span>`:'<span class="sub">–</span>'}</td><td>${fmt(s.post)}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
- $('#csv').disabled=!rows.length;
- const inv=badSig;
- $('#dsum').textContent=found.length?`${found.length} code${found.length>1?'s':''} found, ${rows.length} student${rows.length!==1?'s':''}${inv?`, ${inv} code${inv>1?'s':''} not verified`:''}${bad?`, ${bad} unreadable`:''}.`:'No codes found.';
-};
-$('#clr').onclick=()=>{$('#codes').value='';rows=[];$('#out').hidden=true;$('#csv').disabled=true;$('#dsum').textContent=''};
-$('#csv').onclick=()=>{
- const h=['Name','Student ID','Code made','Verified','Codes received'];LABS.forEach(k=>['pre','post'].forEach(q=>h.push(`${k} ${q} best`,`${k} ${q} total`,`${k} ${q} first`,`${k} ${q} attempts`)));
- const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
- const lines=[h.map(q).join(',')].concat(rows.map(d=>{const r=[d.name,d.id,d.time.toISOString(),d.valid?'yes':'NO',d.n];
-  LABS.forEach(k=>['pre','post'].forEach(x=>{const s=(d.scores[k]||{})[x];r.push(...(s?[s.best,s.total,s.first,s.att]:['','','','']))}));return r.map(q).join(',')}));
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));a.download=`che2003-scores-${new Date().toISOString().slice(0,10)}.csv`;a.click()};
-
 /* ---------- settings form ---------- */
 function fill(){
  $('#s-course').value=S.course;$('#s-term').value=S.term||'';$('#s-pass').value=S.passMark;$('#s-check').checked=!!S.showCheckValues;
- $('#s-key').value=S.codeKey;$('#s-old').value=(S.oldKeys||[]).join('\n');
+ $('#g-sheeturl').value=S.sheetUrl||'';if(S.sheetUrl){$('#g-sheet').href=S.sheetUrl;$('#g-sheetrow').hidden=false}
  $('#s-gating').innerHTML=LABS.map(k=>`<label class="check"><input type="checkbox" data-g="${k}" ${S.gating[k]?'checked':''}><span>${E(lab(k))}</span></label>`).join('');
  $('#g-on').checked=!!(S.googleForm&&S.googleForm.enabled);
  if(S.googleForm&&S.googleForm.action){$('#g-st').className='status ok';$('#g-st').textContent=`Form set: ${Object.keys(S.googleForm.fields||{}).length} fields mapped.`;$('#g-test').disabled=false}
@@ -189,14 +146,12 @@ function fill(){
 function read(){
  S.course=$('#s-course').value.trim()||'CHE2003 Unit Operation Laboratory 1';S.term=$('#s-term').value.trim();
  S.passMark=Math.max(0,Math.min(100,+$('#s-pass').value||0));S.showCheckValues=$('#s-check').checked;
- S.codeKey=$('#s-key').value.trim()||S.codeKey;S.oldKeys=$('#s-old').value.split(/\s+/).filter(Boolean);
+ S.sheetUrl=/^https:\/\/docs\.google\.com\//.test($('#g-sheeturl').value.trim())?$('#g-sheeturl').value.trim():'';
  document.querySelectorAll('[data-g]').forEach(c=>S.gating[c.dataset.g]=c.checked);
  S.googleForm=S.googleForm||{enabled:false,action:'',fields:{}};S.googleForm.enabled=$('#g-on').checked&&!!S.googleForm.action;
  return S}
 fill();
-$('#s-newkey').onclick=()=>{const old=$('#s-key').value.trim();const a=new Uint8Array(12);crypto.getRandomValues(a);
- $('#s-key').value=[...a].map(b=>b.toString(16).padStart(2,'0')).join('');if(old&&!$('#s-old').value.split(/\s+/).includes(old))$('#s-old').value=($('#s-old').value.trim()+'\n'+old).trim()};
-function configText(s){const o={course:s.course,term:s.term,passMark:s.passMark,gating:s.gating,showCheckValues:s.showCheckValues,codeKey:s.codeKey,oldKeys:s.oldKeys,googleForm:s.googleForm};
+function configText(s){const o={course:s.course,term:s.term,passMark:s.passMark,gating:s.gating,showCheckValues:s.showCheckValues,googleForm:s.googleForm,sheetUrl:s.sheetUrl||''};
  return `/* CHE2003 virtual labs: course settings.\n   Edit these from the instructor portal (/instructor/), or by hand on GitHub.\n   Everything here is public: anyone can read this file. */\nwindow.CHE_SETTINGS = ${JSON.stringify(o,null,2)};\n`}
 $('#s-dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([configText(read())],{type:'text/javascript'}));a.download='config.js';a.click();
  st('#s-st','Downloaded. Upload it to the root of the repository on GitHub to replace the old config.js.',1)};
@@ -218,28 +173,30 @@ async function connect(){
   if($('#a-rem').checked)localStorage.setItem(TK,token);else{sessionStorage.setItem(TK,token);localStorage.removeItem(TK)}
   st('#a-st',`Connected to ${repo.full_name} with write access.`,1);$('#i-on').disabled=false;
   try{const f=await gh('/contents/config.js?ref='+repo.default_branch);const t=decodeURIComponent(escape(atob(f.content.replace(/\n/g,''))));
-   const j=t.slice(t.indexOf('{'),t.lastIndexOf('}')+1);S=Object.assign(S,JSON.parse(j));S.oldKeys=S.oldKeys||[];fill()}catch(e){}
+   const j=t.slice(t.indexOf('{'),t.lastIndexOf('}')+1);S=Object.assign(S,JSON.parse(j));fill()}catch(e){}
  }catch(e){canPush=false;st('#a-st',e.message)}}
 $('#a-go').onclick=()=>{token=$('#a-tok').value.trim()||token;connect()};
 $('#a-off').onclick=()=>{token='';canPush=false;localStorage.removeItem(TK);sessionStorage.removeItem(TK);$('#a-tok').value='';$('#i-on').disabled=true;st('#a-st','Token forgotten in this browser.',1)};
 if(token)connect();
-$('#s-save').onclick=async()=>{
- if(!canPush){st('#s-st','Connect GitHub on the Access tab first, or use Download config.js.');return}
- read();st('#s-st','Saving…',1);
+async function saveAll(out){
+ if(!canPush){st(out,'Connect GitHub on the Access tab first, or use Download config.js.');return}
+ read();st(out,'Saving…',1);
  try{const repo=await gh('');let sha;try{sha=(await gh('/contents/config.js?ref='+repo.default_branch)).sha}catch(e){}
   await gh('/contents/config.js',{method:'PUT',body:JSON.stringify({message:'Update course settings from instructor portal',content:btoa(unescape(encodeURIComponent(configText(S)))),branch:repo.default_branch,...(sha?{sha}:{})})});
-  st('#s-st','Saved. Students will see the new settings within a minute or two, after GitHub Pages rebuilds and their page reloads.',1)}
- catch(e){st('#s-st',e.message)}};
+  st(out,'Saved. Students will see the new settings within a minute or two, after GitHub Pages rebuilds and their page reloads.',1)}
+ catch(e){st(out,e.message)}}
+$('#s-save').onclick=()=>saveAll('#s-st');
+$('#g-save').onclick=()=>saveAll('#g-save-st');
 
 /* ---------- Google Form ---------- */
-const TOK={NAME:'name',ID:'id',LAB:'lab',QUIZ:'quiz',SCORE:'score',TOTAL:'total',PERCENT:'percent',ATTEMPT:'attempt',CODE:'code'};
+const TOK={NAME:'name',ID:'id',LAB:'lab',QUIZ:'quiz',SCORE:'score',TOTAL:'total',PERCENT:'percent',ATTEMPT:'attempt',FIRST:'first',BEST:'best',TAKEN:'taken'};
 $('#g-parse').onclick=()=>{let u;try{u=new URL($('#g-link').value.trim())}catch(e){st('#g-st','That is not a link.');return}
  const m=u.pathname.match(/\/forms\/d\/e\/([^/]+)\//);if(!m||!/docs\.google\.com$/.test(u.hostname)){st('#g-st','Use the pre-filled link from Google Forms (docs.google.com/forms/d/e/…).');return}
  const fields={};for(const [k,v] of u.searchParams)if(/^entry\.\d+$/.test(k)&&TOK[v.trim().toUpperCase()])fields[TOK[v.trim().toUpperCase()]]=k;
- if(!fields.name||!fields.id){st('#g-st','Could not find the NAME and ID answers in that link. Type the exact words from step 2 as answers.');return}
+ const need=['name','id','lab','quiz','score','total'].filter(k=>!fields[k]);if(need.length){st('#g-st',`Could not find ${need.map(k=>k.toUpperCase()).join(', ')} in that link. Type the exact words from step 2 as answers.`);return}
  S.googleForm={enabled:true,action:`https://docs.google.com/forms/d/e/${m[1]}/formResponse`,fields};$('#g-on').checked=true;$('#g-test').disabled=false;
- st('#g-st',`Read ${Object.keys(fields).length} fields: ${Object.keys(fields).join(', ')}. Send a test row, then save on the Settings tab.`,1)};
-$('#g-test').onclick=()=>{const g=S.googleForm,v={name:'TEST ROW',id:'0000000',lab:'Test',quiz:'Pre-lab',score:1,total:1,percent:100,attempt:1,code:'test'};
+ st('#g-st',`Read ${Object.keys(fields).length} fields: ${Object.keys(fields).join(', ')}. Send a test row, then press Save to GitHub.`,1)};
+$('#g-test').onclick=()=>{const g=S.googleForm,v={name:'TEST ROW',id:'0000000',lab:'Test',quiz:'Pre-lab',score:1,total:1,percent:100,attempt:1,first:1,best:1,taken:new Date().toISOString()};
  const b=new URLSearchParams();for(const [k,e] of Object.entries(g.fields))b.append(e,v[k]);
  fetch(g.action,{method:'POST',mode:'no-cors',body:b}).then(()=>st('#g-st','Test row sent. Check the form\'s Responses tab; Google does not report back to this page.',1),()=>st('#g-st','Could not reach Google from this browser.'))};
 

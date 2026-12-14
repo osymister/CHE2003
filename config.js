@@ -7,7 +7,6 @@ window.CHE_SETTINGS = {
   "passMark": 70,
   "gating": { "u1": true, "u2": true, "u3f": true, "u3m": true, "u4": true },
   "showCheckValues": false,
-  "codeKey": "a049ab34fe1b31c2765a590c",
-  "oldKeys": [],
-  "googleForm": { "enabled": false, "action": "", "fields": {} }
+  "googleForm": { "enabled": false, "action": "", "fields": {} },
+  "sheetUrl": ""
 };
