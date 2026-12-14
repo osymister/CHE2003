@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHE2003 virtual labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="assets/che2003.js"></script>
+<style>
+:root{--ink:#132232;--mute:#56687a;--line:#d6dee6;--bg:#f4f6f8;--card:#fff;--navy:#0f2133;--acc:#1f6fb2;--ok:#1d7a4c;--okbg:#e3f4ea;--warn:#9a5b0c;--warnbg:#fdf0dc;--lockbg:#eef1f4}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--acc)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{background:var(--navy);color:#e9f0f7;padding:40px 0 36px;position:relative;overflow:hidden}
+header svg.bg{position:absolute;right:-40px;top:-10px;opacity:.16;width:520px;max-width:70vw}
+header .k{font:500 13px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#9fc1e0;margin:0}
+header h1{font-size:clamp(28px,4.4vw,44px);line-height:1.1;margin:8px 0 10px;font-weight:700;max-width:18ch}
+header p.lede{max-width:62ch;margin:0;color:#c9d7e5}
+.who{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:-28px 0 0;position:relative;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;box-shadow:0 6px 24px rgba(15,33,51,.08)}
+.who .id{flex:1 1 260px}.who .id b{font-size:18px}.who .id small{display:block;color:var(--mute)}
+.who form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1 1 100%}
+.who label{font-size:13px;font-weight:600;display:block;margin-bottom:3px}
+.who input{font:inherit;padding:8px 10px;border:1px solid #a9b8c6;border-radius:8px;width:240px;max-width:100%}
+button,.btn{font:600 15px "IBM Plex Sans",sans-serif;border-radius:8px;padding:9px 16px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+button.sec,.btn.sec{background:#fff;color:var(--navy)}
+.prog{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.prog .num{font:700 28px "IBM Plex Sans";line-height:1}.prog small{color:var(--mute);max-width:16ch;line-height:1.2}
+main{padding:28px 0 40px}
+h2{font-size:24px;margin:36px 0 4px}
+.unit{margin-top:28px}
+.unit header,.uh{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--navy);padding-bottom:6px;margin-bottom:14px}
+.uh .n{font:500 13px "IBM Plex Mono",monospace;background:var(--navy);color:#fff;border-radius:6px;padding:2px 8px}
+.uh h3{margin:0;font-size:21px}.uh .h{color:var(--mute);font-size:14px;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.lab{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.lab h4{margin:0;font-size:18px}.lab p{margin:0;color:var(--mute);font-size:14.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;background:var(--lockbg);color:#3d4d5c}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.warn{background:var(--warnbg);color:var(--warn)}
+.lab .go{margin-top:auto;display:flex;gap:8px;align-items:center}
+.lab .go small{color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:14px}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.steps b{display:block;font-size:15px;margin-bottom:2px}.steps p{margin:0;color:var(--mute);font-size:14.5px}
+footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+</style>
+</head>
+<body>
+<header>
+ <svg class="bg" viewBox="0 0 520 300" fill="none" stroke="#fff" stroke-width="6" aria-hidden="true"><path d="M0 70h180l40 30h90l40-30h170"/><path d="M0 150h120v90h140"/><rect x="300" y="160" width="110" height="130" rx="10"/><path d="M355 160V120M330 230h50M340 250h30"/><circle cx="120" cy="150" r="18"/><path d="M460 70v200"/><path d="M440 250h40"/></svg>
+ <div class="wrap">
+  <p class="k" id="course">CHE2003 Unit Operation Laboratory 1</p>
+  <h1>Virtual unit operations labs</h1>
+  <p class="lede">Five simulated rigs covering the four units of the course. Each lab opens once you pass its pre-lab quiz. Your data, quiz scores and progress are saved in this browser.</p>
+ </div>
+</header>
+
+<div class="wrap">
+ <section class="who" id="who" aria-label="Student"></section>
+</div>
+
+<main class="wrap">
+ <div id="units"></div>
+
+ <h2>How it works</h2>
+ <div class="steps">
+  <div><b>1. Sign in</b><p>Enter your name and student ID. Use the same ID on every visit and every computer you use, or your scores and data sets will not match.</p></div>
+  <div><b>2. Pass the pre-lab quiz</b><p>Each lab is locked until you score at least <span class="pm">70</span> % on its pre-lab quiz. You can retake it; your first score and number of attempts are kept.</p></div>
+  <div><b>3. Run the rig and take the post-lab quiz</b><p>Collect your readings, copy them into your report, then take the post-lab quiz.</p></div>
+  <div><b>4. Hand in your score code</b><p>Press <b>Score code</b> and paste the code at the end of your lab report. It holds your name, ID and best scores, and it is checked when your instructor decodes it.</p></div>
+ </div>
+ <p style="color:var(--mute);font-size:14px;margin-top:18px">Scores live in this browser only. If you clear your browsing data or switch computers, your quiz scores start again, so copy your score code after each quiz.</p>
+</main>
+
+<footer><div class="wrap"><span>BEng Chemical Engineering · Level 3 · Equipment sizes are typical textbook values, not the UTech rigs.</span><a href="instructor/">Instructor portal</a></div></footer>
+
+<script>
+const $=s=>document.querySelector(s),E=CHE.esc,S=CHE.settings;
+$('#course').textContent=S.course+(S.term?' · '+S.term:'');
+document.querySelectorAll('.pm').forEach(e=>e.textContent=S.passMark);
+
+function who(){const st=CHE.student(),box=$('#who');
+ if(!st){box.innerHTML=`<div class="id"><b>Sign in to start</b><small>Your name and student ID are attached to your quiz scores.</small></div>
+  <form id="f"><div><label for="n">Full name</label><input id="n" autocomplete="name" required></div><div><label for="i">Student ID</label><input id="i" autocomplete="off" inputmode="numeric" placeholder="e.g. 2201234" required></div><button type="submit">Start</button><span id="err" style="color:#a3361f;font-size:14px"></span></form>`;
+  $('#f').onsubmit=e=>{e.preventDefault();if(CHE.setStudent($('#n').value,$('#i').value)){who();units()}else $('#err').textContent='Use letters and digits only for the ID.'};return}
+ let pre=0,post=0;for(const k of CHE.LAB_IDS){if(CHE.prePassed(k))pre++;if(CHE.rec(k,'post'))post++}
+ box.innerHTML=`<div class="id"><b>${E(st.name)}</b><small>Student ID ${E(st.id)}</small></div>
+  <div class="prog"><span class="num">${pre}/${CHE.LAB_IDS.length}</span><small>pre-lab quizzes passed</small></div>
+  <div class="prog"><span class="num">${post}/${CHE.LAB_IDS.length}</span><small>post-lab quizzes done</small></div>
+  <div style="display:flex;gap:8px"><button type="button" id="code">Score code</button><button type="button" class="sec" id="out">Not you?</button></div>`;
+ $('#code').onclick=CHE.showCode;
+ $('#out').onclick=()=>{CHE.signOut();who();units()}}
+
+function units(){const st=CHE.student();
+ $('#units').innerHTML=CHE.UNITS.map(u=>`<section class="unit"><div class="uh"><span class="n">Unit ${u.n}</span><h3>${E(u.title)}</h3><span class="h">${u.hours} h</span></div><div class="grid">${
+  CHE.LAB_IDS.filter(k=>CHE.LABS[k].unit===u.n).map(k=>{const L=CHE.LABS[k],pre=CHE.rec(k,'pre'),post=CHE.rec(k,'post'),gated=S.gating[k];
+   const pc=!pre?`<span class="chip">Pre-lab not taken</span>`:CHE.prePassed(k)?`<span class="chip ok">Pre-lab passed ${pre.best}/${pre.total}</span>`:`<span class="chip warn">Pre-lab ${pre.best}/${pre.total}, need ${S.passMark} %</span>`;
+   const qc=post?`<span class="chip ok">Post-lab ${post.best}/${post.total}</span>`:`<span class="chip">Post-lab not taken</span>`;
+   const lk=!gated?'<small>Open, no quiz needed</small>':CHE.isLocked(k)?'<small>🔒 Rig locked until pre-lab passed</small>':'<small>Rig open</small>';
+   return `<article class="lab"><h4>${E(L.title)}</h4><p>${E(L.sub)}</p>${st?`<div class="chips">${pc}${qc}</div>`:''}<div class="go"><a class="btn" href="${L.path}${CHE.isLocked(k)?L.pre:''}">${CHE.isLocked(k)&&st?'Start pre-lab quiz':'Open lab'}</a>${lk}</div></article>`}).join('')}</div></section>`).join('')}
+who();units();
+addEventListener('storage',()=>location.reload());
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
+</body>
+</html>

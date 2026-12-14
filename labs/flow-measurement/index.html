@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flow measurement lab</title>
+<meta name="claude:search" content="An interactive virtual laboratory for orifice plate and Venturi meter flow measurement. Students take a pre-lab quiz, open a control valve on a simulated hydraulic bench, read a six-tube piezometer board through a magnifier, time a volumetric tank, then compute discharge coefficients and Reynolds number and take a post-lab quiz. It looks like a deep blue lab poster with a drawn pipe rig, manometer tubes and charts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#111a2e,#e6ebf5);--mute:light-dark(#4d5873,#a5b0c8);
+--band:#0b1f4b;--acc:#e0115f;--water:light-dark(#2f7fe0,#4b96f0);--water2:light-dark(#9cc6f5,#22558f);
+--panel:light-dark(#ffffff,#0e1a3a);--soft:light-dark(#f3f5f9,#0b1633);--line:light-dark(#d3d9e4,#23345e);
+--steel:light-dark(#8a94a8,#5d6a86);--glass:light-dark(#eef4fb,#13234a);--ok:light-dark(#0b7a43,#3fd18a);--bad:light-dark(#c0102f,#ff6b86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(30px,4.6vw,48px);font-weight:700}
+h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}
+p{max-width:70ch}
+.band{padding-block:clamp(22px,3vw,44px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:#fff;padding-bottom:0}
+header .kick{margin:0 0 .4em;color:#c9d4ee}
+nav{display:flex;gap:4px;margin-top:22px;overflow-x:auto}
+nav a{flex:none;color:#dfe6f7;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:500}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a:focus-visible{outline:3px solid var(--acc)}
+.view{display:none}.view.on{display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.soft{background:var(--soft)}
+.mute{color:var(--mute)}
+.eq{font-family:"Red Hat Display",serif;font-size:19px;background:var(--soft);border-radius:10px;padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:700;font-size:14px}
+.scroll{overflow-x:auto}
+button,.btn{font:inherit;font-weight:500;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--band);color:#fff;border-color:var(--band)}
+:root[data-theme=dark] button.pri{background:#2a4ea3;border-color:#2a4ea3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{background:#2a4ea3;border-color:#2a4ea3}}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+label{font-size:14px;color:var(--mute);display:block}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+svg text{font-family:"Red Hat Text",system-ui,sans-serif}
+#rigsvg{width:100%;height:auto;display:block}
+.big{font-family:"Red Hat Display",sans-serif;font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.ctl{display:grid;gap:14px}
+.ctl>div{border-top:1px solid var(--line);padding-top:12px}
+input[type=range]{padding:0;accent-color:var(--acc)}
+.q{border-top:1px solid var(--line);padding:16px 0}
+.q ol{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.q li button{width:100%;text-align:left}
+.q li button.right{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.q li button.wrong{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
+.why{background:var(--soft);border-radius:10px;padding:10px 14px}
+.score{font-family:"Red Hat Display",sans-serif;font-size:44px;font-weight:700;color:var(--acc);line-height:1}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.tag{font-size:13px;background:var(--soft);border-radius:6px;padding:1px 6px;color:var(--mute)}
+.bar{height:26px;background:var(--soft);border-radius:6px;overflow:hidden;margin:4px 0 12px}
+.bar i{display:block;height:100%;background:var(--water)}
+.bar i.o{background:var(--acc)}
+.plot{width:100%;height:300px;display:block}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.note{font-size:14px;color:var(--mute)}
+#mag{width:100%;max-width:280px;height:auto;display:block;margin:auto}
+.flow{stroke-dasharray:10 14}
+@media(prefers-reduced-motion:reduce){.flow{stroke-dasharray:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="../../config.js"></script>
+<script src="../../assets/che2003.js" data-lab="u3f"></script>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <p class="kick">CHE2003 Unit Operations Laboratory I · Unit 3, Lab 1</p>
+  <h1>Flow measurement with an orifice plate and a Venturi meter</h1>
+  <nav id="tabs" aria-label="Lab sections">
+   <a href="#brief">Brief and theory</a><a href="#prelab">Pre-lab quiz</a><a href="#rig">Run the rig</a><a href="#analysis">Analysis</a><a href="#postlab">Post-lab quiz</a>
+  </nav>
+ </div>
+</header>
+
+<main>
+<!-- BRIEF -->
+<section id="v-brief" class="view band"><div class="wrap grid2">
+ <div>
+  <h2>What you will do</h2>
+  <p>You will measure water flow in a 32 mm pipe with two differential-pressure meters in series, a Venturi meter and a square-edged orifice plate, and compare both against a volumetric tank. From your readings you will find each meter's discharge coefficient C<sub>d</sub>, see how it changes with Reynolds number, and compare the permanent pressure loss each meter costs. This covers objectives 3.1 to 3.3 of the course outline.</p>
+  <h3>Theory</h3>
+  <p>Continuity and Bernoulli between the upstream tapping (area A<sub>1</sub>) and the throat or bore (area A<sub>2</sub>), with no losses, give the ideal flow rate:</p>
+  <div class="eq">Q<sub>ideal</sub> = A<sub>2</sub> √( 2 g Δh / (1 − β⁴) ),  β = d / D</div>
+  <p>Real flow is less because of friction and, for the orifice, the vena contracta. The discharge coefficient corrects for this:</p>
+  <div class="eq">C<sub>d</sub> = Q<sub>actual</sub> / Q<sub>ideal</sub>,  Q<sub>actual</sub> = V<sub>collected</sub> / t</div>
+  <p>The flow regime in the pipe is described by the Reynolds number based on the pipe diameter and the mean pipe velocity:</p>
+  <div class="eq">Re = ρ V D / μ = 4 Q / (π D ν)</div>
+  <p>The piezometers read head of water, so a difference Δh in metres is a pressure difference Δp = ρ g Δh. The permanent (unrecovered) loss of each meter is the head lost between its upstream tapping and a tapping well downstream, as a fraction of its measuring differential.</p>
+  <h3>Procedure</h3>
+  <ol>
+   <li>With the control valve shut and the dump valve open, read all six tubes. They should agree; any small differences are scale offsets. Record this as a zero-flow reading (enter 0 for volume and time).</li>
+   <li>Open the control valve to a new setting and wait at least 30 seconds for the levels to settle.</li>
+   <li>Read every tube with the magnifier. Read the bottom of the meniscus and take the middle of any fluctuation.</li>
+   <li>Close the dump valve. Start the stopwatch as the tank level passes a mark, and stop it at a later mark at least 10 L higher. Read both levels, then open the dump valve.</li>
+   <li>Note the water temperature and add the reading to your table.</li>
+   <li>Repeat for at least six flow rates across the full valve range.</li>
+  </ol>
+ </div>
+ <div class="ctl">
+  <div class="card soft" style="border:0">
+   <h3>Apparatus</h3>
+   <table>
+    <tr><td>Pipe bore, D</td><td>32.0 mm</td></tr>
+    <tr><td>Venturi throat, d</td><td>16.0 mm (β = 0.500)</td></tr>
+    <tr><td>Orifice bore, d</td><td>20.0 mm (β = 0.625)</td></tr>
+    <tr><td>Orifice tappings</td><td>D and D/2</td></tr>
+    <tr><td>Piezometer scale</td><td>0 to 500 mm, 1 mm</td></tr>
+    <tr><td>Tank sight glass</td><td>0 to 25 L, 0.1 L</td></tr>
+   </table>
+   <p class="note">Tappings: 1 Venturi inlet, 2 Venturi throat, 3 Venturi outlet, 4 orifice upstream (D), 5 orifice downstream (D/2), 6 orifice recovery (6D).</p>
+  </div>
+  <div class="card soft" style="border:0">
+   <h3>Water properties</h3>
+   <div class="scroll"><table>
+    <thead><tr><th>T (°C)</th><th>ρ (kg/m³)</th><th>ν (10⁻⁶ m²/s)</th></tr></thead>
+    <tbody id="props"></tbody>
+   </table></div>
+   <p class="note">Interpolate linearly for your measured temperature. Take g = 9.81 m/s².</p>
+  </div>
+  <div class="card soft" style="border:0">
+   <h3>Your report should include</h3>
+   <ul>
+    <li>C<sub>d</sub> against Re for both meters on one graph</li>
+    <li>Q against √Δh for both meters, with C<sub>d</sub> from each slope</li>
+    <li>Permanent loss of each meter as a fraction of its Δh</li>
+    <li>An error estimate for C<sub>d</sub> at your lowest and highest flow</li>
+   </ul>
+  </div>
+  <details class="card">
+   <summary>Model notes for instructors</summary>
+   <ul class="note">
+    <li>Orifice C<sub>d</sub> follows the Reader-Harris/Gallagher equation (ISO 5167-2) for D and D/2 tappings; Venturi C<sub>d</sub> rises from about 0.965 to 0.98 over the flow range.</li>
+    <li>Each rig number gets its own small C<sub>d</sub> shift (about ±1 %), tube scale offsets (±1.5 mm) and starting temperature (26 to 28.6 °C), so groups get different data.</li>
+    <li>Flow carries about 0.6 % unsteadiness; tube levels fluctuate more at high flow and lag valve changes by a few seconds; the water warms about 0.02 °C a minute.</li>
+    <li>Timing error comes from the student's own clicks. At 5× speed the stopwatch runs in simulated time, so reaction error grows fivefold.</li>
+    <li>Orifice permanent loss uses the ISO 5167 relation; Venturi loss is 14 % of its differential. The air bleed holds tube 1 near 470 mm.</li>
+   </ul>
+  </details>
+ </div>
+</div></section>
+
+<!-- PRE-LAB -->
+<section id="v-prelab" class="view band"><div class="wrap grid2">
+ <div><h2>Pre-lab quiz</h2><p class="mute">Answer before you run the rig. Each question locks after one try and shows the reasoning.</p><div id="q-pre"></div></div>
+ <div class="card soft" style="border:0"><p class="mute" style="margin:0">Your score</p><p class="score" id="s-pre">0 / 0</p><p class="note" id="d-pre"></p><button id="r-pre">Reset quiz</button></div>
+</div></section>
+
+<!-- RIG -->
+<section id="v-rig" class="view band"><div class="wrap">
+ <div class="grid2">
+  <div><div class="card" style="padding:8px">
+   <svg id="rigsvg" viewBox="0 0 1000 560" role="img" aria-label="Hydraulic bench with Venturi meter, orifice plate, six piezometer tubes, control valve and volumetric tank">
+    <defs>
+     <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="var(--glass)"/><stop offset="1" stop-color="var(--panel)"/></linearGradient>
+    </defs>
+    <rect x="50" y="8" width="520" height="400" rx="10" fill="var(--soft)" stroke="var(--line)"/>
+    <text x="70" y="30" font-size="15" font-weight="700" fill="var(--ink)">Piezometer board, mm of water</text>
+    <g id="scale"></g>
+    <path d="M100 44 H520" stroke="var(--steel)" stroke-width="4"/>
+    <text x="545" y="40" font-size="12" fill="var(--mute)" text-anchor="end">air bleed</text>
+    <g id="tubes"></g>
+    <!-- outlet pipe -->
+    <path d="M560 470 H700 Q725 470 725 445 V292 Q725 270 748 270 H832 V312" fill="none" stroke="var(--steel)" stroke-width="30"/>
+    <path id="outw" d="M560 470 H700 Q725 470 725 445 V292 Q725 270 748 270 H832 V312" fill="none" stroke="var(--water)" stroke-width="20" class="flow"/>
+    <!-- main pipe with venturi -->
+    <path d="M14 455 H120 L165 462 H195 L250 455 H560 V485 H250 L195 478 H165 L120 485 H14 Z" fill="var(--steel)"/>
+    <path id="pipew" d="M14 459 H120 L165 465 H195 L250 459 H560 V481 H250 L195 475 H165 L120 481 H14 Z" fill="var(--water)"/>
+    <path id="flowline" d="M14 470 H560" stroke="var(--water2)" stroke-width="3" class="flow"/>
+    <rect x="417" y="449" width="6" height="13" fill="var(--ink)"/><rect x="417" y="478" width="6" height="13" fill="var(--ink)"/>
+    <path d="M18 440 l18 0 m-6 -5 l6 5 l-6 5" stroke="var(--ink)" fill="none" stroke-width="2"/>
+    <text x="16" y="432" font-size="13" fill="var(--mute)">flow</text>
+    <text x="182" y="510" font-size="14" text-anchor="middle" fill="var(--ink)">Venturi meter</text>
+    <text x="420" y="510" font-size="14" text-anchor="middle" fill="var(--ink)">Orifice plate</text>
+    <!-- control valve -->
+    <path d="M610 452 L650 488 V452 L610 488 Z" fill="var(--band)" stroke="var(--panel)" stroke-width="2"/>
+    <rect x="626" y="424" width="8" height="28" fill="var(--band)"/><rect id="hand" x="606" y="418" width="48" height="8" rx="4" fill="var(--acc)"/>
+    <text x="630" y="510" font-size="14" text-anchor="middle" fill="var(--ink)">Control valve</text>
+    <text id="valvetx" x="630" y="530" font-size="13" text-anchor="middle" fill="var(--mute)">0 % open</text>
+    <!-- tank -->
+    <rect id="stream" x="824" y="312" width="16" height="0" fill="var(--water)" opacity=".8"/>
+    <rect x="760" y="312" width="170" height="216" fill="var(--glass)" stroke="var(--steel)" stroke-width="3"/>
+    <rect id="tankw" x="762" y="526" width="166" height="0" fill="var(--water)" opacity=".85"/>
+    <text x="886" y="338" font-size="14" text-anchor="middle" fill="var(--ink)">Volumetric</text><text x="886" y="356" font-size="14" text-anchor="middle" fill="var(--ink)">tank</text>
+    <rect x="944" y="326" width="12" height="200" fill="url(#gl)" stroke="var(--steel)"/>
+    <rect id="sightw" x="945" y="526" width="10" height="0" fill="var(--water)"/>
+    <g id="tscale"></g>
+    <path id="dump" d="M833 528 v14 l-10 0 l20 0" stroke="var(--steel)" stroke-width="6" fill="none"/>
+    <text id="dumptx" x="845" y="556" font-size="13" text-anchor="middle" fill="var(--mute)">dump valve open</text>
+   </svg>
+  </div>
+ <div class="card" style="margin-top:22px">
+  <h3>Record a reading</h3>
+  <p class="note" style="margin-top:0">Type what you read. The valve setting is captured for you. For the zero-flow reading enter 0 for volume and time.</p>
+  <form id="rec" class="fields">
+   <div><label for="h1">Tube 1 (mm)</label><input id="h1" inputmode="decimal"></div>
+   <div><label for="h2">Tube 2 (mm)</label><input id="h2" inputmode="decimal"></div>
+   <div><label for="h3">Tube 3 (mm)</label><input id="h3" inputmode="decimal"></div>
+   <div><label for="h4">Tube 4 (mm)</label><input id="h4" inputmode="decimal"></div>
+   <div><label for="h5">Tube 5 (mm)</label><input id="h5" inputmode="decimal"></div>
+   <div><label for="h6">Tube 6 (mm)</label><input id="h6" inputmode="decimal"></div>
+   <div><label for="vol">Volume (L)</label><input id="vol" inputmode="decimal"></div>
+   <div><label for="tim">Time (s)</label><input id="tim" inputmode="decimal"></div>
+   <div><label for="tc">Temp (°C)</label><input id="tc" inputmode="decimal"></div>
+   <div style="align-self:end"><button class="pri" style="width:100%">Add</button></div>
+  </form>
+  <p id="recmsg" class="note" role="status"></p>
+  <div class="scroll"><table class="stack" id="dt"></table></div>
+  <div class="row" style="margin-top:12px"><button id="copy">Copy table as CSV</button><button id="ex">Load example data</button><button id="undo">Remove last row</button><button id="clr">Clear all</button></div>
+ </div>
+  </div>
+  <div class="ctl card">
+   <div style="border:0;padding:0">
+    <label for="valve">Control valve</label>
+    <div class="row"><input id="valve" type="range" min="0" max="100" step="1" value="40" style="flex:1"><b id="valveout" style="width:4ch;text-align:right">40 %</b></div>
+   </div>
+   <div>
+    <div class="row" style="justify-content:space-between"><span class="mute">Magnifier</span><span class="note" id="magnote"></span></div>
+    <div class="row" id="magbtns" style="gap:6px;margin:6px 0"></div>
+    <svg id="mag" viewBox="0 0 260 330" aria-label="Magnified scale"></svg>
+   </div>
+   <div>
+    <div class="row" style="justify-content:space-between"><span class="mute">Stopwatch</span><span class="big" id="sw">0.00 s</span></div>
+    <div class="row"><button id="swgo" class="pri">Start</button><button id="swreset">Reset</button><button id="dumpbtn">Close dump valve</button></div>
+   </div>
+   <div class="row" style="justify-content:space-between">
+    <span><span class="mute">Water temperature</span><br><b class="big" id="temp" style="font-size:26px">27.0 °C</b></span>
+    <span><span class="mute">Speed</span><br><span class="row" style="gap:6px"><button id="sp1" class="on">1×</button><button id="sp5">5×</button></span></span>
+   </div>
+   <p class="note" style="margin:0">Rig <b id="rigid"></b> · <button id="newrig" style="min-height:36px;padding:4px 10px">New rig</button></p>
+  </div>
+ </div>
+
+</div></section>
+
+<!-- ANALYSIS -->
+<section id="v-analysis" class="view band"><div class="wrap">
+ <div id="empty" class="card soft" style="border:0"><h2>No readings yet</h2><p>Record readings on the rig, or load the example data there, and your analysis appears here.</p></div>
+ <div id="ana">
+  <div class="grid2">
+   <div>
+    <h2>Check your working</h2>
+    <p class="mute">Work each run by hand first, then check it here against your own recorded data. Q and C<sub>d</sub> must be within 2 %, Re within 3 %. Answers with or without the zero-flow correction are both accepted.</p>
+    <div class="fields" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">
+     <div><label for="crun">Run</label><select id="crun"></select></div>
+     <div><label for="cq">Q (L/s)</label><input id="cq" inputmode="decimal"></div>
+     <div><label for="cre">Re</label><input id="cre" inputmode="decimal"></div>
+     <div><label for="ccv">C<sub>d</sub> Venturi</label><input id="ccv" inputmode="decimal"></div>
+     <div><label for="cco">C<sub>d</sub> orifice</label><input id="cco" inputmode="decimal"></div>
+     <div style="align-self:end"><button id="chk" class="pri" style="width:100%">Check</button></div>
+    </div>
+    <div id="chkout" role="status" style="margin-top:10px"></div>
+   </div>
+   <div class="card soft" style="border:0">
+    <h3>Permanent loss, share of Δh</h3>
+    <div id="loss"></div>
+    <p class="note">Mean over your runs with Δh above 30 mm.</p>
+   </div>
+  </div>
+  <div class="cols3" style="margin-top:26px">
+   <div><h3>C<sub>d</sub> against Reynolds number</h3><svg class="plot" id="p1"></svg></div>
+   <div><h3>Q against √Δh</h3><svg class="plot" id="p2"></svg><p class="note" id="slopes"></p></div>
+  </div>
+  <details class="card" style="margin-top:22px">
+   <summary>Computed values from your data (open after your own calculations)</summary>
+   <p class="note" id="zinfo"></p>
+   <div class="scroll"><table id="ct"></table></div>
+  </details>
+ </div>
+</div></section>
+
+<!-- POST-LAB -->
+<section id="v-postlab" class="view band"><div class="wrap grid2">
+ <div><h2>Post-lab quiz</h2><p class="mute">Take this after your analysis. It asks you to interpret what the rig showed.</p><div id="q-post"></div></div>
+ <div class="card soft" style="border:0"><p class="mute" style="margin:0">Your score</p><p class="score" id="s-post">0 / 0</p><p class="note" id="d-post"></p><button id="r-post">Reset quiz</button></div>
+</div></section>
+</main>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
+const g=9.81,D=0.032,DV=0.016,DO=0.020,BV=DV/D,BO=DO/D,area=d=>Math.PI*d*d/4,A1=area(D),AV=area(DV),AO=area(DO),QMAX=0.55e-3;
+const TX=[100,180,260,340,440,520],H2Y=h=>380-h*0.68;
+const KEY='che2003-flow-v1';
+const fx=(x,n)=>Number.isFinite(x)?x.toFixed(n):'–';
+
+// ---------- water properties ----------
+const rhoT=T=>1000*(1-(T+288.9414)/(508929.2*(T+68.12963))*(T-3.9863)**2);
+const muT=T=>2.414e-5*10**(247.8/(T+273.15-140));
+const nuT=T=>muT(T)/rhoT(T);
+$('props').innerHTML=[24,25,26,27,28,29,30,31,32].map(T=>`<tr><td>${T}</td><td>${rhoT(T).toFixed(1)}</td><td>${(nuT(T)*1e6).toFixed(3)}</td></tr>`).join('');
+
+// ---------- rig model ----------
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+let FP;
+function rigFrom(seed){const r=mulberry(seed);return{cv:1+(r()-.5)*.02,co:1+(r()-.5)*.016,h0:462+r()*16,T0:26+r()*2.6,z:[0,1,2,3,4,5].map(()=>(r()-.5)*3)}}
+function rhg(Re,b,Dmm){const A=(19000*b/Re)**0.8,M2=2*0.47/(1-b);
+ let C=0.5961+0.0261*b*b-0.216*b**8+0.000521*(1e6*b/Re)**0.7+(0.0188+0.0063*A)*b**3.5*(1e6/Re)**0.3
+ +(0.043+0.080*Math.exp(-10)-0.123*Math.exp(-7))*(1-0.11*A)*b**4/(1-b**4)-0.031*(M2-0.8*M2**1.1)*b**1.3;
+ if(Dmm<71.12)C+=0.011*(0.75-b)*(2.8-Dmm/25.4);return C}
+function heads(Q,T){
+ const h0=FP.h0;if(Q<1e-7)return{h:[h0,h0,h0,h0,h0,h0]};
+ const nu=nuT(T),V1=Q/A1,Re=V1*D/nu,cv=(0.985-1.2/Math.sqrt(Re))*FP.cv,co=rhg(Re,BO,32)*FP.co;
+ const dv=(Q/(cv*AV))**2*(1-BV**4)/(2*g),dO=(Q/(co*AO))**2*(1-BO**4)/(2*g);
+ const f=0.316/Re**0.25,hf=L=>f*L/D*V1*V1/(2*g);
+ const s=Math.sqrt(1-BO**4*(1-co*co)),lo=(s-co*BO*BO)/(s+co*BO*BO)*dO;
+ const h1=h0,h3=h1-(0.14*dv+hf(0.25))*1000,h4=h3-hf(0.3)*1000;
+ return{h:[h1,h1-dv*1000,h3,h4,h4-dO*1000,h4-(lo+hf(0.19))*1000],cv,co,Re}}
+const valveQ=v=>QMAX*(v/100)**0.85;
+
+// ---------- state ----------
+let S={seed:0,valve:40,rows:[],quiz:{pre:{},post:{}}};
+const L={Qm:0,n:0,hd:[],j:[0,0,0,0,0,0],V:0,dump:true,T:27,sw:0,run:false,speed:1,sel:0,c:null,last:0};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+function newRig(seed){S.seed=seed;FP=rigFrom(seed);L.T=FP.T0;L.Qm=valveQ(S.valve);L.hd=heads(L.Qm,L.T).h.slice();$('rigid').textContent=String(seed).padStart(4,'0')}
+
+// ---------- rig drawing (static) ----------
+function el(tag,at,parent){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);parent&&parent.appendChild(e);return e}
+{const sc=$('scale');for(let h=0;h<=500;h+=10){const y=H2Y(h),big=h%50==0;el('line',{x1:big?62:70,x2:80,y1:y,y2:y,stroke:'var(--mute)','stroke-width':big?1.4:.7},sc);if(h%100==0)el('text',{x:58,y:y+4,'font-size':12,'text-anchor':'end',fill:'var(--mute)'},sc).textContent=h}}
+const TW=[],TO=[];
+{const tb=$('tubes');TX.forEach((x,i)=>{
+ el('line',{x1:x,x2:x,y1:380,y2:455,stroke:'var(--steel)','stroke-width':3},tb);
+ el('rect',{x:x-7,y:44,width:14,height:336,rx:3,fill:'url(#gl)',stroke:'var(--steel)'},tb);
+ TW[i]=el('rect',{x:x-5,y:300,width:10,height:80,fill:'var(--water)'},tb);
+ TO[i]=el('rect',{x:x-11,y:40,width:22,height:362,rx:6,fill:'transparent',stroke:'transparent','stroke-width':2.5,style:'cursor:pointer'},tb);
+ TO[i].addEventListener('click',()=>pick(i));
+ el('text',{x,y:400,'font-size':13,'text-anchor':'middle','font-weight':700,fill:'var(--ink)'},tb).textContent=i+1})}
+{const t=$('tscale');for(let v=0;v<=25;v+=1){const y=526-v*8,big=v%5==0;el('line',{x1:956,x2:big?968:962,y1:y,y2:y,stroke:'var(--mute)','stroke-width':big?1.4:.7},t);if(big)el('text',{x:972,y:y+4,'font-size':12,fill:'var(--mute)'},t).textContent=v+' L'}}
+
+// ---------- magnifier ----------
+const MB=$('magbtns');
+MB.innerHTML=['1','2','3','4','5','6','Tank'].map((t,i)=>`<button id="mb${i}" style="min-width:44px;padding:6px 10px">${t}</button>`).join('');
+[...MB.children].forEach((b,i)=>b.addEventListener('click',()=>pick(i)));
+const MG=$('mag');let MS,MWat,MCtr=null;
+function pick(i){L.sel=i;MCtr=null;[...MB.children].forEach((b,k)=>b.classList.toggle('on',k==i));TO.forEach((o,k)=>o.setAttribute('stroke',k==i?'var(--acc)':'transparent'))}
+function magCfg(){return L.sel<6?{k:7,half:22,minor:1,mid:5,lab:10,unit:'mm',d:0}:{k:140,half:1.1,minor:0.1,mid:0.5,lab:0.5,unit:'L',d:1}}
+function magScale(c,cf){MG.innerHTML='';
+ el('rect',{x:0,y:0,width:260,height:330,rx:12,fill:'var(--soft)'},MG);
+ el('rect',{x:110,y:8,width:40,height:314,fill:'url(#gl)',stroke:'var(--steel)'},MG);
+ MWat=el('path',{fill:'var(--water)',opacity:.85},MG);
+ const y=v=>165-(v-c)*cf.k,n=Math.round(cf.half/cf.minor);
+ for(let i=-n;i<=n;i++){const v=+(c+i*cf.minor).toFixed(3),yy=y(v);if(v<0)continue;
+  const isL=Math.abs(v/cf.lab-Math.round(v/cf.lab))<1e-6,isM=Math.abs(v/cf.mid-Math.round(v/cf.mid))<1e-6;
+  el('line',{x1:150,x2:150+(isL?34:isM?24:14),y1:yy,y2:yy,stroke:'var(--ink)','stroke-width':isL?1.6:.8},MG);
+  el('line',{x1:110,x2:110-(isL?20:isM?14:8),y1:yy,y2:yy,stroke:'var(--ink)','stroke-width':isL?1.6:.8},MG);
+  if(isL)el('text',{x:190,y:yy+5,'font-size':15,fill:'var(--ink)'},MG).textContent=v.toFixed(cf.d)}
+ el('text',{x:12,y:24,'font-size':13,fill:'var(--mute)'},MG).textContent=cf.unit;MS=y}
+function magDraw(level){const cf=magCfg();
+ if(MCtr===null||Math.abs(level-MCtr)>cf.half*0.7){MCtr=L.sel<6?Math.round(level/5)*5:Math.round(level*2)/2;magScale(MCtr,cf)}
+ const yl=MS(level),cap=L.sel<6?6:4;
+ MWat.setAttribute('d',yl>322?'':`M111 322 V${Math.max(8,yl-cap)} Q130 ${yl+cap} 149 ${Math.max(8,yl-cap)} V322 Z`);
+ $('magnote').textContent=L.sel<6?'Tube '+(L.sel+1)+', read the bottom of the meniscus':'Tank sight glass'}
+
+// ---------- simulation ----------
+function step(dt){
+ const Qs=valveQ(S.valve);L.Qm+=(Qs-L.Qm)*(1-Math.exp(-dt/2));
+ L.n+=-L.n*dt/1.2+0.006*Math.sqrt(2*dt/1.2)*gauss();
+ const Q=Math.max(0,L.Qm*(1+L.n)),tg=heads(Q,L.T).h,r=(Q/QMAX)**2;
+ for(let i=0;i<6;i++){L.hd[i]+=(tg[i]-L.hd[i])*(1-Math.exp(-dt/0.9));
+  const amp=([1,4,5].includes(i)?0.8+3.2*r:0.4+1.2*r);L.j[i]+=-L.j[i]*dt/0.35+amp*Math.sqrt(2*dt/0.35)*gauss()}
+ L.V=L.dump?Math.max(0,L.V-3*dt):Math.min(25,L.V+Q*1000*dt);
+ L.T+=dt*0.0004;if(L.run)L.sw+=dt;L.Q=Q}
+function draw(){
+ const lv=L.hd.map((h,i)=>h+L.j[i]+FP.z[i]);
+ lv.forEach((h,i)=>{const y=H2Y(Math.max(0,Math.min(505,h)));TW[i].setAttribute('y',y);TW[i].setAttribute('height',380-y)});
+ const tv=L.V+(L.dump?0:Math.sin(performance.now()/180)*0.03*Math.min(1,L.Q/1e-4));
+ const ty=526-tv*8;$('tankw').setAttribute('y',Math.max(314,526-tv*8.6));$('tankw').setAttribute('height',Math.min(212,tv*8.6));
+ $('sightw').setAttribute('y',ty);$('sightw').setAttribute('height',526-ty);
+ const top=Math.max(314,526-tv*8.6);$('stream').setAttribute('height',L.Q>2e-6?top-312:0);$('stream').setAttribute('width',4+12*Math.min(1,L.Q/QMAX));$('stream').setAttribute('x',832-(2+6*Math.min(1,L.Q/QMAX)));
+ const off=-(performance.now()/1000*60*(L.Q/QMAX))%24;$('flowline').setAttribute('stroke-dashoffset',off);$('outw').setAttribute('stroke-dashoffset',off);
+ $('flowline').setAttribute('opacity',L.Q>1e-6?1:0);
+ $('hand').setAttribute('transform',`rotate(${S.valve*0.9} 630 422)`);
+ $('valvetx').textContent=S.valve+' % open';
+ $('sw').textContent=L.sw.toFixed(2)+' s';$('temp').textContent=L.T.toFixed(1)+' °C';
+ magDraw(L.sel<6?lv[L.sel]:Math.max(0,tv))}
+function frame(t){const dt=Math.min(0.1,(t-(L.last||t))/1000)*L.speed;L.last=t;
+ const n=Math.ceil(dt/0.05);for(let i=0;i<n;i++)step(dt/n);draw();requestAnimationFrame(frame)}
+
+// ---------- controls ----------
+$('valve').addEventListener('input',e=>{S.valve=+e.target.value;$('valveout').textContent=S.valve+' %';save()});
+$('swgo').addEventListener('click',()=>{L.run=!L.run;$('swgo').textContent=L.run?'Stop':'Start'});
+$('swreset').addEventListener('click',()=>{L.run=false;L.sw=0;$('swgo').textContent='Start'});
+$('dumpbtn').addEventListener('click',()=>{L.dump=!L.dump;$('dumpbtn').textContent=L.dump?'Close dump valve':'Open dump valve';$('dumptx').textContent='dump valve '+(L.dump?'open':'closed');$('dump').setAttribute('stroke',L.dump?'var(--steel)':'var(--acc)')});
+[1,5].forEach(s=>$('sp'+s).addEventListener('click',()=>{L.speed=s;$('sp1').classList.toggle('on',s==1);$('sp5').classList.toggle('on',s==5)}));
+$('newrig').addEventListener('click',()=>{newRig(1+Math.floor(Math.random()*9999));save()});
+
+// ---------- data table ----------
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return Number.isFinite(x)?x:NaN};
+const isZero=r=>!(r.V>0&&r.t>0);
+function renderTable(){
+ $('dt').innerHTML=`<thead><tr><th>Run</th><th>Valve</th>${TX.map((_,i)=>`<th>h${i+1}</th>`).join('')}<th>V (L)</th><th>t (s)</th><th>T (°C)</th></tr></thead><tbody>`+
+ S.rows.map((r,k)=>`<tr><td>${k+1}${r.ex?' <span class="tag">example</span>':''}${isZero(r)?' <span class="tag">zero</span>':''}</td><td>${r.valve} %</td>${r.h.map(h=>`<td>${fx(h,0)}</td>`).join('')}<td>${fx(r.V,2)}</td><td>${fx(r.t,2)}</td><td>${fx(r.T,1)}</td></tr>`).join('')+'</tbody>';
+ if(!S.rows.length)$('dt').innerHTML='<tbody><tr><td class="mute">No readings yet.</td></tr></tbody>'}
+$('rec').addEventListener('submit',e=>{e.preventDefault();
+ const h=[1,2,3,4,5,6].map(i=>num($('h'+i).value)),V=num($('vol').value),t=num($('tim').value),T=num($('tc').value);
+ if(h.some(x=>!(x>=0&&x<=520))){$('recmsg').textContent='Enter all six tube readings in mm (0 to 500).';return}
+ if(!(V>=0)||!(t>=0)){$('recmsg').textContent='Enter the volume and time. Use 0 and 0 for the zero-flow reading.';return}
+ if(!(T>10&&T<50)){$('recmsg').textContent='Enter the water temperature in °C.';return}
+ S.rows.push({valve:S.valve,h,V,t,T});save();renderTable();
+ $('recmsg').textContent='Run '+S.rows.length+' added.';['h1','h2','h3','h4','h5','h6','vol','tim'].forEach(i=>$(i).value='')});
+$('undo').addEventListener('click',()=>{S.rows.pop();save();renderTable()});
+let clrArm=false;$('clr').addEventListener('click',()=>{if(!clrArm){clrArm=true;$('clr').textContent='Tap again to clear';setTimeout(()=>{clrArm=false;$('clr').textContent='Clear all'},3000);return}
+ S.rows=[];save();renderTable();clrArm=false;$('clr').textContent='Clear all'});
+$('copy').addEventListener('click',async()=>{const csv=['run,valve_pct,h1_mm,h2_mm,h3_mm,h4_mm,h5_mm,h6_mm,volume_L,time_s,temp_C',...S.rows.map((r,k)=>[k+1,r.valve,...r.h,r.V,r.t,r.T].join(','))].join('\n');
+ try{await navigator.clipboard.writeText(csv);$('recmsg').textContent='Table copied. Paste it into Excel or your report.'}catch(e){$('recmsg').textContent='Copy was blocked by the browser. Select the table and copy it by hand.'}});
+$('ex').addEventListener('click',()=>{const T=+L.T.toFixed(1);
+ const z={valve:0,h:FP.z.map(o=>Math.round(FP.h0+o+gauss()*0.5)),V:0,t:0,T,ex:1};S.rows.push(z);
+ [20,35,50,65,80,100].forEach(v=>{const Q=valveQ(v)*(1+gauss()*0.004),hh=heads(Q,T).h;const V=v<30?5:10;
+  S.rows.push({valve:v,h:hh.map((x,i)=>Math.round(x+FP.z[i]+gauss()*1.2)),V,t:+(V/1000/Q+gauss()*0.2).toFixed(2),T,ex:1})});
+ save();renderTable();$('recmsg').textContent='Example runs added from this rig with typical reading error. Mark them as examples in any report.'});
+
+// ---------- analysis ----------
+function zeroOff(){const z=S.rows.find(isZero);if(!z)return null;const m=z.h.reduce((a,b)=>a+b,0)/6;return z.h.map(x=>x-m)}
+function calc(r,off){const h=r.h.map((x,i)=>x-(off?off[i]:0)),Q=r.V/1000/r.t,nu=nuT(r.T),V1=Q/A1,Re=V1*D/nu;
+ const dv=(h[0]-h[1])/1000,dO=(h[3]-h[4])/1000;
+ const qv=AV*Math.sqrt(2*g*dv/(1-BV**4)),qo=AO*Math.sqrt(2*g*dO/(1-BO**4));
+ return{Q,Re,V1,dv,dO,cv:Q/qv,co:Q/qo,lv:(h[0]-h[2])/(h[0]-h[1]),lo:(h[3]-h[5])/(h[3]-h[4])}}
+function runs(){return S.rows.map((r,k)=>({k,r})).filter(o=>!isZero(o.r))}
+function renderAnalysis(){
+ const R=runs();$('empty').style.display=R.length?'none':'block';$('ana').style.display=R.length?'block':'none';if(!R.length)return;
+ const off=zeroOff(),C=R.map(o=>({k:o.k,...calc(o.r,off)}));
+ const cur=$('crun').value;$('crun').innerHTML=R.map(o=>`<option value="${o.k}">Run ${o.k+1} (${o.r.valve} %)</option>`).join('');if(cur&&R.some(o=>o.k==cur))$('crun').value=cur;
+ $('zinfo').textContent=off?'Tube offsets from your zero-flow reading have been subtracted: '+off.map(x=>x.toFixed(1)).join(', ')+' mm.':'No zero-flow reading recorded, so no offset correction is applied.';
+ $('ct').innerHTML='<thead><tr><th>Run</th><th>Q (L/s)</th><th>V₁ (m/s)</th><th>Re</th><th>Δh V (mm)</th><th>Cd V</th><th>Δh O (mm)</th><th>Cd O</th><th>Loss V</th><th>Loss O</th></tr></thead><tbody>'+
+ C.map(c=>`<tr><td>${c.k+1}</td><td>${fx(c.Q*1000,4)}</td><td>${fx(c.V1,3)}</td><td>${fx(c.Re,0)}</td><td>${fx(c.dv*1000,0)}</td><td>${fx(c.cv,3)}</td><td>${fx(c.dO*1000,0)}</td><td>${fx(c.co,3)}</td><td>${fx(c.lv*100,0)} %</td><td>${fx(c.lo*100,0)} %</td></tr>`).join('')+'</tbody>';
+ const good=C.filter(c=>c.dv>0.03&&c.dO>0.03),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ if(good.length){const lv=mean(good.map(c=>c.lv)),lo=mean(good.map(c=>c.lo));
+  $('loss').innerHTML=`<p style="margin:0">Venturi <b>${fx(lv*100,0)} %</b></p><div class="bar"><i style="width:${Math.max(0,Math.min(100,lv*100))}%"></i></div><p style="margin:0">Orifice plate <b>${fx(lo*100,0)} %</b></p><div class="bar"><i class="o" style="width:${Math.max(0,Math.min(100,lo*100))}%"></i></div>`}
+ else $('loss').innerHTML='<p class="mute">Not enough runs with a clear differential yet.</p>';
+ LAST={C};drawPlots()}
+let LAST=null;
+function ticks(a,b,n){const st=10**Math.floor(Math.log10((b-a)/n)),m=[1,2,5,10].find(m=>(b-a)/(st*m)<=n)*st;const out=[];for(let v=Math.ceil(a/m)*m;v<=b+1e-12;v+=m)out.push(+v.toPrecision(10));return out}
+function plot(svg,sets,xl,yl,o={}){
+ const W=svg.clientWidth||500,H=300,m={l:58,r:16,t:14,b:46};svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+ const pts=sets.flatMap(s=>s.pts).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));if(!pts.length)return;
+ let x0=o.x0??Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=o.y0??Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
+ const px=(x1-x0)*0.06||1,py=(y1-y0)*0.08||0.05;if(o.x0==null)x0-=px;x1+=px;if(o.y0==null)y0-=py;y1+=py;
+ const X=x=>m.l+(x-x0)/(x1-x0)*(W-m.l-m.r),Y=y=>H-m.b-(y-y0)/(y1-y0)*(H-m.t-m.b);
+ const xt=ticks(x0,x1,Math.max(3,Math.floor(W/110))),yt=ticks(y0,y1,5);
+ yt.forEach(v=>{el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:'var(--line)'},svg);el('text',{x:m.l-8,y:Y(v)+4,'font-size':13,'text-anchor':'end',fill:'var(--mute)'},svg).textContent=o.fy?o.fy(v):v});
+ xt.forEach(v=>el('text',{x:X(v),y:H-m.b+18,'font-size':13,'text-anchor':'middle',fill:'var(--mute)'},svg).textContent=o.fx?o.fx(v):v);
+ el('line',{x1:m.l,x2:W-m.r,y1:H-m.b,y2:H-m.b,stroke:'var(--mute)'},svg);
+ el('text',{x:(m.l+W-m.r)/2,y:H-6,'font-size':13,'text-anchor':'middle',fill:'var(--mute)'},svg).textContent=xl;
+ el('text',{x:14,y:(m.t+H-m.b)/2,'font-size':13,'text-anchor':'middle',fill:'var(--mute)',transform:`rotate(-90 14 ${(m.t+H-m.b)/2})`},svg).textContent=yl;
+ sets.forEach(s=>{if(s.slope!=null)el('line',{x1:X(0),y1:Y(0),x2:X(x1),y2:Y(s.slope*x1),stroke:s.c,'stroke-width':1.6,'stroke-dasharray':'5 4'},svg);
+  s.pts.forEach(p=>el('circle',{cx:X(p[0]),cy:Y(p[1]),r:5,fill:s.c},svg));
+  const sp=s.pts.filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1])).sort((a,b)=>a[0]-b[0]),lp=sp[Math.floor(sp.length*0.55)];if(lp){el('text',{x:X(lp[0])+(s.below?10:-10),y:Y(lp[1])+(s.below?26:-16),'font-size':14,'font-weight':700,'text-anchor':s.below?'start':'end',fill:s.c},svg).textContent=s.n}})}
+function drawPlots(){if(!LAST||!$('v-analysis').classList.contains('on'))return;const C=LAST.C;
+ plot($('p1'),[{n:'Venturi',c:'var(--water)',pts:C.map(c=>[c.Re,c.cv])},{n:'Orifice plate',c:'var(--acc)',pts:C.map(c=>[c.Re,c.co])}],'Reynolds number in pipe','Cd',{fx:v=>(v/1000)+'k'});
+ const fit=pts=>{const p=pts.filter(q=>Number.isFinite(q[0])&&Number.isFinite(q[1]));return p.reduce((a,q)=>a+q[0]*q[1],0)/p.reduce((a,q)=>a+q[0]*q[0],0)};
+ const pv=C.map(c=>[Math.sqrt(c.dv),c.Q*1000]),po=C.map(c=>[Math.sqrt(c.dO),c.Q*1000]),kv=fit(pv),ko=fit(po);
+ plot($('p2'),[{n:'Venturi',c:'var(--water)',pts:pv,slope:kv,below:true},{n:'Orifice plate',c:'var(--acc)',pts:po,slope:ko}],'√Δh (m^½)','Q (L/s)',{x0:0,y0:0});
+ const cdS=(k,A,b)=>k/1000/(A*Math.sqrt(2*g/(1-b**4)));
+ $('slopes').textContent=`Least-squares lines through the origin give Cd = ${fx(cdS(kv,AV,BV),3)} for the Venturi and ${fx(cdS(ko,AO,BO),3)} for the orifice plate.`}
+const plotRO=new ResizeObserver(()=>drawPlots());plotRO.observe($('p1'));
+$('chk').addEventListener('click',()=>{const k=+$('crun').value,r=S.rows[k];if(!r)return;
+ const a=calc(r,zeroOff()),b=calc(r,null),items=[['Q','cq',x=>x.Q*1000,0.02,4],['Re','cre',x=>x.Re,0.03,0],['Cd Venturi','ccv',x=>x.cv,0.02,3],['Cd orifice','cco',x=>x.co,0.02,3]];
+ $('chkout').innerHTML=items.map(([n,id,f,tol])=>{const v=num($(id).value);if(!Number.isFinite(v))return `<p style="margin:4px 0">${n}: <span class="mute">not entered</span></p>`;
+  const e=Math.min(Math.abs(v-f(a))/Math.abs(f(a)),Math.abs(v-f(b))/Math.abs(f(b)));
+  return `<p style="margin:4px 0">${n}: ${e<=tol?'<span class="ok">correct</span>':`<span class="bad">off by ${fx(e*100,1)} %</span>`}</p>`}).join('')});
+
+// ---------- quizzes ----------
+const QZ={pre:[
+ ['A Venturi has β = 0.5. How does the throat velocity compare with the pipe velocity?',['Twice as fast','Four times as fast','Half as fast','The same'],1,'Continuity: V₂/V₁ = A₁/A₂ = 1/β² = 4.'],
+ ['Flow through a differential meter is proportional to what power of the manometer differential Δh?',['Δh¹','Δh²','Δh^½','Δh^⅓'],2,'Q = Cd A₂ √(2gΔh/(1−β⁴)), so Q ∝ √Δh. Doubling the flow quadruples Δh.'],
+ ['Why is the orifice Cd (about 0.6) much lower than the Venturi Cd (about 0.98)?',['The orifice bore is larger','The jet contracts to a vena contracta smaller than the bore and loses energy in eddies','Water is compressed at the orifice','The orifice tappings are further apart'],1,'The sharp edge makes the jet contract below the bore area, and the sudden expansion after it dissipates energy. The Venturi guides the flow smoothly.'],
+ ['Which meter leaves the larger permanent pressure loss in the line?',['Venturi meter','Orifice plate','Both the same','Neither has any'],1,'The gradual Venturi diffuser recovers most of the pressure; an orifice typically loses over half of its differential.'],
+ ['Water at 27 °C (ν ≈ 0.86 × 10⁻⁶ m²/s) flows at 0.15 m/s in a 32 mm pipe. The flow is:',['Laminar, Re ≈ 560','Turbulent, Re ≈ 5 600','Turbulent, Re ≈ 56 000','Laminar, Re ≈ 1 800'],1,'Re = VD/ν = 0.15 × 0.032 / 0.86×10⁻⁶ ≈ 5 600, above about 4 000, so turbulent.'],
+ ['A piezometer differential of 250 mm of water is a pressure difference of about:',['0.25 kPa','2.45 kPa','24.5 kPa','250 Pa'],1,'Δp = ρgΔh = 997 × 9.81 × 0.25 ≈ 2 450 Pa.'],
+ ['After changing the valve, why must you wait before reading the tubes?',['The pump needs to cool','The water and the tube levels need time to reach a new steady state','To let air into the tubes','The temperature must rise'],1,'The flow and the columns lag a valve change. Reading too early mixes two flow rates.'],
+ ['Your reaction time is about ±0.2 s. To keep the timing error under 1 %, the collection should last at least:',['2 s','5 s','20 s','200 s'],2,'0.2 s / 20 s = 1 %. Collect a larger volume at high flow so the time stays long.']],
+post:[
+ ['A 2 % error in Δh produces roughly what error in the ideal flow rate?',['4 %','2 %','1 %','0.5 %'],2,'Q ∝ Δh^½, so the relative error halves: 1 %.'],
+ ['Your Cd values scatter most at the lowest flow. The main reason is:',['Laminar flow at low flow','Δh is small, so a 1 to 2 mm reading error is a large fraction of it','The tank is too small','Temperature rises at low flow'],1,'At low flow Δh may be only 20 to 40 mm, so reading and offset errors of a millimetre or two matter. That is why the zero-flow reading helps.'],
+ ['A run gives a Venturi Cd of 1.03. What is the most likely explanation?',['The Venturi creates energy','An error in reading Δh or in timing the tank','The flow became laminar','The orifice is blocked'],1,'Cd cannot exceed 1 physically. A low Δh reading or a long timing error inflates it.'],
+ ['On a plot of Q against √Δh through the origin, the slope equals:',['Cd','Cd A₂ √(2g/(1−β⁴))','A₂/A₁','√(2g)'],1,'Rearranging Q = Cd A₂ √(2g/(1−β⁴)) √Δh, so Cd = slope / (A₂ √(2g/(1−β⁴))). Mind the units of Q.'],
+ ['Over your range, the orifice Cd falls slightly as Re rises. This means:',['The meter is faulty','Cd depends weakly on Re and approaches a constant at high Re','Flow is laminar','The data are wrong'],1,'Discharge coefficients vary with Re and settle towards a constant at high Re. Standards such as ISO 5167 give this dependence.'],
+ ['For a large cooling-water line where pumping cost matters, the better choice is:',['Orifice plate, because it is cheap to install','Venturi meter, because its permanent loss is small','Either, since losses are equal','Neither can measure water'],1,'Running cost follows permanent head loss. The Venturi costs more to buy but wastes far less pumping energy.'],
+ ['If the throat pressure of a Venturi falls below the vapour pressure of the water:',['The reading becomes more accurate','Cavitation occurs and the meter reads wrongly','Cd rises to 1','Nothing changes'],1,'Vapour bubbles form and collapse, the meter no longer follows Bernoulli and the throat can be damaged.'],
+ ['Why record a reading with no flow before you start?',['To measure the pump head','To find scale offsets between tubes so they can be subtracted','To calibrate the stopwatch','To measure the temperature'],1,'With no flow all tubes should read the same. Differences are offsets in the tubes or scale.']]};
+function renderQuiz(w){const box=$('q-'+w),A=S.quiz[w];
+ box.innerHTML=QZ[w].map((q,i)=>{const a=A[i];return `<div class="q"><h3>${i+1}. ${q[0]}</h3><ol>${q[1].map((o,j)=>`<li><button data-q="${i}" data-o="${j}" ${a!=null?'disabled':''} class="${a!=null&&j==q[2]?'right':''} ${a==j&&j!=q[2]?'wrong':''}">${o}</button></li>`).join('')}</ol>${a!=null?`<p class="why"><b class="${a==q[2]?'ok':'bad'}">${a==q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`}).join('');
+ const done=Object.keys(A).length,sc=QZ[w].filter((q,i)=>A[i]==q[2]).length;
+ $('s-'+w).textContent=sc+' / '+done;$('d-'+w).textContent=done<QZ[w].length?(QZ[w].length-done)+' of '+QZ[w].length+' questions left.':'Finished: '+Math.round(sc/QZ[w].length*100)+' %.'}
+['pre','post'].forEach(w=>{$('q-'+w).addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b||b.disabled)return;S.quiz[w][b.dataset.q]=+b.dataset.o;save();renderQuiz(w);const A=S.quiz[w];if(window.CHE&&Object.keys(A).length==QZ[w].length)CHE.score('u3f',w,QZ[w].filter((q,i)=>A[i]==q[2]).length,QZ[w].length)});
+ $('r-'+w).addEventListener('click',()=>{S.quiz[w]={};save();renderQuiz(w)})});
+
+// ---------- routing ----------
+const VIEWS=['brief','prelab','rig','analysis','postlab'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'brief';
+ VIEWS.forEach(n=>$('v-'+n).classList.toggle('on',n==v));
+ document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')=='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(v=='analysis')renderAnalysis()}
+addEventListener('hashchange',route);
+
+// ---------- boot ----------
+function start(d){const s=(d&&d.rows)?d:load();
+ if(s){S={...S,...s,quiz:{pre:{},post:{},...(s.quiz||{})}}}
+ newRig(S.seed||1+Math.floor(Math.random()*9999));
+ $('valve').value=S.valve;$('valveout').textContent=S.valve+' %';
+ pick(0);renderTable();renderQuiz('pre');renderQuiz('post');route();save();
+ $('tc').placeholder='e.g. 27.3';
+ requestAnimationFrame(frame)}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CHE2003 instructor portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="../config.js"></script>
+<script src="../assets/che2003.js"></script>
+<style>
+:root{--ink:#132232;--mute:#56687a;--line:#d6dee6;--bg:#f4f6f8;--card:#fff;--navy:#0f2133;--acc:#1f6fb2;--ok:#1d7a4c;--okbg:#e3f4ea;--bad:#a3361f;--badbg:#fbe7e2;--warn:#9a5b0c;--warnbg:#fdf0dc}
+*{box-sizing:border-box}
+body{margin:0;font:15.5px/1.55 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--acc)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{background:var(--navy);color:#e9f0f7;padding:22px 0}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
+header h1{margin:0;font-size:24px}header a{color:#cfe2f5}header .sp{flex:1}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:22px 0 0}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:600 15px "IBM Plex Sans";padding:10px 14px;cursor:pointer;border-radius:0}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--navy)}
+section.pane{display:none;padding:22px 0 60px}section.pane.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:19px}.card h3{margin:16px 0 6px;font-size:16px}
+p.note,.note{color:var(--mute);font-size:14px;margin:4px 0 10px}
+textarea,input[type=text],input[type=password],input[type=number],input[type=url]{font:inherit;padding:8px 10px;border:1px solid #a9b8c6;border-radius:8px;width:100%;background:#fff;color:var(--ink)}
+textarea{font:13px/1.45 "IBM Plex Mono",monospace;min-height:140px}
+label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 20px}
+button{font:600 14.5px "IBM Plex Sans",sans-serif;border-radius:8px;padding:8px 15px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
+button.sec{background:#fff;color:var(--navy)}button:disabled{opacity:.45;cursor:not-allowed}
+.check{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.check input{margin-top:5px}
+.tbl{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid #e6ebf0;text-align:left;white-space:nowrap;vertical-align:top}
+th{background:#eef2f6;font-weight:600;position:sticky;top:0}
+td.n{font-family:"IBM Plex Mono",monospace;font-size:13px}
+.tag{font-size:12.5px;font-weight:600;border-radius:99px;padding:2px 9px;display:inline-block}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.warn{background:var(--warnbg);color:var(--warn)}
+.sub{color:var(--mute);font-size:12px;display:block}
+.status{font-size:14px;margin-top:8px;min-height:1.4em}.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}
+code{font:13px "IBM Plex Mono",monospace;background:#eef2f6;padding:1px 5px;border-radius:4px}
+ol.howto{margin:6px 0 0;padding-left:20px}ol.howto li{margin:3px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Instructor portal</h1><span id="course"></span><span class="sp"></span><a href="../">Student front page</a></div></header>
+<div class="wrap">
+<nav class="tabs" role="tablist">
+ <button role="tab" data-t="scores" aria-selected="true">Score codes</button>
+ <button role="tab" data-t="settings" aria-selected="false">Settings</button>
+ <button role="tab" data-t="form" aria-selected="false">Google Form</button>
+ <button role="tab" data-t="access" aria-selected="false">Access and this browser</button>
+</nav>
+
+<!-- ========== SCORES ========== -->
+<section class="pane on" id="p-scores">
+ <div class="card">
+  <h2>Decode score codes</h2>
+  <p class="note">Paste one or many codes, in any layout: a column copied from a spreadsheet, a block of emails, or text from lab reports. Every <code>CHE-…</code> code found is decoded. When a student hands in several codes, the newest verified one is used, and any edited codes are flagged.</p>
+  <textarea id="codes" placeholder="CHE-Mn4yMjAxMjM0fkphbmUg…"></textarea>
+  <div class="row"><button id="dec">Decode</button><button class="sec" id="csv" disabled>Download CSV</button><button class="sec" id="clr">Clear</button><span class="note" id="dsum" style="margin:0"></span></div>
+  <div class="tbl" id="out" hidden></div>
+ </div>
+ <div class="card">
+  <h2>What the columns mean</h2>
+  <p class="note" style="margin:0">Each quiz shows <b>best</b> score / total, then <b>first</b> attempt and number of <b>attempts</b>. <span class="tag ok">Verified</span> means the code matches this course's signing key. <span class="tag bad">Edited or other key</span> means the code was changed after it was made, or was made with an old key (add old keys under Settings). The key stops casual editing; it is public in the site's files, so a student who reads the source could forge a code.</p>
+ </div>
+</section>
+
+<!-- ========== SETTINGS ========== -->
+<section class="pane" id="p-settings">
+ <div class="card">
+  <h2>Course settings</h2>
+  <p class="note">These apply to every student once saved. Saving writes <code>config.js</code> in the GitHub repository; the live site updates about a minute later. You need to connect GitHub on the <a href="#" data-go="access">Access</a> tab first, or download the file and upload it to the repository yourself.</p>
+  <div class="cols">
+   <div><label class="f" for="s-course">Course title</label><input type="text" id="s-course"></div>
+   <div><label class="f" for="s-term">Term or section (shown on the front page)</label><input type="text" id="s-term" placeholder="e.g. Semester 2, 2026/27"></div>
+   <div><label class="f" for="s-pass">Pre-lab pass mark (%)</label><input type="number" id="s-pass" min="0" max="100" step="5"></div>
+  </div>
+  <h3>Lock each lab until its pre-lab quiz is passed</h3>
+  <div id="s-gating"></div>
+  <h3>Check values</h3>
+  <label class="check"><input type="checkbox" id="s-check"><span>Show check values to students (Unit 2 results panels). Browsers set up as instructor browsers always see them.</span></label>
+  <h3>Score code key</h3>
+  <p class="note">Codes are signed with this key. Making a new key means codes made before the change show as "other key", unless you keep the old key in the box below.</p>
+  <div class="cols"><div><label class="f" for="s-key">Current key</label><input type="text" id="s-key" spellcheck="false"></div>
+   <div><label class="f" for="s-old">Old keys to still accept (one per line)</label><textarea id="s-old" style="min-height:42px"></textarea></div></div>
+  <div class="row"><button class="sec" id="s-newkey">Make a new key</button></div>
+  <div class="row" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><button id="s-save">Save to GitHub</button><button class="sec" id="s-dl">Download config.js</button></div>
+  <p class="status" id="s-st"></p>
+ </div>
+</section>
+
+<!-- ========== GOOGLE FORM ========== -->
+<section class="pane" id="p-form">
+ <div class="card">
+  <h2>Send quiz results to a Google Form</h2>
+  <p class="note">Optional, and works alongside score codes. When switched on, every quiz a student submits is also posted to your form, and Google collects the answers in a Sheet. Students must be online. Anyone who finds the form link could submit fake rows, so treat the Sheet as a convenience and the score code as the record.</p>
+  <ol class="howto">
+   <li>In Google Forms, make a form with these <b>short answer</b> questions: Name, Student ID, Lab, Quiz, Score, Total, Percent, Attempt, Score code. Turn off "Collect email addresses" and any sign-in requirement.</li>
+   <li>Open the form's ⋮ menu and choose <b>Get pre-filled link</b>. Type these exact words as the answers: <code>NAME</code>, <code>ID</code>, <code>LAB</code>, <code>QUIZ</code>, <code>SCORE</code>, <code>TOTAL</code>, <code>PERCENT</code>, <code>ATTEMPT</code>, <code>CODE</code>. You may leave out any you do not want.</li>
+   <li>Press <b>Get link</b>, copy it, and paste it below.</li>
+  </ol>
+  <label class="f" for="g-link">Pre-filled link</label><input type="url" id="g-link" placeholder="https://docs.google.com/forms/d/e/…/viewform?usp=pp_url&entry.123=NAME…">
+  <div class="row"><button class="sec" id="g-parse">Read link</button><button class="sec" id="g-test" disabled>Send a test row</button></div>
+  <p class="status" id="g-st"></p>
+  <label class="check" style="margin-top:12px"><input type="checkbox" id="g-on"><span>Send quiz results to this form</span></label>
+  <p class="note">Then press <b>Save to GitHub</b> on the Settings tab.</p>
+ </div>
+</section>
+
+<!-- ========== ACCESS ========== -->
+<section class="pane" id="p-access">
+ <div class="card">
+  <h2>How this portal is protected</h2>
+  <p class="note" style="margin:0">This page is public, like the rest of the site, but it can't change anything on its own. Settings are saved by committing to the GitHub repository, which only accounts with write access can do. The token you enter below stays in this browser and is sent only to GitHub.</p>
+ </div>
+ <div class="card">
+  <h2>Connect GitHub</h2>
+  <p class="note">Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained personal access token</a> with access to this repository only and <b>Contents: Read and write</b> permission. Paste it here.</p>
+  <div class="cols"><div><label class="f" for="a-repo">Repository</label><input type="text" id="a-repo" spellcheck="false"></div>
+   <div><label class="f" for="a-tok">Token</label><input type="password" id="a-tok" autocomplete="off" spellcheck="false"></div></div>
+  <label class="check"><input type="checkbox" id="a-rem"><span>Remember the token in this browser (leave off on shared computers)</span></label>
+  <div class="row"><button id="a-go">Connect</button><button class="sec" id="a-off">Forget token</button></div>
+  <p class="status" id="a-st"></p>
+ </div>
+ <div class="card">
+  <h2>Instructor preview in this browser</h2>
+  <p class="note">An instructor browser skips all pre-lab locks and always sees check values, so you can walk through the labs. It needs a connected token with write access to switch on.</p>
+  <div class="row"><button id="i-on" disabled>Make this an instructor browser</button><button class="sec" id="i-off">Turn off</button><span id="i-st" class="note" style="margin:0"></span></div>
+ </div>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),E=CHE.esc;
+let S=JSON.parse(JSON.stringify(CHE.settings));
+S.oldKeys=S.oldKeys||[];
+$('#course').textContent=S.course+(S.term?' · '+S.term:'');
+
+/* tabs */
+function tab(t){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));history.replaceState(null,'','#'+t)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();tab(a.dataset.go)});
+if(['scores','settings','form','access'].includes(location.hash.slice(1)))tab(location.hash.slice(1));
+
+/* ---------- decode ---------- */
+let rows=[];
+const LABS=CHE.LAB_IDS;
+const lab=k=>`U${CHE.LABS[k].unit} ${CHE.LABS[k].title}`;
+function keys(){return [S.codeKey,...(S.oldKeys||[])].filter(Boolean)}
+$('#dec').onclick=()=>{
+ const found=$('#codes').value.match(/CHE-[A-Za-z0-9_-]+\.[0-9a-f]{10}/g)||[];
+ const by={};let bad=0,badSig=0;
+ for(const c of found){const d=CHE.decode(c,keys());if(!d.ok){bad++;continue}const k=d.id.toUpperCase();
+  if(!d.valid)badSig++;
+  const o=by[k];if(!o||(d.valid&&!o.valid)||(d.valid===o.valid&&d.time>o.time)){d.n=(o?o.n:0)+1;d.bad=(o?o.bad:0)+(d.valid?0:1);by[k]=d}else{o.n++;if(!d.valid)o.bad++}}
+ rows=Object.values(by).sort((a,b)=>a.name.localeCompare(b.name));
+ const fmt=r=>r?`<b>${r.best}/${r.total}</b><span class="sub">first ${r.first} · ${r.att} att.</span>`:'<span class="sub">–</span>';
+ $('#out').hidden=!rows.length;
+ $('#out').innerHTML=`<table><thead><tr><th>Name</th><th>ID</th><th>Code made</th><th>Check</th>${LABS.map(k=>`<th colspan="2">${E(lab(k))}</th>`).join('')}</tr>
+  <tr><th></th><th></th><th></th><th></th>${LABS.map(()=>'<th>Pre</th><th>Post</th>').join('')}</tr></thead><tbody>${
+  rows.map(d=>`<tr><td>${E(d.name)}${d.n>1?`<span class="sub">${d.n} codes, newest${d.valid?' verified':''} used</span>`:''}${d.bad&&d.valid?`<span class="sub" style="color:var(--bad)">${d.bad} edited code${d.bad>1?'s':''} also handed in</span>`:''}</td><td class="n">${E(d.id)}</td><td>${d.time.toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}</td><td>${d.valid?'<span class="tag ok">Verified</span>':'<span class="tag bad">Edited or other key</span>'}</td>${
+   LABS.map(k=>{const s=d.scores[k]||{};const p=s.pre,ok=p&&p.total&&100*p.best/p.total>=S.passMark;return `<td>${p?`<span class="tag ${ok?'ok':'warn'}" style="padding:0 6px">${p.best}/${p.total}</span><span class="sub">first ${p.first} · ${p.att} att.</span>`:'<span class="sub">–</span>'}</td><td>${fmt(s.post)}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+ $('#csv').disabled=!rows.length;
+ const inv=badSig;
+ $('#dsum').textContent=found.length?`${found.length} code${found.length>1?'s':''} found, ${rows.length} student${rows.length!==1?'s':''}${inv?`, ${inv} code${inv>1?'s':''} not verified`:''}${bad?`, ${bad} unreadable`:''}.`:'No codes found.';
+};
+$('#clr').onclick=()=>{$('#codes').value='';rows=[];$('#out').hidden=true;$('#csv').disabled=true;$('#dsum').textContent=''};
+$('#csv').onclick=()=>{
+ const h=['Name','Student ID','Code made','Verified','Codes received'];LABS.forEach(k=>['pre','post'].forEach(q=>h.push(`${k} ${q} best`,`${k} ${q} total`,`${k} ${q} first`,`${k} ${q} attempts`)));
+ const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const lines=[h.map(q).join(',')].concat(rows.map(d=>{const r=[d.name,d.id,d.time.toISOString(),d.valid?'yes':'NO',d.n];
+  LABS.forEach(k=>['pre','post'].forEach(x=>{const s=(d.scores[k]||{})[x];r.push(...(s?[s.best,s.total,s.first,s.att]:['','','','']))}));return r.map(q).join(',')}));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));a.download=`che2003-scores-${new Date().toISOString().slice(0,10)}.csv`;a.click()};
+
+/* ---------- settings form ---------- */
+function fill(){
+ $('#s-course').value=S.course;$('#s-term').value=S.term||'';$('#s-pass').value=S.passMark;$('#s-check').checked=!!S.showCheckValues;
+ $('#s-key').value=S.codeKey;$('#s-old').value=(S.oldKeys||[]).join('\n');
+ $('#s-gating').innerHTML=LABS.map(k=>`<label class="check"><input type="checkbox" data-g="${k}" ${S.gating[k]?'checked':''}><span>${E(lab(k))}</span></label>`).join('');
+ $('#g-on').checked=!!(S.googleForm&&S.googleForm.enabled);
+ if(S.googleForm&&S.googleForm.action){$('#g-st').className='status ok';$('#g-st').textContent=`Form set: ${Object.keys(S.googleForm.fields||{}).length} fields mapped.`;$('#g-test').disabled=false}
+}
+function read(){
+ S.course=$('#s-course').value.trim()||'CHE2003 Unit Operation Laboratory 1';S.term=$('#s-term').value.trim();
+ S.passMark=Math.max(0,Math.min(100,+$('#s-pass').value||0));S.showCheckValues=$('#s-check').checked;
+ S.codeKey=$('#s-key').value.trim()||S.codeKey;S.oldKeys=$('#s-old').value.split(/\s+/).filter(Boolean);
+ document.querySelectorAll('[data-g]').forEach(c=>S.gating[c.dataset.g]=c.checked);
+ S.googleForm=S.googleForm||{enabled:false,action:'',fields:{}};S.googleForm.enabled=$('#g-on').checked&&!!S.googleForm.action;
+ return S}
+fill();
+$('#s-newkey').onclick=()=>{const old=$('#s-key').value.trim();const a=new Uint8Array(12);crypto.getRandomValues(a);
+ $('#s-key').value=[...a].map(b=>b.toString(16).padStart(2,'0')).join('');if(old&&!$('#s-old').value.split(/\s+/).includes(old))$('#s-old').value=($('#s-old').value.trim()+'\n'+old).trim()};
+function configText(s){const o={course:s.course,term:s.term,passMark:s.passMark,gating:s.gating,showCheckValues:s.showCheckValues,codeKey:s.codeKey,oldKeys:s.oldKeys,googleForm:s.googleForm};
+ return `/* CHE2003 virtual labs: course settings.\n   Edit these from the instructor portal (/instructor/), or by hand on GitHub.\n   Everything here is public: anyone can read this file. */\nwindow.CHE_SETTINGS = ${JSON.stringify(o,null,2)};\n`}
+$('#s-dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([configText(read())],{type:'text/javascript'}));a.download='config.js';a.click();
+ st('#s-st','Downloaded. Upload it to the root of the repository on GitHub to replace the old config.js.',1)};
+function st(sel,t,ok){const e=$(sel);e.textContent=t;e.className='status '+(ok?'ok':'bad')}
+
+/* ---------- GitHub ---------- */
+const TK='che2003-gh-token';
+function guessRepo(){const h=location.hostname.match(/^([^.]+)\.github\.io$/);const p=location.pathname.split('/').filter(Boolean)[0];return h&&p&&p!=='instructor'?`${h[1]}/${p}`:'osymister/CHE2003'}
+$('#a-repo').value=localStorage.getItem('che2003-gh-repo')||guessRepo();
+let token=sessionStorage.getItem(TK)||localStorage.getItem(TK)||'';let canPush=false;
+if(localStorage.getItem(TK))$('#a-rem').checked=true;
+async function gh(path,opt={}){const r=await fetch('https://api.github.com/repos/'+$('#a-repo').value.trim()+path,{...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}});
+ if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw new Error(`GitHub said ${r.status}${m?': '+m:''}`)}return r.json()}
+async function connect(){
+ if(!token){st('#a-st','Paste a token first.');return}
+ try{const repo=await gh('');canPush=!!(repo.permissions&&(repo.permissions.push||repo.permissions.admin));
+  if(!canPush){st('#a-st','Connected, but this token cannot write to the repository. Give it Contents: Read and write.');return}
+  localStorage.setItem('che2003-gh-repo',$('#a-repo').value.trim());
+  if($('#a-rem').checked)localStorage.setItem(TK,token);else{sessionStorage.setItem(TK,token);localStorage.removeItem(TK)}
+  st('#a-st',`Connected to ${repo.full_name} with write access.`,1);$('#i-on').disabled=false;
+  try{const f=await gh('/contents/config.js?ref='+repo.default_branch);const t=decodeURIComponent(escape(atob(f.content.replace(/\n/g,''))));
+   const j=t.slice(t.indexOf('{'),t.lastIndexOf('}')+1);S=Object.assign(S,JSON.parse(j));S.oldKeys=S.oldKeys||[];fill()}catch(e){}
+ }catch(e){canPush=false;st('#a-st',e.message)}}
+$('#a-go').onclick=()=>{token=$('#a-tok').value.trim()||token;connect()};
+$('#a-off').onclick=()=>{token='';canPush=false;localStorage.removeItem(TK);sessionStorage.removeItem(TK);$('#a-tok').value='';$('#i-on').disabled=true;st('#a-st','Token forgotten in this browser.',1)};
+if(token)connect();
+$('#s-save').onclick=async()=>{
+ if(!canPush){st('#s-st','Connect GitHub on the Access tab first, or use Download config.js.');return}
+ read();st('#s-st','Saving…',1);
+ try{const repo=await gh('');let sha;try{sha=(await gh('/contents/config.js?ref='+repo.default_branch)).sha}catch(e){}
+  await gh('/contents/config.js',{method:'PUT',body:JSON.stringify({message:'Update course settings from instructor portal',content:btoa(unescape(encodeURIComponent(configText(S)))),branch:repo.default_branch,...(sha?{sha}:{})})});
+  st('#s-st','Saved. Students will see the new settings within a minute or two, after GitHub Pages rebuilds and their page reloads.',1)}
+ catch(e){st('#s-st',e.message)}};
+
+/* ---------- Google Form ---------- */
+const TOK={NAME:'name',ID:'id',LAB:'lab',QUIZ:'quiz',SCORE:'score',TOTAL:'total',PERCENT:'percent',ATTEMPT:'attempt',CODE:'code'};
+$('#g-parse').onclick=()=>{let u;try{u=new URL($('#g-link').value.trim())}catch(e){st('#g-st','That is not a link.');return}
+ const m=u.pathname.match(/\/forms\/d\/e\/([^/]+)\//);if(!m||!/docs\.google\.com$/.test(u.hostname)){st('#g-st','Use the pre-filled link from Google Forms (docs.google.com/forms/d/e/…).');return}
+ const fields={};for(const [k,v] of u.searchParams)if(/^entry\.\d+$/.test(k)&&TOK[v.trim().toUpperCase()])fields[TOK[v.trim().toUpperCase()]]=k;
+ if(!fields.name||!fields.id){st('#g-st','Could not find the NAME and ID answers in that link. Type the exact words from step 2 as answers.');return}
+ S.googleForm={enabled:true,action:`https://docs.google.com/forms/d/e/${m[1]}/formResponse`,fields};$('#g-on').checked=true;$('#g-test').disabled=false;
+ st('#g-st',`Read ${Object.keys(fields).length} fields: ${Object.keys(fields).join(', ')}. Send a test row, then save on the Settings tab.`,1)};
+$('#g-test').onclick=()=>{const g=S.googleForm,v={name:'TEST ROW',id:'0000000',lab:'Test',quiz:'Pre-lab',score:1,total:1,percent:100,attempt:1,code:'test'};
+ const b=new URLSearchParams();for(const [k,e] of Object.entries(g.fields))b.append(e,v[k]);
+ fetch(g.action,{method:'POST',mode:'no-cors',body:b}).then(()=>st('#g-st','Test row sent. Check the form\'s Responses tab; Google does not report back to this page.',1),()=>st('#g-st','Could not reach Google from this browser.'))};
+
+/* ---------- instructor browser ---------- */
+function iState(){$('#i-st').textContent=CHE.isInstructor()?'This browser is an instructor browser.':'This browser is a normal student browser.'}
+$('#i-on').onclick=()=>{if(!canPush)return;localStorage.setItem('che2003-instructor','1');iState()};
+$('#i-off').onclick=()=>{localStorage.removeItem('che2003-instructor');iState()};iState();
+</script>
+</body>
+</html>
