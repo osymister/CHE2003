@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Liquid mixing virtual lab</title>
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#0f2133">
+<link rel="icon" href="../../assets/icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CHE2003 Labs">
+<title>Mixing scale-up · CHE2003</title>
 <meta name="claude:search" content="An interactive virtual laboratory for stirred-tank liquid mixing. Students choose an impeller, baffles, fluid and speed, take noisy torque readings and conductivity tracer traces, and log data for power number, mixing time and scale-up analysis. Includes pre-lab and post-lab quizzes and a report guide, with an animated cross-section of the tank showing flow patterns.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,17 +94,17 @@ footer{border-top:1px solid var(--line)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="../../config.js"></script>
-<script src="../../assets/che2003.js" data-lab="u4"></script>
+<script src="../../assets/che2003.js" data-lab="u4a"></script>
 </head>
 <body>
 <header class="band">
 <div class="wrap">
-<h1>Liquid mixing virtual lab</h1>
+<h1>Mixing scale-up</h1>
 <p>CHE2003 Unit Operations Laboratory I, Unit 4. Stirred-tank power consumption, flow patterns, mixing time and scale-up.</p>
 <nav id="nav">
+<a href="manual/">Lab manual</a>
 <a href="#prelab">Pre-lab quiz</a>
-<a href="#scaleup">Lab 1: Scale-up</a>
-<a href="#power">Lab 2: Flow patterns and power</a>
+<a href="#scaleup">Scale-up</a>
 <a href="#postlab">Post-lab quiz</a>
 <a href="#report">Report guide</a>
 </nav>
@@ -278,7 +285,7 @@ const FL={water:{n:'Water',rho:997,mu:0.00089,col:[120,190,235]},g80:{n:'Glycero
 const IMP={rt:{n:'Rushton turbine (6 flat blades)',s:'Rushton',NpT:5.0,Kp:70,ReT:250,ax:0},pbt:{n:'Pitched-blade turbine, 45°, 4 blades',s:'Pitched blade',NpT:1.27,Kp:50,ReT:150,ax:1},mp:{n:'Marine propeller, 3 blades',s:'Propeller',NpT:0.35,Kp:40,ReT:100,ax:1}};
 const TK={L:{n:'Lab tank',T:0.30,fr:0.012,max:600},A:{n:'Tank A',T:0.20,fr:0.008,max:800},B:{n:'Tank B',T:0.45,fr:0.025,max:350}};
 const SER={rt:'var(--s1)',pbt:'var(--s2)',mp:'var(--s3)'};
-const KEY='che2003-u4-mixing-v1';
+const KEY='che2003-u4a-v1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f3=(x,d=3)=>Number(x).toFixed(d);
 const sig=(x,n=3)=>{if(!isFinite(x))return '–';const a=Math.abs(x);return a>=1e4||a<1e-3?x.toExponential(n-1):Number(x.toPrecision(n)).toString()};
@@ -303,7 +310,7 @@ let temp=25+0.3*rn();
 
 // ---------- views ----------
 const nav=$('#nav'),rigband=$('#rigband');
-function route(){let h=location.hash.slice(1);if(!['prelab','scaleup','power','postlab','report'].includes(h))h='scaleup';view=h;
+function route(){let h=location.hash.slice(1);if(!['prelab','scaleup','postlab','report'].includes(h))h='scaleup';view=h;
  for(const a of nav.querySelectorAll('a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h);
  for(const s of document.querySelectorAll('section[data-v]'))s.classList.toggle('on',s.dataset.v===h);
  const lab=h==='scaleup'||h==='power';rigband.style.display=lab?'block':'none';
@@ -470,32 +477,27 @@ requestAnimationFrame(frame);
 
 // ---------- quizzes ----------
 const PRE=[
-{q:'The power number of an impeller is defined as',o:['P/(ρN²D³)','P/(ρN³D⁵)','P/(μN²D³)','P/(ρND²)'],a:1,w:'Np = P/(ρN³D⁵), with N in rev/s and D the impeller diameter.'},
-{q:'The impeller Reynolds number uses which length and velocity scale?',o:['Tank diameter T and tip speed','Impeller diameter D and ND','Liquid height H and ND','Impeller diameter D and πND/2'],a:1,w:'Re = ρND²/μ. The length scale is D and the velocity scale is ND.'},
-{q:'In the laminar regime (Re below about 10), how does Np vary with Re?',o:['Np is constant','Np ∝ Re','Np ∝ 1/Re','Np ∝ Re^0.5'],a:2,w:'Np = Kp/Re in laminar flow, so P = Kp·μN²D³ and power is independent of density.'},
-{q:'Why are baffles fitted to a stirred tank?',o:['To support the shaft','To stop solid-body swirl and vortexing, turning tangential flow into axial and radial flow','To reduce the power drawn by the impeller','To keep the liquid warm'],a:1,w:'Baffles break up swirl. They raise power draw and greatly improve top-to-bottom circulation.'},
-{q:'A Rushton turbine in a baffled tank gives',o:['One axial loop','Radial discharge and two circulation loops, above and below the impeller','No circulation','A single loop rising at the shaft'],a:1,w:'The radial jet splits at the wall into an upper and a lower loop.'},
-{q:'Two tanks are geometrically similar when',o:['They hold the same volume','They use the same impeller speed','All corresponding length ratios (D/T, C/T, H/T, baffle width/T) are equal','They give the same Reynolds number'],a:2,w:'Geometric similarity means every length ratio is the same at both scales.'},
-{q:'Scaling up in the turbulent regime at constant power per unit volume, with geometric similarity, gives N₂/N₁ =',o:['(D₁/D₂)','(D₁/D₂)^(2/3)','(D₁/D₂)²','1'],a:1,w:'P/V ∝ N³D², so constant P/V gives N ∝ D^(−2/3).'},
-{q:'In the fully turbulent regime, for a given tank geometry, the mixing time θ',o:['Is independent of speed','Varies so that Nθ is constant, so θ ∝ 1/N','Increases with speed','Depends only on viscosity'],a:1,w:'In turbulent flow Nθ is a constant set by geometry and impeller type.'},
-{q:'Why do we run the impeller in air (a dry run) before the experiment?',o:['To warm up the motor only','To measure bearing and seal friction torque so it can be subtracted','To calibrate the tachometer','To find the critical speed'],a:1,w:'The torque cell reads friction as well as fluid torque. At low speeds friction can be a large part of the reading.'},
-{q:'Dynamic similarity between two scales requires equal',o:['Impeller speeds','Ratios of forces, such as Re and Fr','Volumes','Power inputs'],a:1,w:'Dynamic similarity means the force ratios (Re, Fr, We as relevant) are the same.'}];
+{q:"The power number is defined as",o:["P/(ρN³D⁵)", "P/(ρN²D³)", "P/(μN²D³)", "P/(ρND²)"],a:0,w:"Equation (1), with N in rev/s and D the impeller diameter."},
+{q:"The impeller Reynolds number uses",o:["the tank diameter and tip speed", "the impeller diameter D and velocity ND", "the liquid height and ND", "the baffle width"],a:1,w:"Re = ρND²/μ."},
+{q:"Two tanks are geometrically similar when",o:["they hold the same volume", "they run at the same speed", "every length ratio such as D/T and H/T is the same", "they use the same liquid"],a:2,w:"Geometric similarity is the one criterion that can always be kept."},
+{q:"Scaling up at constant P/V in turbulent flow, the speed in the large tank is",o:["N<sub>B</sub> = N<sub>A</sub>(D<sub>A</sub>/D<sub>B</sub>)", "N<sub>B</sub> = N<sub>A</sub>(D<sub>A</sub>/D<sub>B</sub>)²", "N<sub>B</sub> = N<sub>A</sub>", "N<sub>B</sub> = N<sub>A</sub>(D<sub>A</sub>/D<sub>B</sub>)<sup>2/3</sup>"],a:3,w:"P/V ∝ N³D² when Np is constant."},
+{q:"Keeping the tip speed πND constant on scale-up is chosen for",o:["shear-sensitive products, to keep the maximum shear the same", "the shortest mixing time", "dynamic similarity", "the lowest capital cost"],a:0,w:"See the scale-up table."},
+{q:"In turbulent flow in a baffled tank, the power number",o:["is proportional to 1/Re", "is constant", "is proportional to Re", "is zero"],a:1,w:"So P ∝ ρN³D⁵."},
+{q:"In the turbulent regime the mixing time θ<sub>95</sub>",o:["is independent of N", "rises with N", "varies as 1/N, since Nθ<sub>95</sub> is constant", "depends only on the liquid density"],a:2,w:"Equation (3)."},
+{q:"The bearing friction torque τ<sub>dry</sub> is measured so that",o:["the tank can be filled", "the speed can be calibrated", "the baffles can be removed", "it can be subtracted from the measured torque before calculating P"],a:3,w:"P = 2πN(τ − τ<sub>dry</sub>), equation (2)."}];
 const POST=[
-{q:'On your log–log plot of Np against Re, the laminar region has a slope of about',o:['+1','0','−1','−2'],a:2,w:'Np = Kp/Re, so the slope is −1. Kp is the intercept at Re = 1.'},
-{q:'At high Re, the unbaffled tank drew less power than the baffled tank because',o:['The liquid was cooler','The liquid rotated with the impeller, so the relative velocity fell, and a vortex formed','The torque cell was not zeroed','Unbaffled tanks have a larger impeller'],a:1,w:'Without baffles the liquid swirls as a near solid body. The impeller works against a moving fluid and draws less power.'},
-{q:'You scaled up at constant P/V in turbulent flow. Compared with Tank A, the mixing time in Tank B is',o:['Shorter','The same','Longer','Zero'],a:2,w:'Nθ is constant and N falls as D^(−2/3), so θ rises as D^(2/3).'},
-{q:'Which scale-up rule keeps the same mixing time, and why is it rarely used?',o:['Constant tip speed; it gives poor heat transfer','Constant N; P/V rises as D², so the motor power becomes very large','Constant Re; it needs a higher speed','Constant P/V; it is too expensive to calculate'],a:1,w:'Constant N gives kinematic similarity of circulation, but P ∝ N³D⁵ grows very fast. In this lab Tank B could not reach it.'},
-{q:'Scaling up at constant tip speed (πND), P/V in the larger tank',o:['Increases as D','Stays the same','Decreases as 1/D','Decreases as 1/D²'],a:2,w:'P/V ∝ N³D² and N ∝ 1/D, so P/V ∝ 1/D.'},
-{q:'With the Rushton turbine in glycerol, mixing times were very long. The best explanation is',o:['The tracer was too dilute','Low Re: the flow stays near the impeller and Nθ rises as 1/Re in the transitional regime','The probe was faulty','The baffles were removed'],a:1,w:'In transitional and laminar flow, circulation does not reach the whole tank and Nθ ∝ 1/Re.'},
-{q:'A Rushton turbine, D = 0.100 m, runs in water (ρ = 997 kg/m³) at 300 rpm. The net torque after friction correction is 0.200 N·m. Calculate Np.',num:5.04,tol:0.05,u:'',w:'N = 5 rev/s. P = 2πNτ = 6.283 W. Np = 6.283/(997 × 125 × 10⁻⁵) = 5.04.'},
-{q:'Tank A runs at 400 rpm with D = 0.0667 m. Tank B has D = 0.150 m. Calculate N for Tank B at constant P/V, in rpm.',num:233,tol:0.03,u:'rpm',w:'N_B = 400 × (0.0667/0.150)^(2/3) = 400 × 0.582 = 233 rpm.'},
-{q:'At low speeds in water with the propeller, the largest source of error in Np is most likely',o:['Uncertainty in impeller diameter','Friction torque being a large part of a small total reading','Temperature change','Liquid height'],a:1,w:'Fluid torque at low speed is only a few times the friction torque, so any error in the dry-run correction is magnified.'}];
+{q:"Tank A runs at N<sub>A</sub> = 400 rpm with D<sub>B</sub>/D<sub>A</sub> = 2.25. For constant P/V, N<sub>B</sub> is about",o:["178 rpm", "233 rpm", "79 rpm", "400 rpm"],a:1,w:"400 × 2.25<sup>−2/3</sup> = 400 × 0.582 ≈ 233 rpm."},
+{q:"For constant Re, N<sub>B</sub> is about",o:["178 rpm", "233 rpm", "79 rpm", "900 rpm"],a:2,w:"400/2.25² = 79 rpm."},
+{q:"Keeping N constant (400 rpm) in Tank B raises P/V by a factor of about",o:["2.25", "11.4", "1", "5.1"],a:3,w:"P/V ∝ N³D², so (2.25)² ≈ 5.1."},
+{q:"You scaled up at constant P/V. Compared with Tank A, the mixing time in Tank B is",o:["longer", "shorter", "the same", "zero"],a:0,w:"Nθ is constant and N falls, so θ rises as D<sup>2/3</sup>."},
+{q:"At 300 rpm with torque 0.110 N·m and τ<sub>dry</sub> = 0.008 N·m, the power is about",o:["3.5 W", "3.2 W", "32 W", "0.32 W"],a:1,w:"P = 2π × 5 × 0.102 ≈ 3.2 W."},
+{q:"Some scale-up rules could not be run in Tank B because",o:["they need a smaller impeller", "they break geometric similarity", "they need a speed above the drive's 350 rpm limit", "they need a different liquid"],a:2,w:"Constant N at 400 rpm is above the 350 rpm limit of the Tank B drive."}];
 function quiz(el,items,key){let ans={};try{ans=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
  el.innerHTML=items.map((it,i)=>`<div class="q" id="${key}-${i}"><p>${i+1}. ${it.q}</p>${it.o?it.o.map((o,j)=>`<label><input type="radio" name="${key}-${i}" value="${j}" ${ans[i]==j?'checked':''}><span>${o}</span></label>`).join(''):`<div class="row" style="max-width:320px"><input type="number" step="any" id="${key}-n${i}" value="${ans[i]??''}" aria-label="Answer"><span style="flex:0 0 auto">${it.u}</span></div>`}<div class="fb"></div></div>`).join('')+`<div class="row" style="margin-top:16px;align-items:center"><button type="button" id="${key}-chk" style="flex:0 0 auto">Check answers</button><button type="button" class="alt" id="${key}-rst" style="flex:0 0 auto">Start again</button><span class="score" id="${key}-sc" style="flex:1 1 auto"></span></div>`;
  el.oninput=()=>{const a={};items.forEach((it,i)=>{if(it.o){const r=el.querySelector(`input[name="${key}-${i}"]:checked`);if(r)a[i]=+r.value}else{const v=el.querySelector(`#${key}-n${i}`).value;if(v!=='')a[i]=+v}});try{localStorage.setItem(key,JSON.stringify(a))}catch(e){}};
- $('#'+key+'-chk').onclick=()=>{let sc=0;items.forEach((it,i)=>{const q=$('#'+key+'-'+i);let ok=false,giv=null;if(it.o){const r=el.querySelector(`input[name="${key}-${i}"]:checked`);ok=r&&+r.value===it.a}else{const v=el.querySelector(`#${key}-n${i}`).value;ok=v!==''&&Math.abs(+v-it.num)<=it.tol*it.num}if(ok)sc++;q.classList.add('done');q.classList.toggle('right',ok);q.classList.toggle('wrong',!ok);q.querySelector('.fb').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${it.w}`});$('#'+key+'-sc').textContent=`${sc} / ${items.length}`;if(window.CHE)CHE.score('u4',key==='u4pre'?'pre':'post',sc,items.length)};
+ $('#'+key+'-chk').onclick=()=>{let sc=0;items.forEach((it,i)=>{const q=$('#'+key+'-'+i);let ok=false,giv=null;if(it.o){const r=el.querySelector(`input[name="${key}-${i}"]:checked`);ok=r&&+r.value===it.a}else{const v=el.querySelector(`#${key}-n${i}`).value;ok=v!==''&&Math.abs(+v-it.num)<=it.tol*it.num}if(ok)sc++;q.classList.add('done');q.classList.toggle('right',ok);q.classList.toggle('wrong',!ok);q.querySelector('.fb').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${it.w}`});$('#'+key+'-sc').textContent=`${sc} / ${items.length}`;if(window.CHE)CHE.score('u4a',key==='u4apre'?'pre':'post',sc,items.length)};
  $('#'+key+'-rst').onclick=()=>{try{localStorage.removeItem(key)}catch(e){}quiz(el,items,key)}}
-quiz($('#qpre'),PRE,'u4pre');quiz($('#qpost'),POST,'u4post');
+quiz($('#qpre'),PRE,'u4apre');quiz($('#qpost'),POST,'u4apost');
 
 route();
 }

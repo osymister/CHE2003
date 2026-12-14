@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="../../../manifest.webmanifest">
+<meta name="theme-color" content="#0f2133">
+<link rel="icon" href="../../../assets/icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CHE2003 Labs">
+<title>Lab manual: Falling-ball viscometry · CHE2003</title>
+<link rel="stylesheet" href="../../../assets/manual.css">
+<script src="../../../config.js"></script>
+<script src="../../../assets/che2003.js" data-lab="u1b" data-manual="1"></script>
+</head>
+<body>
+<article class="manual">
+<p class="hdr">CHE2003 Unit Operation Laboratory 1 · Unit 1: Transport phenomena</p>
+<h1>LABORATORY EXERCISE 1.2<span>FALLING-BALL VISCOMETRY</span></h1>
+<h2>Object</h2>
+<p>To measure the viscosity of glycerol–water mixtures with a falling-ball viscometer, and to find how viscosity depends on composition and temperature.</p>
+
+<h2>Theory</h2>
+<p>A sphere released in a liquid accelerates until the forces on it balance. It then falls at a constant <b>terminal velocity</b>, <i>v</i>. At terminal velocity the weight of the sphere equals the buoyancy force plus the drag force:</p>
+<div class="eq"><span class="frac"><span>π<i>d</i>³</span><span>6</span></span> ρ<sub>s</sub> <i>g</i> = <span class="frac"><span>π<i>d</i>³</span><span>6</span></span> ρ <i>g</i> + <i>F</i><sub>D</sub> <span class="n">(1)</span></div>
+<p>where <i>d</i> is the sphere diameter, ρ<sub>s</sub> the density of the sphere and ρ the density of the liquid. When the flow around the sphere is very slow (creeping flow), the drag is given by <b>Stokes' law</b>, <i>F</i><sub>D</sub> = 3πμ<i>dv</i>. Substituting in (1) gives the viscosity:</p>
+<div class="eq">μ = <span class="frac"><span><i>d</i>² <i>g</i> (ρ<sub>s</sub> − ρ)</span><span>18 <i>v</i></span></span> <span class="n">(2)</span></div>
+<p>The terminal velocity is found by timing the ball between two marks a known distance <i>L</i> apart, <i>v</i> = <i>L</i>/<i>t</i>.</p>
+<h3>Validity of Stokes' law</h3>
+<p>Stokes' law holds only when the <b>particle Reynolds number</b> is small:</p>
+<div class="eq">Re<sub>p</sub> = <span class="frac"><span>ρ <i>v d</i></span><span>μ</span></span> &lt; about 0.5 <span class="n">(3)</span></div>
+<p>At higher Re<sub>p</sub> inertia adds to the drag, the ball falls more slowly than equation (2) assumes and the calculated viscosity is too high. Choose a smaller or lighter ball if Re<sub>p</sub> is too large.</p>
+<h3>Wall correction</h3>
+<p>Equation (2) assumes the liquid extends to infinity. In a tube of diameter <i>D</i> the walls slow the ball, so the raw (Stokes) viscosity is too high. The <b>Faxén correction</b> is applied, with λ = <i>d</i>/<i>D</i>:</p>
+<div class="eq">μ = μ<sub>Stokes</sub> (1 − 2.104λ + 2.09λ³ − 0.95λ⁵) <span class="n">(4)</span></div>
+<h3>Effect of temperature</h3>
+<p>The viscosity of a liquid falls steeply as temperature rises. Over a moderate range it follows an Arrhenius (Andrade) form</p>
+<div class="eq">μ = <i>A</i> exp(<i>E</i><sub>a</sub> / <i>RT</i>) <span class="n">(5)</span></div>
+<p>so a plot of ln μ against 1/<i>T</i> (with <i>T</i> in kelvin) is a straight line of slope <i>E</i><sub>a</sub>/<i>R</i>, where <i>E</i><sub>a</sub> is the activation energy for viscous flow and <i>R</i> = 8.314 J/(mol·K). Glycerol is about 1400 times more viscous than water at 20 °C, and the viscosity of a glycerol–water mixture rises very steeply with glycerol content.</p>
+
+<h2>Apparatus</h2>
+<div class="spec">
+ <span>Glass fall tube</span><span>bore <i>D</i> = 40 mm, timing marks A and B <i>L</i> = 200 mm apart</span>
+ <span>Constant-temperature bath</span><span>thermometer reading to 0.1 °C</span>
+ <span>Hydrometer</span><span>for the liquid density ρ</span>
+ <span>Stopwatch</span><span>manual timing, or automatic timing</span>
+ <span>Balls</span><span>steel (7850 kg/m³) 1/16, 3/32, 1/8 and 3/16 in; glass (2500 kg/m³) 3 and 5 mm; PTFE (2200 kg/m³) 1/8 in; nylon (1140 kg/m³) 1/8 in</span>
+ <span>Liquids</span><span>glycerol–water mixtures, 0 to 100 % glycerol by mass</span>
+</div>
+
+<h2>Procedure</h2>
+<p>Set the glycerol content and the bath temperature, and allow the liquid to reach the bath temperature. Read the thermometer and the hydrometer. Choose a ball that takes between 5 and 60 s to fall between the marks: too fast and the timing error is large, too slow and the run wastes time. Release the ball on the tube axis and start the stopwatch as it passes mark A and stop it at mark B. The ball should already be at terminal velocity at mark A. Make at least three drops for each condition.</p>
+<p>Measure the viscosity for at least four glycerol concentrations at 25 °C. Then, for one concentration, measure it at four temperatures.</p>
+
+<h2>Treatment of Results</h2>
+<ol class="alpha">
+ <li data-l="a">For each condition find the mean fall time and the terminal velocity <i>v</i> = 0.200 m / <i>t</i>.</li>
+ <li data-l="b">Calculate μ<sub>Stokes</sub> from equation (2), using <i>g</i> = 9.81 m/s², then apply the wall correction (4) with <i>D</i> = 40 mm.</li>
+ <li data-l="c">Check that Re<sub>p</sub> (equation 3) is below about 0.5. Discuss any runs where it is not.</li>
+ <li data-l="d">Plot μ against glycerol mass %, and ln μ against 1/<i>T</i>. Report <i>E</i><sub>a</sub> from the slope.</li>
+ <li data-l="e">Estimate the uncertainty in μ from the scatter of your repeat timings and the ±0.1 °C temperature reading.</li>
+</ol>
+
+<h2>Questions for Discussion</h2>
+<ol>
+ <li>Why must the ball reach terminal velocity before the first timing mark?</li>
+ <li>Why does the wall correction always reduce the calculated viscosity?</li>
+ <li>Why is the viscosity so sensitive to temperature, and what does this mean for how well the bath must be controlled?</li>
+</ol>
+<div id="che-manual-confirm"></div>
+</article>
+</body>
+</html>

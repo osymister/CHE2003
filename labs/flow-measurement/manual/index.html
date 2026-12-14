@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="../../../manifest.webmanifest">
+<meta name="theme-color" content="#0f2133">
+<link rel="icon" href="../../../assets/icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CHE2003 Labs">
+<title>Lab manual: Flow measuring apparatus · CHE2003</title>
+<link rel="stylesheet" href="../../../assets/manual.css">
+<script src="../../../config.js"></script>
+<script src="../../../assets/che2003.js" data-lab="u3f" data-manual="1"></script>
+</head>
+<body>
+<article class="manual">
+<p class="hdr">CHE2003 Unit Operation Laboratory 1 · Unit 3: Flow and pressure measurement</p>
+<h1>LABORATORY EXERCISE 4<span>FLOW MEASURING APPARATUS</span></h1>
+<h2>Object</h2>
+<ol class="alpha">
+ <li data-l="a">To compare flow measurement by Venturi meter, orifice meter and rotameter.</li>
+ <li data-l="b">To determine the coefficients of discharge of the Venturi and orifice meters, and to calibrate the rotameter.</li>
+ <li data-l="c">To compare the pressure drops across each device, and across a gradual enlargement and a sharp bend.</li>
+</ol>
+
+<h2>Theory</h2>
+<h3>Venturi and orifice meters</h3>
+<p>Between the inlet (area <i>A</i><sub>1</sub>) and the throat or orifice (area <i>A</i><sub>2</sub>), continuity gives <i>V</i><sub>2</sub>/<i>V</i><sub>1</sub> = <i>A</i><sub>1</sub>/<i>A</i><sub>2</sub>, so the velocity rises and the static head falls. Applying Bernoulli's equation between the two sections and allowing for losses with a coefficient of discharge <i>C</i><sub>d</sub>:</p>
+<div class="eq"><i>Q</i> = <i>C</i><sub>d</sub> <i>A</i><sub>2</sub> <span style="font-size:1.2em">√</span><span style="border-top:1px solid">2<i>g</i>Δ<i>h</i> / (1 − (<i>A</i><sub>2</sub>/<i>A</i><sub>1</sub>)²)</span>, &nbsp; Δ<i>h</i> = <i>h</i><sub>1</sub> − <i>h</i><sub>2</sub> <span class="n">(1)</span></div>
+<p>The flow is therefore proportional to the <b>square root</b> of the manometer differential: doubling the flow quadruples Δ<i>h</i>. It follows that a fractional error in Δ<i>h</i> gives only half that fractional error in <i>Q</i>. A manometer differential Δ<i>h</i> of water corresponds to a pressure difference Δ<i>p</i> = ρ<i>g</i>Δ<i>h</i>.</p>
+<p>A plot of the actual <i>Q</i> against √Δ<i>h</i> is a straight line through the origin, with slope <i>C</i><sub>d</sub><i>A</i><sub>2</sub>√(2<i>g</i>/(1 − (<i>A</i><sub>2</sub>/<i>A</i><sub>1</sub>)²)), from which <i>C</i><sub>d</sub> is found. The actual flow is measured with the weigh tank, <i>Q</i> = <i>m</i>/(ρ<i>t</i>). <i>C</i><sub>d</sub> cannot physically exceed 1; a value above 1 points to an error in reading Δ<i>h</i> or in timing.</p>
+<p>In the smooth Venturi the flow follows the walls and <i>C</i><sub>d</sub> is about 0.98. At the sharp-edged orifice the jet goes on contracting after the plate to a <b>vena contracta</b> smaller than the bore, and the sudden expansion downstream dissipates energy in eddies, so <i>C</i><sub>d</sub> is only about 0.6. For the same reason the orifice has a much larger <b>permanent head loss</b> than the Venturi, whose diffuser recovers most of the pressure. Where pumping cost matters the Venturi is the better meter.</p>
+<h3>Rotameter</h3>
+<p>The rotameter is a vertical tapered tube in which a cone-shaped float rises until the annular gap around it is wide enough to pass the flow. The pressure difference across the float then balances its weight, and this pressure difference is nearly constant (a <b>variable-area</b> meter). Because the annular area grows almost in proportion to float height in a linearly tapered tube, the calibration of flow against float position is close to a straight line.</p>
+<h3>Losses in fittings</h3>
+<p>Head losses are written as multiples of the inlet velocity head, where <i>V</i><sub>1</sub> is the velocity in the 25.4 mm inlet:</p>
+<div class="eq"><i>h</i><sub>e</sub> = <i>K</i><sub>e</sub> <i>V</i><sub>1</sub>²/2<i>g</i>, &nbsp;&nbsp; <i>h</i><sub>b</sub> = <i>K</i><sub>b</sub> <i>V</i><sub>1</sub>²/2<i>g</i> <span class="n">(2)</span></div>
+<p>In turbulent flow losses scale with the velocity head, so the loss coefficient <i>K</i> stays nearly constant with flow. Where the cross-section changes the manometer difference is not the head loss. Across the gradual enlargement the velocity falls, so the static head rises (<i>h</i><sub>4</sub> &gt; <i>h</i><sub>3</sub>) even though energy is lost: apply Bernoulli to find the ideal rise (<i>V</i><sub>3</sub>² − <i>V</i><sub>4</sub>²)/2<i>g</i>, and take the head loss as the ideal rise minus the measured rise.</p>
+<p>The flow regime is described by Re = <i>V</i><sub>1</sub><i>D</i><sub>1</sub>/ν. Flow in this apparatus is turbulent (Re well above 4000) except at the very lowest flows.</p>
+
+<h2>Apparatus</h2>
+<p>Flow measuring apparatus (TecQuipment H10) on a hydraulic bench (H1) with weigh tank.</p>
+<div class="spec">
+ <span>Venturi inlet and outlet</span><span>25.4 mm</span>
+ <span>Venturi throat</span><span>15.9 mm</span>
+ <span>Gradual enlargement</span><span>25.4 to 50.8 mm, included angle 53°</span>
+ <span>Orifice</span><span>22.2 mm diameter in a 50.8 mm pipe</span>
+ <span>Sharp 90° bend</span><span>50.8 to 38.1 mm</span>
+ <span>Manometer panel</span><span>eight tubes, 0 to 380 mm, with air valve on the manifold</span>
+ <span>Rotameter</span><span>scale 0 to 270 mm</span>
+ <span>Weigh tank</span><span>beam lever ratio 3 : 1; weight stamped 13.6 kg</span>
+</div>
+<p>Tappings: <i>h</i><sub>1</sub> Venturi inlet, <i>h</i><sub>2</sub> throat, <i>h</i><sub>3</sub> Venturi outlet and enlargement inlet, <i>h</i><sub>4</sub> enlargement outlet, <i>h</i><sub>5</sub> before the orifice, <i>h</i><sub>6</sub> after the orifice, <i>h</i><sub>7</sub> before the bend, <i>h</i><sub>8</sub> after the bend.</p>
+<p><b>Weigh tank.</b> The values stamped on the weights already allow for the 3 : 1 lever ratio: hanging the weight stamped 13.6 kg (actual mass about 4.53 kg) means 13.6 kg of water is collected between the two rises of the beam.</p>
+
+<h2>Procedure</h2>
+<ol>
+ <li>With the supply valve shut, the eight manometer levels should agree. Record this as a zero-flow reading so scale offsets can be removed.</li>
+ <li>Open the supply valve gradually until the rotameter reads about 250 mm.</li>
+ <li>Use the air valve to bring <i>h</i><sub>1</sub> to about 350 mm. Release air to raise all the levels or admit air to lower them. At full flow the levels are spread furthest apart, so setting <i>h</i><sub>1</sub> near the top of the scale keeps every tube on the 0 to 380 mm scale over the whole range.</li>
+ <li>Wait for the levels to settle, then record the rotameter and all eight manometer readings, <i>h</i><sub>1</sub> to <i>h</i><sub>8</sub> from left to right.</li>
+ <li>Close the weigh tank drain valve. When the beam rises to its upper stop, start the stopwatch and hang the 13.6 kg weight. Stop the watch when the beam rises again. Open the drain valve.</li>
+ <li>Note the water temperature.</li>
+ <li>Reduce the flow in steps down to about 40 mm on the rotameter, for at least six sets of readings. At low flow Δ<i>h</i> may be only 10 to 30 mm, so a reading error of 1 or 2 mm is a large fraction of it: read carefully.</li>
+</ol>
+
+<h2>Treatment of Results</h2>
+<p><b>Part A</b></p>
+<ol class="alpha">
+ <li data-l="a">Plot <i>Q</i> (10⁻³ m³/s) against √Δ<i>h</i> (mm H₂O)<sup>½</sup> for both meters and find <i>C</i><sub>d</sub> for each.</li>
+ <li data-l="b">Compare with the expected values and explain why the two <i>C</i><sub>d</sub> differ.</li>
+ <li data-l="c">Plot <i>Q</i> (L/s) against rotameter reading (mm) as a calibration graph and comment on its shape.</li>
+</ol>
+<p><b>Part B</b></p>
+<ol class="alpha">
+ <li data-l="d">From a high-flow run find the head loss of each meter, <i>h</i><sub>1</sub> − <i>h</i><sub>3</sub> and <i>h</i><sub>5</sub> − <i>h</i><sub>7</sub>, as a ratio of the inlet velocity head, and comment.</li>
+ <li data-l="e">Find <i>K</i><sub>e</sub> and <i>K</i><sub>b</sub> and comment on their values.</li>
+</ol>
+
+<h2>Properties of Water</h2>
+<table><thead><tr><th>T (°C)</th><th>ρ (kg/m³)</th><th>μ (mPa·s)</th><th>ν (10⁻⁶ m²/s)</th></tr></thead><tbody>
+<tr><td>20</td><td>998.2</td><td>1.002</td><td>1.004</td></tr>
+<tr><td>24</td><td>997.3</td><td>0.911</td><td>0.914</td></tr>
+<tr><td>26</td><td>996.8</td><td>0.870</td><td>0.873</td></tr>
+<tr><td>28</td><td>996.3</td><td>0.833</td><td>0.836</td></tr>
+<tr><td>30</td><td>995.7</td><td>0.797</td><td>0.801</td></tr>
+<tr><td>32</td><td>995.1</td><td>0.764</td><td>0.768</td></tr>
+<tr><td>40</td><td>992.2</td><td>0.651</td><td>0.657</td></tr>
+</tbody></table>
+<p class="note">Interpolate linearly for your measured temperature. Take <i>g</i> = 9.81 m/s².</p>
+<div id="che-manual-confirm"></div>
+</article>
+</body>
+</html>

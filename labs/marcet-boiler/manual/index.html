@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="../../../manifest.webmanifest">
+<meta name="theme-color" content="#0f2133">
+<link rel="icon" href="../../../assets/icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CHE2003 Labs">
+<title>Lab manual: Marcet boiler · CHE2003</title>
+<link rel="stylesheet" href="../../../assets/manual.css">
+<script src="../../../config.js"></script>
+<script src="../../../assets/che2003.js" data-lab="u3m" data-manual="1"></script>
+</head>
+<body>
+<article class="manual">
+<p class="hdr">CHE2003 Unit Operation Laboratory 1 · Unit 3: Flow and pressure measurement</p>
+<h1>LABORATORY EXERCISE 1<span>MARCET BOILER</span></h1>
+<h2>Object</h2>
+<p>To investigate the relationship between the pressure and temperature of saturated steam in equilibrium with water, and to compare the measured gradient d<i>p</i>/d<i>T</i> with the value from the Clausius–Clapeyron equation.</p>
+
+<h2>Theory</h2>
+<p>When water and steam are in equilibrium in a closed vessel that holds nothing else, the pressure is fixed by the temperature alone: it is the <b>saturation pressure</b>. Steam tables list the saturation temperature at each absolute pressure.</p>
+<p>A Bourdon gauge reads <b>gauge pressure</b>, the excess over atmospheric pressure. Before using the steam tables, convert to <b>absolute pressure</b>:</p>
+<div class="eq"><i>p</i><sub>abs</sub> = <i>p</i><sub>gauge</sub> + <i>p</i><sub>atm</sub> <span class="n">(1)</span></div>
+<p>A gauge reading of 4 bar with an atmospheric pressure of 1.013 bar is 5.013 bar absolute. Atmospheric pressure is read from the Fortin barometer. Using 1 bar instead of the true reading shifts every absolute pressure by the same amount, which matters most at low gauge pressures, where it is the largest fraction of the pressure.</p>
+<p>If air is left in the boiler, it adds its own partial pressure (Dalton's law). The gauge then reads more than the saturation pressure of the steam, and the measured temperature at each gauge reading is <b>lower</b> than the steam tables predict. The air is expelled by letting steam issue freely from the open level cock before it is closed.</p>
+<h3>Clausius–Clapeyron equation</h3>
+<p>The slope of the saturation curve is given by</p>
+<div class="eq">[<span class="frac"><span>d<i>p</i></span><span>d<i>T</i></span></span>]<sub>sat</sub> = <span class="frac"><span><i>h</i><sub>fg</sub></span><span><i>T</i>(<i>v</i><sub>g</sub> − <i>v</i><sub>f</sub>)</span></span> <span class="n">(2)</span></div>
+<p>Since saturated vapour occupies hundreds of times the volume of the liquid, <i>v</i><sub>g</sub> ≫ <i>v</i><sub>f</sub> and</p>
+<div class="eq">[<span class="frac"><span>d<i>p</i></span><span>d<i>T</i></span></span>]<sub>sat</sub> ≈ <span class="frac"><span><i>h</i><sub>fg</sub></span><span><i>T v</i><sub>g</sub></span></span> <span class="n">(3)</span></div>
+<p>with <i>T</i> in kelvin. With <i>h</i><sub>fg</sub> in kJ/kg and <i>v</i><sub>g</sub> in m³/kg, kJ/m³ is the same as kPa, so the gradient comes out in <b>kPa/K</b>; divide by 100 for bar/K. d<i>p</i>/d<i>T</i> rises steeply with pressure because <i>v</i><sub>g</sub> falls from about 1.69 m³/kg at 1 bar to about 0.11 m³/kg at 18 bar, while <i>h</i><sub>fg</sub> falls only from 2258 to about 1911 kJ/kg.</p>
+<h3>Thermometer lag</h3>
+<p>The thermometer sits in a pocket and always trails a changing temperature: readings run low while the boiler heats and high while it cools. Temperatures are therefore recorded at each pressure both while heating and while cooling, and the mean of the two cancels most of the lag error.</p>
+<h3>Barometer correction</h3>
+<p>Fortin barometer temperature correction (brass scale): corrected height = reading × (1 − 0.000163 <i>t</i>), where <i>t</i> is the attached thermometer reading in °C. 1 mm Hg = 0.133322 kPa.</p>
+
+<h2>Apparatus</h2>
+<p>Cussons Marcet Boiler (P5700): a fabricated steel boiler shell with a high-pressure electric immersion heater, safety valve, Bourdon pressure gauge, thermometer pocket in the filler plug, water level cock and steel lagging jacket.</p>
+<div class="spec">
+ <span>Water quantity</span><span>about 3 L of distilled water</span>
+ <span>Maximum working pressure</span><span>17 bar gauge</span>
+ <span>Maximum working temperature</span><span>207 °C</span>
+ <span>Safety valve</span><span>set at 18.5 ± 1 bar gauge (not part of the procedure)</span>
+ <span>Barometer</span><span>Fortin, with attached thermometer</span>
+</div>
+
+<h2>Procedure</h2>
+<p class="note"><b>Safety.</b> Do not remove the filler plug or open the water level cock while the boiler is pressurised. Under pressure, superheated water flashes to steam and can spray and scald. Open them only when the gauge reads zero.</p>
+<ol>
+ <li>Open the water level cock on the side of the boiler. Fill the boiler with distilled water through the filler plug until water drains from the cock. The thermometer sits in the filler plug pocket with a little heat-transmitting fluid.</li>
+ <li>Leave the level cock open and switch on the heater. Wait until steam issues freely from the cock, so that all the air is expelled.</li>
+ <li>Take the first temperature reading at atmospheric pressure (0 bar gauge), then close the cock.</li>
+ <li>Keep heating up to a maximum of 17 bar gauge. Record the temperature at each 1 bar interval.</li>
+ <li>Read the Fortin barometer twice during the experiment and take the average.</li>
+ <li>Switch off the heater. Record the temperature at each 1 bar mark as the boiler cools.</li>
+ <li>When the gauge reads zero again, open the level cock and take the last reading at atmospheric pressure.</li>
+</ol>
+
+<h2>Treatment of Results</h2>
+<ol class="alpha">
+ <li data-l="a">Convert gauge pressure to absolute with equation (1), using your corrected barometer reading.</li>
+ <li data-l="b">Find the mean temperature at each pressure and compare it with the saturation temperature from the steam tables.</li>
+ <li data-l="c">Plot <i>p</i> against <i>T</i> and find the gradient at 4 or 5 points. At the same pressures calculate d<i>p</i>/d<i>T</i> from equation (3). Plot both against absolute pressure.</li>
+ <li data-l="d">Explain why the air must be expelled first, and discuss the sources of error. (Errors in modern steam tables are far smaller than any reading error on this rig.)</li>
+</ol>
+
+<h2>Saturated Steam Table (IAPWS-IF97)</h2>
+<table><thead><tr><th><i>p</i> (bar abs)</th><th><i>T</i><sub>sat</sub> (°C)</th><th><i>v</i><sub>g</sub> (m³/kg)</th><th><i>h</i><sub>fg</sub> (kJ/kg)</th></tr></thead><tbody>
+<tr><td>1</td><td>99.61</td><td>1.6940</td><td>2257.5</td></tr>
+<tr><td>2</td><td>120.21</td><td>0.8857</td><td>2201.6</td></tr>
+<tr><td>3</td><td>133.53</td><td>0.6058</td><td>2163.4</td></tr>
+<tr><td>4</td><td>143.61</td><td>0.4624</td><td>2133.3</td></tr>
+<tr><td>5</td><td>151.84</td><td>0.3748</td><td>2107.9</td></tr>
+<tr><td>6</td><td>158.83</td><td>0.3156</td><td>2085.6</td></tr>
+<tr><td>7</td><td>164.95</td><td>0.2728</td><td>2065.6</td></tr>
+<tr><td>8</td><td>170.41</td><td>0.2403</td><td>2047.3</td></tr>
+<tr><td>9</td><td>175.36</td><td>0.2149</td><td>2030.3</td></tr>
+<tr><td>10</td><td>179.89</td><td>0.1943</td><td>2014.4</td></tr>
+<tr><td>11</td><td>184.07</td><td>0.1774</td><td>1999.5</td></tr>
+<tr><td>12</td><td>187.96</td><td>0.1632</td><td>1985.3</td></tr>
+<tr><td>13</td><td>191.61</td><td>0.1512</td><td>1971.7</td></tr>
+<tr><td>14</td><td>195.05</td><td>0.1408</td><td>1958.8</td></tr>
+<tr><td>15</td><td>198.30</td><td>0.1317</td><td>1946.3</td></tr>
+<tr><td>16</td><td>201.38</td><td>0.1237</td><td>1934.3</td></tr>
+<tr><td>17</td><td>204.31</td><td>0.1167</td><td>1922.6</td></tr>
+<tr><td>18</td><td>207.12</td><td>0.1104</td><td>1911.4</td></tr>
+<tr><td>19</td><td>209.81</td><td>0.1047</td><td>1900.4</td></tr>
+</tbody></table>
+<p class="note">Interpolate linearly between rows.</p>
+<div id="che-manual-confirm"></div>
+</article>
+</body>
+</html>

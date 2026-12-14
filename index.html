@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f2133">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CHE2003 Labs">
 <title>CHE2003 virtual labs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -36,7 +43,7 @@ h2{font-size:24px;margin:36px 0 4px}
 .uh h3{margin:0;font-size:21px}.uh .h{color:var(--mute);font-size:14px;margin-left:auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
 .lab{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px}
-.lab h4{margin:0;font-size:18px}.lab p{margin:0;color:var(--mute);font-size:14.5px}
+.lab .ex{font:500 12.5px "IBM Plex Mono",monospace;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}.lab h4{margin:-6px 0 0;font-size:18px}.lab .go{flex-wrap:wrap}.lab p{margin:0;color:var(--mute);font-size:14.5px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;background:var(--lockbg);color:#3d4d5c}
 .chip.ok{background:var(--okbg);color:var(--ok)}.chip.warn{background:var(--warnbg);color:var(--warn)}
@@ -55,8 +62,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
  <div class="wrap">
   <p class="k" id="course">CHE2003 Unit Operation Laboratory 1</p>
   <h1>Virtual unit operations labs</h1>
-  <p class="lede"><span id="nlabs">Five</span> simulated rigs covering the four units of the course. Each lab opens once you pass its pre-lab quiz. Your data, quiz scores and progress are saved in this browser.</p>
-  <p class="lede" style="margin-top:10px"><a href="guide/students/" style="color:#fff;font-weight:600">Read the student guide →</a></p>
+  <p class="lede"><span id="nlabs">Twelve</span> simulated rigs covering the four units of the course. Each lab has its own manual and its own pre- and post-lab quizzes: read the manual, pass the pre-lab quiz, then run the rig. Your data, quiz scores and progress are saved on this device.</p>
+  <p class="lede" style="margin-top:10px"><a href="guide/students/" style="color:#fff;font-weight:600">Read the student guide →</a> <span id="inst" hidden>&nbsp;·&nbsp; <button type="button" id="instb" class="sec" style="padding:4px 12px;font-size:14px">Install the app</button></span> &nbsp;·&nbsp; <a href="guide/install/" style="color:#c9d7e5">How to install on your phone, tablet or laptop</a> &nbsp;·&nbsp; <a href="instructor/" style="color:#c9d7e5">Instructor login</a></p>
  </div>
 </header>
 
@@ -70,42 +77,59 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
  <h2>How it works</h2>
  <div class="steps">
   <div><b>1. Sign in</b><p>Enter your first name, last name and student ID, spelt as on your course registration. Use the same ID on every visit and every computer you use, or your scores and data sets will not match.</p></div>
-  <div><b>2. Pass the pre-lab quiz</b><p>Each lab is locked until you score at least <span class="pm">70</span> % on its pre-lab quiz. You can retake it; your first score and number of attempts are kept.</p></div>
-  <div><b>3. Run the rig and take the post-lab quiz</b><p>Collect your readings, copy them into your report, then take the post-lab quiz.</p></div>
-  <div><b>4. Submit your scores</b><p>Once a quiz score reaches <span class="sm">70</span> %, press <b>Submit to instructor</b> in the lab's top bar. Your best score, first score and number of attempts go to your instructor. You can resubmit if you improve.</p></div>
+  <div><b>2. Read the lab manual</b><p>Each lab has a manual laid out like the UTech lab sheets. Read it and press <b>I have read this manual</b> at the end. The pre-lab quiz is based on it and opens straight after.</p></div>
+  <div><b>3. Pass the pre-lab quiz</b><p>The rig is locked until you score at least <span class="pm">70</span> % on its pre-lab quiz. You can retake it; your first score and number of attempts are kept.</p></div>
+  <div><b>4. Run the rig and take the post-lab quiz</b><p>Collect your readings, copy them into your report, then take the post-lab quiz.</p></div>
+  <div><b>5. Submit your scores</b><p>Once a quiz score reaches <span class="sm">70</span> %, press <b>Submit to instructor</b> in the lab's top bar. Your best score, first score and number of attempts go to your instructor. You can resubmit if you improve.</p></div>
  </div>
  <p style="color:var(--mute);font-size:14px;margin-top:18px">Your readings and lock status live in this browser. Use the same browser and computer for a whole lab, and copy your data into your own spreadsheet before you leave.</p>
 </main>
 
-<footer><div class="wrap"><span>BEng Chemical Engineering · Level 3 · Equipment sizes are textbook values except the flow measuring apparatus, which follows the UTech handout.</span><span><a href="guide/students/">Student guide</a> · <a href="guide/instructors/">Instructor guide</a></span></div></footer>
+<footer><div class="wrap"><span>BEng Chemical Engineering · Level 3 · Unit 3 labs follow the UTech lab sheets; other equipment sizes are textbook values.</span><span><a href="guide/students/">Student guide</a> · <a href="guide/install/">Install the app</a> · <a href="instructor/">Instructor login</a></span></div></footer>
 
 <script>
 const $=s=>document.querySelector(s),E=CHE.esc,S=CHE.settings;
-$('#course').textContent=S.course+(S.term?' · '+S.term:'');
-document.querySelectorAll('.pm').forEach(e=>e.textContent=S.passMark);document.querySelectorAll('.sm').forEach(e=>e.textContent=S.submitMark??S.passMark);
-{const w=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'],n=CHE.LAB_IDS.length;$('#nlabs').textContent=w[n]||n}
+let SHOWN=[];
+function head(){const c=CHE.classInfo();$('#course').textContent=S.course+(c?' · '+c.name:'');
+ document.querySelectorAll('.pm').forEach(e=>e.textContent=S.passMark);document.querySelectorAll('.sm').forEach(e=>e.textContent=S.submitMark??S.passMark);
+ SHOWN=CHE.LAB_IDS.filter(k=>CHE.isInstructor()||CHE.avail(k).st!=='off');
+ const w=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'],n=SHOWN.length;$('#nlabs').textContent=w[n]||n}
+function all(){head();who();units()}
 
 function who(){const st=CHE.student(),box=$('#who');
  if(!st){box.innerHTML=`<div class="id"><b>Sign in to start</b><small>Your name and student ID are attached to your quiz scores.</small></div>
-  <form id="f"><div><label for="fn">First name</label><input id="fn" autocomplete="given-name" required></div><div><label for="ln">Last name</label><input id="ln" autocomplete="family-name" required></div><div><label for="i">Student ID</label><input id="i" autocomplete="off" inputmode="numeric" placeholder="e.g. 2201234" required></div><button type="submit">Start</button><span id="err" style="color:#a3361f;font-size:14px"></span></form>`;
-  $('#f').onsubmit=e=>{e.preventDefault();if(CHE.setStudent($('#fn').value,$('#ln').value,$('#i').value)){who();units()}else $('#err').textContent='Fill in first name, last name and an ID (letters and digits only).'};return}
- let pre=0,post=0;for(const k of CHE.LAB_IDS){if(CHE.prePassed(k))pre++;if(CHE.rec(k,'post'))post++}
- box.innerHTML=`<div class="id"><b>${E(st.name)}</b><small>Student ID ${E(st.id)}</small></div>
-  <div class="prog"><span class="num">${pre}/${CHE.LAB_IDS.length}</span><small>pre-lab quizzes passed</small></div>
-  <div class="prog"><span class="num">${post}/${CHE.LAB_IDS.length}</span><small>post-lab quizzes done</small></div>
+  <form id="f"><div><label for="fn">First name</label><input id="fn" autocomplete="given-name" required></div><div><label for="ln">Last name</label><input id="ln" autocomplete="family-name" required></div><div><label for="i">Student ID</label><input id="i" autocomplete="off" inputmode="numeric" placeholder="e.g. 2201234" required></div>${CHE.hubOn()?`<div><label for="c">Class code</label><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. SYM-25S2-K7Q" required></div>`:''}<button type="submit">Start</button><span id="err" style="color:#a3361f;font-size:14px"></span></form>`;
+  $('#f').onsubmit=async e=>{e.preventDefault();const b=$('#f [type=submit]');b.disabled=true;$('#err').textContent=CHE.hubOn()?'Checking…':'';
+   const err=await CHE.signIn($('#fn').value,$('#ln').value,$('#i').value,$('#c')?$('#c').value:'');b.disabled=false;$('#err').textContent=err;if(!err){all();CHE.flush(false)}};return}
+ if(CHE.hubOn()&&!st.cls){box.innerHTML=`<div class="id"><b>${E(st.name)}</b><small>Enter your class code to carry on. Codes from a past term no longer work.</small></div><button type="button" id="addc">Add class code</button>`;$('#addc').onclick=()=>CHE.ensureStudent(true);return}
+ let pre=0,post=0;for(const k of SHOWN){if(CHE.prePassed(k))pre++;if(CHE.rec(k,'post'))post++}
+ box.innerHTML=`<div class="id"><b>${E(st.name)}</b><small>Student ID ${E(st.id)}${CHE.classInfo()?' · '+E(CHE.classInfo().name)+' ('+E(CHE.classInfo().code)+')':''}</small></div>
+  <div class="prog"><span class="num">${pre}/${SHOWN.length}</span><small>pre-lab quizzes passed</small></div>
+  <div class="prog"><span class="num">${post}/${SHOWN.length}</span><small>post-lab quizzes done</small></div>
   <div style="display:flex;gap:8px">${CHE.storeOn()&&CHE.outbox().length?`<span class="chip warn">${CHE.outbox().length} submission(s) waiting to send</span>`:''}<button type="button" class="sec" id="out">Not you?</button></div>`;
- $('#out').onclick=()=>{CHE.signOut();who();units()}}
+ $('#out').onclick=()=>{CHE.signOut();all()}}
 
 function units(){const st=CHE.student();
- $('#units').innerHTML=CHE.UNITS.map(u=>`<section class="unit"><div class="uh"><span class="n">Unit ${u.n}</span><h3>${E(u.title)}</h3><span class="h">${u.hours} h</span></div><div class="grid">${
-  CHE.LAB_IDS.filter(k=>CHE.LABS[k].unit===u.n).map(k=>{const L=CHE.LABS[k],pre=CHE.rec(k,'pre'),post=CHE.rec(k,'post'),gated=S.gating[k];
-   const pc=!pre?`<span class="chip">Pre-lab not taken</span>`:CHE.prePassed(k)?`<span class="chip ok">Pre-lab passed ${pre.best}/${pre.total}</span>`:`<span class="chip warn">Pre-lab ${pre.best}/${pre.total}, need ${S.passMark} %</span>`;
-   const qc=post?`<span class="chip ok">Post-lab ${post.best}/${post.total}</span>`:`<span class="chip">Post-lab not taken</span>`;
-   const sub=CHE.storeOn()?['pre','post'].map(q=>{const s=CHE.subState(k,q),n=q==='pre'?'Pre-lab':'Post-lab';return s==='sent'?`<span class="chip ok">${n} submitted</span>`:s==='pending'?`<span class="chip warn">${n} waiting to send</span>`:s==='ready'||s==='improved'?`<span class="chip warn">${n} ready to submit</span>`:''}).join(''):'';
-   const lk=!gated?'<small>Open, no quiz needed</small>':CHE.isLocked(k)?'<small>🔒 Rig locked until pre-lab passed</small>':'<small>Rig open</small>';
-   return `<article class="lab"><h4>${E(L.title)}</h4><p>${E(L.sub)}</p>${st?`<div class="chips">${pc}${qc}${sub}</div>`:''}<div class="go"><a class="btn" href="${L.path}${CHE.isLocked(k)?L.pre:''}">${CHE.isLocked(k)&&st?'Start pre-lab quiz':'Open lab'}</a>${lk}</div></article>`}).join('')}</div></section>`).join('')}
-who();units();
-CHE.flush(false).then(()=>{who();units()});
+ $('#units').innerHTML=CHE.UNITS.map(u=>{const ks=SHOWN.filter(k=>CHE.LABS[k].unit===u.n);
+  return `<section class="unit"><div class="uh"><span class="n">Unit ${u.n}</span><h3>${E(u.title)}</h3><span class="h">${u.hours} h</span></div>${ks.length?`<div class="grid">${ks.map(card).join('')}</div>`:'<p style="color:var(--mute);margin:0">No labs released for this unit yet.</p>'}</section>`}).join('')}
+function card(k){const st=CHE.student(),L=CHE.LABS[k],pre=CHE.rec(k,'pre'),post=CHE.rec(k,'post'),gated=S.gating[k],a=CHE.avail(k),inst=CHE.isInstructor();
+ const pc=!pre?`<span class="chip">Pre-lab not taken</span>`:CHE.prePassed(k)?`<span class="chip ok">Pre-lab passed ${pre.best}/${pre.total}</span>`:`<span class="chip warn">Pre-lab ${pre.best}/${pre.total}, need ${S.passMark} %</span>`;
+ const qc=post?`<span class="chip ok">Post-lab ${post.best}/${post.total}</span>`:`<span class="chip">Post-lab not taken</span>`;
+ const mc=CHE.manualRead(k)&&!inst?`<span class="chip ok">Manual read</span>`:inst?'':`<span class="chip">Manual not read</span>`;
+ const sub=CHE.storeOn()?['pre','post'].map(q=>{const s=CHE.subState(k,q),n=q==='pre'?'Pre-lab':'Post-lab';return s==='sent'?`<span class="chip ok">${n} submitted</span>`:s==='pending'?`<span class="chip warn">${n} waiting to send</span>`:s==='ready'||s==='improved'?`<span class="chip warn">${n} ready to submit</span>`:''}).join(''):'';
+ const when=a.st==='soon'?`<span class="chip warn">Opens ${E(CHE.fmtWhen(a.at))}</span>`:a.st==='closed'?`<span class="chip">Closed ${E(CHE.fmtWhen(a.at))}</span>`:a.st==='off'?`<span class="chip warn">Hidden from students</span>`:a.close?`<span class="chip">Closes ${E(CHE.fmtWhen(a.close))}</span>`:'';
+ const usable=inst||a.st==='open';
+ let go;
+ if(!usable)go=a.st==='closed'?`<a class="btn sec" href="${L.path}manual/">Read the manual</a><small>Lab closed</small>`:`<span class="btn sec" aria-disabled="true" style="opacity:.55;cursor:default">Not open yet</span>`;
+ else if(st&&!CHE.manualRead(k))go=`<a class="btn" href="${L.path}manual/">Read the lab manual</a><small>Then the pre-lab quiz</small>`;
+ else go=`<a class="btn" href="${L.path}${CHE.isLocked(k)?L.pre:''}">${CHE.isLocked(k)&&st?'Start pre-lab quiz':'Open lab'}</a><a class="btn sec" href="${L.path}manual/">Manual</a>${!gated?'<small>No quiz needed</small>':CHE.isLocked(k)?'<small>🔒 Rig locked until pre-lab passed</small>':''}`;
+ return `<article class="lab"><span class="ex">Exercise ${E(String(CHE.exNo(k)))}</span><h4>${E(L.title)}</h4><p>${E(L.sub)}</p>${when?`<div class="chips">${when}</div>`:''}${st&&usable?`<div class="chips">${mc}${pc}${qc}${sub}</div>`:''}<div class="go">${go}</div></article>`}
+/* install button (browsers that support it); full instructions are in guide/install/ */
+let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#inst').hidden=false});
+$('#instb').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#inst').hidden=true};
+all();
+CHE.flush(false).then(all);CHE.refreshClass();
+document.addEventListener('che:class',all);document.addEventListener('che:student',all);
 addEventListener('storage',()=>location.reload());
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>

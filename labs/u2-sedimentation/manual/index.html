@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="../../../manifest.webmanifest">
+<meta name="theme-color" content="#0f2133">
+<link rel="icon" href="../../../assets/icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CHE2003 Labs">
+<title>Lab manual: Sedimentation · CHE2003</title>
+<link rel="stylesheet" href="../../../assets/manual.css">
+<script src="../../../config.js"></script>
+<script src="../../../assets/che2003.js" data-lab="u2a" data-manual="1"></script>
+</head>
+<body>
+<article class="manual">
+<p class="hdr">CHE2003 Unit Operation Laboratory 1 · Unit 2: Mechanical separation</p>
+<h1>LABORATORY EXERCISE 2.1<span>SEDIMENTATION</span></h1>
+<h2>Object</h2>
+<p>To observe sludge-line (zone) and selective settling in a batch cylinder, to measure the residence time distribution of a model rectangular settling tank with a salt tracer, and to find how an inlet baffle changes the tank's hydraulics and its settling efficiency.</p>
+
+<h2>Theory</h2>
+<h3>Batch settling</h3>
+<p>A <b>concentrated, flocculated</b> suspension settles as one mass. A sharp interface, the <b>sludge line</b>, forms between clear liquid and the slurry and falls at a constant rate at first. When the interface reaches the compression zone it slows and the sludge consolidates to its final height. This is <b>zone settling</b>. The initial settling rate <i>v</i> is the slope of the straight part of the interface height–time curve, and the solids flux is</p>
+<div class="eq"><i>G</i> = <i>C v</i> <span class="n">(1)</span></div>
+<p>A <b>dilute</b> suspension of discrete particles settles <b>selectively</b>: each particle falls at its own velocity and no sharp interface forms. A particle of diameter <i>d</i> that obeys Stokes' law settles at</p>
+<div class="eq"><i>v</i><sub>s</sub> = <span class="frac"><span><i>g d</i>² (ρ<sub>p</sub> − ρ)</span><span>18 μ</span></span> <span class="n">(2)</span></div>
+<p>If a sample is taken at depth <i>h</i> after time <i>t</i>, every particle with <i>v</i><sub>s</sub> &gt; <i>h</i>/<i>t</i> has fallen past the sampling point. The ratio of the concentration at the pipette to the starting concentration is therefore the mass fraction of particles finer than the Stokes diameter that settles at <i>h</i>/<i>t</i>.</p>
+<h3>Residence time distribution</h3>
+<p>The nominal residence time of a tank of volume <i>V</i> fed at volumetric flow <i>Q</i> is</p>
+<div class="eq">τ = <span class="frac"><span><i>V</i></span><span><i>Q</i></span></span> <span class="n">(3)</span></div>
+<p>A pulse of salt tracer is added at the inlet and the outlet conductivity is logged. After subtracting the background, the conductivity <i>c</i>(<i>t</i>) gives the exit age distribution</p>
+<div class="eq"><i>E</i>(<i>t</i>) = <span class="frac"><span><i>c</i>(<i>t</i>)</span><span>∫ <i>c</i> d<i>t</i></span></span>, &nbsp;&nbsp; <i>t</i><sub>m</sub> = ∫ <i>t E</i>(<i>t</i>) d<i>t</i> <span class="n">(4)</span></div>
+<p>In an ideal plug-flow tank all fluid stays exactly τ. In a real tank some fluid <b>short-circuits</b> straight to the outlet and part of the volume is <b>dead</b> (stagnant). A mean residence time <i>t</i><sub>m</sub> shorter than τ shows dead volume: the active fraction is <i>t</i><sub>m</sub>/τ. Early tracer appearance shows short-circuiting. The <b>Morrill dispersion index</b> <i>t</i><sub>90</sub>/<i>t</i><sub>10</sub> (times by which 90 % and 10 % of the tracer has left) is 1 for plug flow and about 22 for a fully mixed tank. The spread of the curve can also be expressed as an equivalent number of tanks in series, <i>N</i> = <i>t</i><sub>m</sub>²/σ².</p>
+<h3>Ideal settling tank (Hazen)</h3>
+<p>In an ideal rectangular tank of plan area <i>A</i>, a particle entering at the surface reaches the floor before the outlet if its settling velocity is at least the <b>overflow rate</b> (surface loading)</p>
+<div class="eq"><i>v</i><sub>0</sub> = <span class="frac"><span><i>Q</i></span><span><i>A</i></span></span> <span class="n">(5)</span></div>
+<p>Particles with <i>v</i><sub>s</sub> &lt; <i>v</i><sub>0</sub> are removed in the fraction <i>v</i><sub>s</sub>/<i>v</i><sub>0</sub>. Tank depth drops out. The measured efficiency is</p>
+<div class="eq">η = <span class="frac"><span><i>C</i><sub>in</sub> − <i>C</i><sub>out</sub></span><span><i>C</i><sub>in</sub></span></span> <span class="n">(6)</span></div>
+<p>Short-circuiting and dead zones cut the real residence time of much of the flow, so a real tank removes less than Hazen predicts. An <b>inlet baffle</b> breaks the inlet jet and spreads the flow over the full cross-section, which reduces both.</p>
+
+<h2>Apparatus</h2>
+<div class="spec">
+ <span>Settling cylinder</span><span>1 L, initial height <i>H</i><sub>0</sub> = 350 mm, scale read to ±1 mm; 10 mL pipette with its tip 200 mm below the surface</span>
+ <span>Suspensions</span><span>flocculated CaCO₃ slurry (concentrated); silica flour in water, ρ<sub>p</sub> = 2650 kg/m³ (dilute)</span>
+ <span>Model settling tank</span><span>800 mm long × 200 mm wide × 250 mm deep (40 L), removable inlet baffle</span>
+ <span>Feed</span><span>pump with flow control, L/min</span>
+ <span>Tracer</span><span>NaCl pulse; conductivity probe at the outlet, 1850 µS/cm per g/L NaCl</span>
+ <span>Sampling</span><span>inlet and outlet samples filtered on pre-weighed papers, dried and weighed</span>
+ <span>Water</span><span>25 °C throughout</span>
+</div>
+<p class="vl">In the virtual lab every quantity above is set on the drawn rig. Your lab group code fixes the hidden tank properties, so your group gets its own data set.</p>
+
+<h2>Procedure</h2>
+<h3>Part A, batch settling</h3>
+<p>Fill the cylinder to 350 mm with the CaCO₃ slurry, mix it by inverting, stand it upright and start the clock. Read the height of the sludge line at regular intervals until it stops moving. Repeat for at least three concentrations. Then settle the dilute silica suspension: no interface forms, so withdraw a 10 mL pipette sample 200 mm below the surface at set times, dry and weigh it.</p>
+<h3>Part B, tracer study</h3>
+<p>Set the flow and run the tank until it is steady. Note the background conductivity. Add the NaCl pulse at the inlet and log the outlet conductivity every 30 s (or 1 min) for at least three nominal residence times. Repeat without and with the inlet baffle, and at a second flow rate.</p>
+<h3>Part C, settling efficiency</h3>
+<p>Feed the silica suspension at a known solids concentration. Run for 3τ so the tank is at steady state, then take inlet and outlet samples, filter, dry and weigh them. Do this with and without the baffle at two or more flows.</p>
+
+<h2>Treatment of Results</h2>
+<ol class="alpha">
+ <li data-l="a">Plot interface height against time for each slurry. Find the initial settling rate and plot the solids flux <i>Cv</i> against <i>C</i>.</li>
+ <li data-l="b">From the pipette data plot % finer against the Stokes diameter from equation (2) with <i>v</i><sub>s</sub> = <i>h</i>/<i>t</i>.</li>
+ <li data-l="c">For each tracer run calculate τ, <i>E</i>(<i>t</i>), <i>t</i><sub>m</sub>, the active volume fraction, the Morrill index and <i>N</i>. Compare runs with and without the baffle.</li>
+ <li data-l="d">Calculate the settling efficiency (6) for each run and compare it with the ideal Hazen efficiency at the same overflow rate (5). Use your tracer results to explain the difference.</li>
+</ol>
+
+<h2>Questions for Discussion</h2>
+<ol>
+ <li>Explain the difference between sludge-line and selective settling, and say which kind of suspension shows each.</li>
+ <li>Why does the depth of an ideal settling tank not affect its removal efficiency?</li>
+ <li>How does the inlet baffle change the tracer curve, and why does that improve settling?</li>
+</ol>
+<div id="che-manual-confirm"></div>
+</article>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="../../../manifest.webmanifest">
+<meta name="theme-color" content="#0f2133">
+<link rel="icon" href="../../../assets/icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CHE2003 Labs">
+<title>Lab manual: Rheometry with a concentric-cylinder viscometer · CHE2003</title>
+<link rel="stylesheet" href="../../../assets/manual.css">
+<script src="../../../config.js"></script>
+<script src="../../../assets/che2003.js" data-lab="u1c" data-manual="1"></script>
+</head>
+<body>
+<article class="manual">
+<p class="hdr">CHE2003 Unit Operation Laboratory 1 · Unit 1: Transport phenomena</p>
+<h1>LABORATORY EXERCISE 1.3<span>RHEOMETRY WITH A CONCENTRIC-CYLINDER VISCOMETER</span></h1>
+<h2>Object</h2>
+<p>To measure the flow curves of Newtonian and non-Newtonian liquids with a concentric-cylinder (Couette) rotational viscometer, to fit rheological models to them, and to identify an unknown sample.</p>
+
+<h2>Theory</h2>
+<p>In a concentric-cylinder viscometer the sample fills the narrow annular gap between an inner cylinder (the <b>bob</b>, radius <i>R</i><sub>i</sub>, immersed length <i>L</i>) and an outer cylinder (the <b>cup</b>, radius <i>R</i><sub>o</sub>). The bob is rotated at a set speed and the instrument measures the <b>torque</b> <i>T</i> needed to turn it. The quantities measured directly are therefore torque and rotational speed; shear stress and shear rate are calculated from them.</p>
+<p>The shear stress at the surface of the bob is</p>
+<div class="eq">τ = <span class="frac"><span><i>T</i></span><span>2π <i>R</i><sub>i</sub>² <i>L</i></span></span> <span class="n">(1)</span></div>
+<p>The angular speed is Ω = 2π × rpm / 60 (rad/s). For a Newtonian liquid in a narrow gap, the shear rate at the bob is</p>
+<div class="eq">γ̇ = <span class="frac"><span>2Ω <i>R</i><sub>o</sub>²</span><span><i>R</i><sub>o</sub>² − <i>R</i><sub>i</sub>²</span></span> <span class="n">(2)</span></div>
+<p>The apparent viscosity at each reading is η = τ/γ̇. A plot of τ against γ̇ is called the <b>flow curve</b>.</p>
+<h3>Rheological models</h3>
+<p>The common time-independent models are all special cases of the <b>Herschel–Bulkley</b> model:</p>
+<div class="eq">τ = τ<sub>y</sub> + <i>K</i> γ̇<sup><i>n</i></sup> <span class="n">(3)</span></div>
+<table>
+ <tr><th>Behaviour</th><th>τ<sub>y</sub></th><th><i>n</i></th><th>Flow curve</th></tr>
+ <tr><td>Newtonian</td><td>0</td><td>1</td><td>straight line through the origin, slope μ</td></tr>
+ <tr><td>Shear-thinning (pseudoplastic)</td><td>0</td><td>&lt; 1</td><td>concave towards the shear-rate axis</td></tr>
+ <tr><td>Shear-thickening (dilatant)</td><td>0</td><td>&gt; 1</td><td>concave towards the stress axis</td></tr>
+ <tr><td>Bingham plastic</td><td>&gt; 0</td><td>1</td><td>straight line with intercept τ<sub>y</sub></td></tr>
+ <tr><td>Herschel–Bulkley</td><td>&gt; 0</td><td>≠ 1</td><td>curve with intercept τ<sub>y</sub></td></tr>
+</table>
+<p>τ<sub>y</sub> is the <b>yield stress</b>: the material does not flow until the stress exceeds it, and it is the intercept of the flow curve on the stress axis. <i>K</i> is the consistency index and <i>n</i> the flow index. For a fluid without a yield stress, a log–log plot of τ against γ̇ is a straight line of slope <i>n</i>, and the apparent viscosity is η = <i>K</i>γ̇<sup><i>n</i>−1</sup>.</p>
+<p>Equation (2) is exact only for a Newtonian liquid. For a shear-thinning liquid the true shear rate at the bob is somewhat higher; the <b>Krieger correction</b> accounts for this using the local slope of the flow curve. In this narrow gap the error is small.</p>
+<p>Viscosity and consistency fall as temperature rises, so all samples are compared at the same temperature.</p>
+
+<h2>Apparatus</h2>
+<div class="spec">
+ <span>Rotational viscometer</span><span>bob radius <i>R</i><sub>i</sub> = 12.50 mm, cup radius <i>R</i><sub>o</sub> = 13.56 mm, immersed length <i>L</i> = 37.5 mm</span>
+ <span>Speeds</span><span>0.3 to 200 rpm, in fixed steps</span>
+ <span>Torque range</span><span>0 to 50 mN·m; readings below 0.25 mN·m are below the reliable range</span>
+ <span>Temperature jacket</span><span>set point in °C</span>
+ <span>Samples</span><span>glycerol 99 %, 1 % CMC solution, 0.5 % xanthan gum, tomato ketchup, 45 % cornstarch in water, and Unknown X</span>
+</div>
+
+<h2>Procedure</h2>
+<p>Load the sample, set the jacket to 25 °C and allow the sample to reach temperature. Starting at the lowest speed, record the torque at each speed up to the highest. Allow the reading to settle at each speed. Do not use readings that are over range or below 0.25 mN·m. Repeat for every sample, including Unknown X. Then repeat one non-Newtonian sample at three temperatures.</p>
+
+<h2>Treatment of Results</h2>
+<ol class="alpha">
+ <li data-l="a">Convert each reading to τ with equation (1) and γ̇ with equation (2).</li>
+ <li data-l="b">Plot flow curves (τ against γ̇) and apparent viscosity (η against γ̇) on log–log axes for every sample.</li>
+ <li data-l="c">Classify each sample using the table above, and fit equation (3) to report τ<sub>y</sub>, <i>K</i> and <i>n</i>.</li>
+ <li data-l="d">Show how <i>K</i> changes with temperature for the sample you repeated.</li>
+ <li data-l="e">Identify Unknown X and name a real fluid it could be.</li>
+</ol>
+
+<h2>Questions for Discussion</h2>
+<ol>
+ <li>Why are readings below 0.25 mN·m discarded?</li>
+ <li>How would the Krieger correction change the shear rates of a shear-thinning sample?</li>
+ <li>Ketchup must be shaken before it pours. Which parameter of equation (3) explains this?</li>
+</ol>
+<div id="che-manual-confirm"></div>
+</article>
+</body>
+</html>

@@ -6,16 +6,20 @@
 (function () {
   'use strict';
   const me = document.currentScript;
-  const LAB = me && me.dataset.lab || null;
+  const LAB = me && me.dataset.lab || null, MANUAL = !!(me && me.dataset.manual);
   const BASE = me ? me.src.replace(/assets\/che2003\.js.*$/, '') : './';
 
   const DEFAULTS = {
     course: 'CHE2003 Unit Operation Laboratory 1', term: '', passMark: 70,
-    gating: { u1: true, u2: true, u3f: true, u3m: true, u3l: true, u3p: true, u4: true },
-    showCheckValues: false, submitMark: null, scoreUrl: ''
+    gating: {},
+    showCheckValues: false, submitMark: null, hubUrl: '',
+    labs: {}  /* per lab: { on: false to hide it, open: 'YYYY-MM-DDTHH:MM', close: same } in local time */
   };
   const S = Object.assign({}, DEFAULTS, window.CHE_SETTINGS || {});
-  S.gating = Object.assign({}, DEFAULTS.gating, S.gating || {});
+  S.hubUrl = S.hubUrl || S.scoreUrl || '';
+  /* the gradebook link can also be set in this browser during first-time setup */
+  try { if (!S.hubUrl && localStorage.getItem('che2003-hub-url')) S.hubUrl = localStorage.getItem('che2003-hub-url'); } catch (e) { }
+  const SITE = JSON.parse(JSON.stringify(S)); /* site defaults, before any class settings */
 
   /* ---------- catalogue ---------- */
   const UNITS = [
@@ -24,23 +28,52 @@
     { n: 3, title: 'Flow and pressure measurement', hours: 10 },
     { n: 4, title: 'Liquid mixing', hours: 5 }
   ];
+  /* One entry per lab. quiz = pre-lab quiz container (locked until the manual is read);
+     lock = parts locked until the pre-lab quiz is passed; ex = exercise number shown on the manual. */
+  const U1 = { pre: '#prelab', quiz: '#v-prelab' }, U2 = { pre: '#quizzes', quiz: '#q-pre' }, U4 = { pre: '#prelab', quiz: 'section[data-v="prelab"]' };
   const LABS = {
-    u1: { unit: 1, title: 'Viscosity and rheology', sub: 'Lab 1 plate-flow simulation, Lab 2 falling-ball viscometry, Lab 3 concentric-cylinder rheometry',
-      path: 'labs/unit1-transport-phenomena/', pre: '#prelab', lock: '#v-sim,#v-visc,#v-rheo,#v-postlab' },
-    u2: { unit: 2, title: 'Sedimentation, filtration and particle size', sub: 'Lab 1 sedimentation with tracer and baffle, Lab 2 dead-end and crossflow membrane filtration, Lab 3 particle equivalent diameter',
-      path: 'labs/unit2-mechanical-separation/', pre: '#quizzes', lock: '#s-sedimentation,#s-filtration,#s-particle-size,#q-post' },
-    u3f: { unit: 3, title: 'Flow measuring apparatus', sub: 'Lab 1 Venturi, orifice and rotameter, with enlargement and bend losses, on a hydraulic bench',
-      path: 'labs/flow-measurement/', pre: '#prelab', lock: '#v-rig,#v-analysis,#v-postlab' },
-    u3m: { unit: 3, title: 'Marcet boiler', sub: 'Lab 2 saturation pressure and temperature of steam',
-      path: 'labs/marcet-boiler/', pre: '#prelab', lock: '#experiment,#results,#postlab' },
-    u3l: { unit: 3, title: 'Laminar and turbulent pipe flow', sub: 'Exercise 8 friction loss in a 3 mm smooth pipe, transition and critical Reynolds number',
-      path: 'labs/pipe-friction/', pre: '#prelab', lock: '#v-rig,#v-analysis,#v-postlab' },
-    u3p: { unit: 3, title: 'Centrifugal pump characteristics', sub: 'Exercise 9 head, hydraulic power and efficiency at 60, 70 and 80 rps on a hydraulic bench, with affinity laws and NPSH',
-      path: 'labs/centrifugal-pump/', pre: '#prelab', lock: '#v-rig,#v-analysis,#v-postlab' },
-    u4: { unit: 4, title: 'Mixing scale-up and power', sub: 'Lab 1 scale-up, Lab 2 flow patterns and power consumption, with tracer mixing time',
-      path: 'labs/unit4-liquid-mixing/', pre: '#prelab', lock: '#rigband,section[data-v="scaleup"],section[data-v="power"],section[data-v="postlab"]' }
+    u1a: { ...U1, unit: 1, n: 1, title: 'Momentum transport simulation', sub: 'Start-up and steady flow between parallel plates; Newton\'s law and the power-law model',
+      path: 'labs/u1-momentum-simulation/', lock: '#v-sim,#v-postlab' },
+    u1b: { ...U1, unit: 1, n: 2, title: 'Falling-ball viscometry', sub: 'Viscosity of glycerol-water mixtures from terminal velocity, with wall correction',
+      path: 'labs/u1-falling-ball-viscometer/', lock: '#v-visc,#v-postlab' },
+    u1c: { ...U1, unit: 1, n: 3, title: 'Rheometry with a concentric-cylinder viscometer', sub: 'Flow curves for Newtonian and non-Newtonian fluids; identify an unknown',
+      path: 'labs/u1-rheometry/', lock: '#v-rheo,#v-postlab' },
+    u2a: { ...U2, unit: 2, n: 1, title: 'Sedimentation', sub: 'Batch settling, tracer residence time with and without an inlet baffle, settling efficiency',
+      path: 'labs/u2-sedimentation/', lock: '#s-sedimentation,#q-post' },
+    u2b: { ...U2, unit: 2, n: 2, title: 'Membrane filtration', sub: 'Dead-end (normal) against crossflow microfiltration',
+      path: 'labs/u2-filtration/', lock: '#s-filtration,#q-post' },
+    u2c: { ...U2, unit: 2, n: 3, title: 'Particle size and equivalent diameter', sub: 'Falling-particle column: free-falling, Stokes and volume-equivalent diameters',
+      path: 'labs/u2-particle-size/', lock: '#s-particle-size,#q-post' },
+    u3f: { unit: 3, n: 1, ex: 4, title: 'Flow measuring apparatus', sub: 'Venturi, orifice and rotameter, with enlargement and bend losses, on a hydraulic bench',
+      path: 'labs/flow-measurement/', pre: '#prelab', quiz: '#v-prelab', lock: '#v-rig,#v-analysis,#v-postlab' },
+    u3m: { unit: 3, n: 2, ex: 1, title: 'Marcet boiler', sub: 'Saturation pressure and temperature of steam, Clausius-Clapeyron',
+      path: 'labs/marcet-boiler/', pre: '#prelab', quiz: '#prelab', lock: '#experiment,#results,#postlab' },
+    u3l: { unit: 3, n: 3, ex: 8, title: 'Laminar and turbulent flow in a pipe', sub: 'Friction loss in a 3 mm smooth pipe, transition and critical Reynolds number',
+      path: 'labs/pipe-friction/', pre: '#prelab', quiz: '#v-prelab', lock: '#v-rig,#v-analysis,#v-postlab' },
+    u3p: { unit: 3, n: 4, ex: 9, title: 'Centrifugal pump characteristics', sub: 'Head, hydraulic power and efficiency at 60, 70 and 80 rps, affinity laws',
+      path: 'labs/centrifugal-pump/', pre: '#prelab', quiz: '#v-prelab', lock: '#v-rig,#v-analysis,#v-postlab' },
+    u4a: { ...U4, unit: 4, n: 1, title: 'Mixing scale-up', sub: 'Geometric, kinematic and dynamic similarity; scale-up rules between two baffled tanks',
+      path: 'labs/u4-scale-up/', lock: '#rigband,section[data-v="scaleup"],section[data-v="postlab"]' },
+    u4b: { ...U4, unit: 4, n: 2, title: 'Flow patterns, power consumption and mixing time', sub: 'Power number against Reynolds number for three impellers, baffles, tracer mixing time',
+      path: 'labs/u4-power-mixing/', lock: '#rigband,section[data-v="power"],section[data-v="postlab"]' }
   };
   const LAB_IDS = Object.keys(LABS);
+  const fillGating = () => LAB_IDS.forEach(k => { if (S.gating[k] == null) S.gating[k] = true; });
+  fillGating();
+  const exNo = k => LABS[k].ex || (LABS[k].unit + '.' + LABS[k].n);
+
+  /* ---------- availability set by the instructor ----------
+     'open' | 'off' (not released) | 'soon' (before its open time) | 'closed' (after its close time) */
+  S.labs = S.labs || {};
+  const tParse = v => { const t = v ? Date.parse(v) : NaN; return isNaN(t) ? null : t; };
+  function avail(k) {
+    const a = S.labs[k] || {}, now = Date.now(), o = tParse(a.open), c = tParse(a.close);
+    if (a.on === false) return { st: 'off' };
+    if (o != null && now < o) return { st: 'soon', at: o, close: c };
+    if (c != null && now > c) return { st: 'closed', at: c };
+    return { st: 'open', close: c };
+  }
+  const fmtWhen = t => new Date(t).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
   /* ---------- storage ---------- */
   const KEY = 'che2003-app-v1', IKEY = 'che2003-instructor';
@@ -53,18 +86,61 @@
   /* older saves held one "name" field: split it so first/last name both exist */
   if (DB.student && DB.student.name && !DB.student.last) { const p = DB.student.name.split(' '); DB.student.last = p.length > 1 ? p.pop() : ''; DB.student.first = p.join(' '); }
   function student() { return DB.student || null; }
+
+  /* ---------- class codes ----------
+     With a gradebook connected, every student belongs to a class. The class's settings (pass marks,
+     locks, which labs are released and when) come from the gradebook and are cached for offline use. */
+  const hubOn = () => /^https:\/\/script\.google(usercontent)?\.com\//.test(S.hubUrl || '') || /^http:\/\/localhost(:\d+)?\//.test(S.hubUrl || '');
+  const cleanCls = v => String(v || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
+  function applyClass() {
+    const c = DB.cls, st = DB.student;
+    ['passMark', 'submitMark', 'showCheckValues', 'gating', 'labs'].forEach(k => S[k] = JSON.parse(JSON.stringify(SITE[k] == null ? null : SITE[k])));
+    S.gating = S.gating || {}; S.labs = S.labs || {};
+    if (c && st && c.code === st.cls && c.settings) {
+      const x = c.settings;
+      ['passMark', 'submitMark', 'showCheckValues'].forEach(k => { if (x[k] != null) S[k] = x[k]; });
+      Object.assign(S.gating, x.gating || {}); Object.assign(S.labs, x.labs || {});
+    }
+    fillGating();
+  }
+  async function checkClass(code) {
+    code = cleanCls(code); if (!code) return { ok: false, error: 'class' };
+    try { const r = await fetch(S.hubUrl + (S.hubUrl.includes('?') ? '&' : '?') + 'class=' + encodeURIComponent(code)); return await r.json(); }
+    catch (e) { return { ok: false, error: 'offline' }; }
+  }
+  async function refreshClass() {
+    const st = DB.student; if (!hubOn() || !st || !st.cls) return;
+    const j = await checkClass(st.cls);
+    if (j.ok) { DB.cls = Object.assign(j.cls, { at: Date.now() }); save(); applyClass(); document.dispatchEvent(new CustomEvent('che:class')); }
+    else if (j.error === 'class') { DB.cls = null; st.cls = ''; save(); applyClass(); document.dispatchEvent(new CustomEvent('che:class')); }
+  }
+  const needsClass = () => hubOn() && !!DB.student && !DB.student.cls;
+  applyClass();
   const clean = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 40);
-  function setStudent(first, last, id) {
+  function setStudent(first, last, id, cls) {
     first = clean(first); last = clean(last);
     id = String(id || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 20);
     if (!first || !last || !id) return false;
-    DB.student = { first, last, name: first + ' ' + last, id }; save(); return true;
+    DB.student = { first, last, name: first + ' ' + last, id, cls: cls && cls.code || '' };
+    if (cls && cls.code) DB.cls = Object.assign({}, cls, { at: Date.now() });
+    save(); applyClass(); return true;
+  }
+  /* Sign in from a form: checks the class code with the gradebook first. Resolves to '' or an error message. */
+  async function signIn(first, last, id, code) {
+    if (!clean(first) || !clean(last) || !String(id || '').replace(/[^A-Za-z0-9-]/g, '')) return 'Enter your first and last name and a student ID (letters and digits only).';
+    if (!hubOn()) { setStudent(first, last, id); return ''; }
+    if (!cleanCls(code)) return 'Enter the class code your instructor gave you.';
+    const j = await checkClass(code);
+    if (!j.ok) return j.error === 'offline' ? 'Could not check the class code: you seem to be offline. Connect to the internet and try again.' : 'That class code was not found. Check it with your instructor.';
+    setStudent(first, last, id, j.cls); return '';
   }
   function signOut() { delete DB.student; save(); }
   function myScores(id) { id = id || (DB.student && DB.student.id); if (!id) return {}; return DB.scores[id] || (DB.scores[id] = {}); }
   function rec(lab, kind) { const s = myScores()[lab]; return s && s[kind] || null; }
   const pct = r => r && r.total ? 100 * r.best / r.total : 0;
   function prePassed(lab) { return pct(rec(lab, 'pre')) >= S.passMark - 1e-9; }
+  function manualRead(lab) { const s = myScores()[lab]; return !!(s && s.manual) || isInstructor(); }
+  function markManual(lab) { if (!DB.student) return; const mine = myScores(), L = mine[lab] || (mine[lab] = {}); if (!L.manual) L.manual = Date.now(); save(); }
   function isLocked(lab) { return !!S.gating[lab] && !prePassed(lab) && !isInstructor(); }
 
   /* Called by each lab when a quiz is submitted (a complete attempt). */
@@ -97,7 +173,7 @@
      Apps Script web app, which appends one row to the Attempts sheet and answers with the keys it
      stored. Unsent items survive reloads and are retried on load and when the browser is online. */
   const QKEY = 'che2003-outbox-v2';
-  const storeOn = () => /^https:\/\/script\.google(usercontent)?\.com\//.test(S.scoreUrl || '');
+  const storeOn = () => hubOn() && !!(DB.student && DB.student.cls);
   const subMark = () => S.submitMark == null ? S.passMark : S.submitMark;
   function outbox() { try { return JSON.parse(localStorage.getItem(QKEY)) || []; } catch (e) { return []; } }
   function setOutbox(q) { try { localStorage.setItem(QKEY, JSON.stringify(q)); } catch (e) { } }
@@ -113,21 +189,22 @@
     const st = DB.student, r = rec(lab, kind), k = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
     r.sub = { k, best: r.best, at: Date.now() }; save();
     const q = outbox().filter(x => !(x.v.id === st.id && x.v.lab === lab && x.v.quiz === kind));
-    q.push({ k, v: { firstname: st.first, lastname: st.last, id: st.id, lab, labTitle: LABS[lab].title + ' (U' + LABS[lab].unit + ')', quiz: kind,
+    q.push({ k, v: { cls: st.cls || '', firstname: st.first, lastname: st.last, id: st.id, lab, labTitle: LABS[lab].title + ' (U' + LABS[lab].unit + ')', quiz: kind,
       score: r.best, total: r.total, percent: Math.round(1000 * r.best / r.total) / 10, firstscore: r.first, attempts: r.att, submitted: new Date().toISOString() } });
     setOutbox(q); renderBar(); return flush(true);
   }
   let flushing = false;
   async function flush(announce) {
     if (flushing || !storeOn()) return 0; const q = outbox(); if (!q.length) return 0; flushing = true;
-    let ok = false;
+    let ok = false, j_rej = false;
     try {
-      const r = await fetch(S.scoreUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ items: q.map(x => Object.assign({ k: x.k }, x.v)) }) });
+      const r = await fetch(S.hubUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ items: q.map(x => Object.assign({ k: x.k }, x.v)) }) });
       const j = await r.json();
-      if (j && j.ok) { const done = new Set(j.done || []); setOutbox(outbox().filter(x => !done.has(x.k))); ok = true; }
+      if (j && j.ok) { const done = new Set(j.done || []); setOutbox(outbox().filter(x => !done.has(x.k))); ok = true;
+        if ((j.rejected || []).length) { ok = false; j_rej = true; announce = true; refreshClass(); } }
     } catch (e) { }
     flushing = false; renderBar(); document.dispatchEvent(new CustomEvent('che:sent'));
-    if (announce) toast(ok ? 'Sent. Your instructor now has this score.' : 'Saved, but not sent yet: no connection to the gradebook. It sends by itself the next time you open a lab online on this computer.');
+    if (announce) toast(ok ? 'Sent. Your instructor now has this score.' : j_rej ? 'Not accepted: your class code is no longer active. Ask your instructor for the current code, then sign in again with it and resubmit.' : 'Saved, but not sent yet: no connection to the gradebook. It sends by itself the next time you open a lab online on this computer.');
     return ok;
   }
   window.addEventListener('online', () => flush(false));
@@ -138,7 +215,10 @@
 .che-bar .in{max-width:1200px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
 .che-bar a{color:#fff;text-decoration:none;font-weight:600}.che-bar a:hover{text-decoration:underline}
 .che-bar .sp{flex:1 1 auto}.che-bar .pill{border:1px solid #3d566e;border-radius:99px;padding:2px 10px;font-size:13px;white-space:nowrap}
-.che-bar .ok{border-color:#3e9b6a;color:#bff0d3}.che-bar .no{border-color:#c98a2e;color:#ffdca8}
+.che-bar .ok{border-color:#3e9b6a;color:#bff0d3}.che-bar .che-man.new{background:#c98a2e;color:#1a1200;border-radius:6px;padding:3px 10px}
+#che-manual-confirm{margin:28px 0 8px;padding:16px 18px;border:2px solid #0f2133;border-radius:8px;font-family:system-ui,sans-serif}#che-manual-confirm p{margin:0 0 10px}.che-mdone{color:#1d7a4c;font-weight:600}
+.che-mbtn{display:inline-block;font:600 15px system-ui,sans-serif;background:#0f2133;color:#fff!important;border:0;border-radius:6px;padding:9px 18px;cursor:pointer;text-decoration:none}
+@media print{.che-bar,#che-manual-confirm,.che-toast{display:none!important}}.che-bar .no{border-color:#c98a2e;color:#ffdca8}
 .che-bar button,.che-modal button{font:600 13px system-ui,sans-serif;border-radius:6px;padding:5px 12px;cursor:pointer;border:1px solid #6d8aa6;background:#1d3a56;color:#fff}
 .che-locked{position:relative!important;min-height:340px}
 .che-locked>*:not(.che-lock){filter:blur(4px) grayscale(.6);opacity:.35;pointer-events:none;user-select:none}
@@ -165,18 +245,21 @@
   function modal(html) { const m = document.createElement('div'); m.className = 'che-modal'; m.innerHTML = `<div class="card" role="dialog" aria-modal="true">${html}</div>`; document.body.appendChild(m); return m; }
 
   function ensureStudent(force) {
-    if (DB.student && !force) return;
+    if (DB.student && !force && !needsClass()) return;
     if (document.querySelector('.che-modal[data-k="who"]')) return;
     const st = DB.student || {};
-    const m = modal(`<h3>Who is doing this lab?</h3><p style="margin:0;color:#445">Your name and student ID are sent with your quiz scores to your instructor. Use the same ID every time, or your scores will not carry over.</p>
+    const m = modal(`<h3>Who is doing this lab?</h3><p style="margin:0;color:#445">Your name and student ID are sent with your quiz scores to your instructor. Use the same ID every time, or your scores will not carry over.${needsClass() ? ' <b>Enter your class code below. Codes from a past term no longer work.</b>' : ''}</p>
       <form><div style="display:flex;gap:10px"><div style="flex:1"><label for="che-f">First name</label><input id="che-f" autocomplete="given-name" required value="${esc(st.first || '')}"></div>
       <div style="flex:1"><label for="che-l">Last name</label><input id="che-l" autocomplete="family-name" required value="${esc(st.last || '')}"></div></div>
       <label for="che-i">Student ID</label><input id="che-i" autocomplete="off" inputmode="numeric" required value="${esc(st.id || '')}" placeholder="e.g. 2201234">
+      ${hubOn() ? `<label for="che-c">Class code</label><input id="che-c" autocomplete="off" autocapitalize="characters" spellcheck="false" required value="${esc(st.cls || '')}" placeholder="from your instructor, e.g. SYM-25S2-K7Q">` : ''}
       <p class="err" aria-live="polite"></p><div class="row">${force && DB.student ? '<button type="button" class="sec" data-x>Cancel</button>' : ''}<button type="submit">Continue</button></div></form>`);
     m.dataset.k = 'who';
     const f = m.querySelector('form');
-    f.onsubmit = e => { e.preventDefault(); if (!setStudent(f.querySelector('#che-f').value, f.querySelector('#che-l').value, f.querySelector('#che-i').value)) { m.querySelector('.err').textContent = 'Enter your first and last name and a student ID (letters and digits only).'; return; }
-      m.remove(); syncLabId(); applyLocks(); renderBar(); document.dispatchEvent(new CustomEvent('che:student')); };
+    f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector('[type=submit]'); b.disabled = true; m.querySelector('.err').textContent = hubOn() ? 'Checking…' : '';
+      const err = await signIn(f.querySelector('#che-f').value, f.querySelector('#che-l').value, f.querySelector('#che-i').value, (f.querySelector('#che-c') || {}).value);
+      b.disabled = false; m.querySelector('.err').textContent = err; if (err) return;
+      m.remove(); syncLabId(); afterClass(); document.dispatchEvent(new CustomEvent('che:student')); flush(false); };
     const x = m.querySelector('[data-x]'); if (x) x.onclick = () => m.remove();
     setTimeout(() => f.querySelector('#che-f').focus(), 30);
   }
@@ -202,45 +285,86 @@
     if (!bar) { bar = document.createElement('div'); bar.className = 'che-bar'; document.body.prepend(bar); }
     const st = DB.student, pre = rec(LAB, 'pre'), post = rec(LAB, 'post'), L = LABS[LAB];
     const pill = (lbl, r, passCheck) => r ? `<span class="pill ${passCheck ? (pct(r) >= S.passMark ? 'ok' : 'no') : ''}">${lbl} ${r.best} / ${r.total}</span>` : `<span class="pill">${lbl} not taken</span>`;
-    bar.innerHTML = `<div class="in"><a href="${BASE}">← All CHE2003 labs</a><span>Unit ${L.unit} · ${esc(L.title)}</span><a href="${BASE}guide/students/#each" style="font-weight:500">Help</a><span class="sp"></span>
-      ${isInstructor() ? '<span class="pill ok">Instructor preview: locks off</span>' : ''}
+    bar.innerHTML = `<div class="in"><a href="${BASE}">← All labs</a>${MANUAL ? `<a href="../">← Back to the lab</a>` : `<a href="manual/" class="che-man${manualRead(LAB) ? '' : ' new'}">📘 Lab manual</a>`}<span>Unit ${L.unit} · Exercise ${exNo(LAB)} · ${esc(L.title)}</span><a href="${BASE}guide/students/" style="font-weight:500">Help</a><span class="sp"></span>
+      ${isInstructor() ? '<span class="pill ok">Instructor preview: locks off</span>' : ''}${avail(LAB).close ? `<span class="pill">Closes ${esc(fmtWhen(avail(LAB).close))}</span>` : ''}
       ${pill('Pre-lab', pre, true)}${pill('Post-lab', post, false)}
       ${st ? `<span>${esc(st.name)} · ${esc(st.id)}</span><button type="button" data-who>Change</button>` : ''}${st && storeOn() ? `<button type="button" data-sub${['ready', 'improved'].includes(subState(LAB, 'pre')) || ['ready', 'improved'].includes(subState(LAB, 'post')) ? ' style="background:#2e7d55;border-color:#3e9b6a"' : ''}>Submit to instructor</button>` : ''}</div>`;
     const sb = bar.querySelector('[data-sub]'); if (sb) sb.onclick = showSubmit;
     const w = bar.querySelector('[data-who]'); if (w) w.onclick = () => ensureStudent(true);
   }
 
-  function applyLocks() {
-    if (!LAB) return; const L = LABS[LAB], locked = isLocked(LAB);
-    document.querySelectorAll(L.lock).forEach(el => {
+  function lockEls(sel, locked, html) {
+    document.querySelectorAll(sel).forEach(el => {
       let ov = el.querySelector(':scope>.che-lock');
       if (locked) {
         el.classList.add('che-locked');
         [...el.children].forEach(c => { if (!c.classList.contains('che-lock')) c.setAttribute('inert', ''); });
         if (!ov) { ov = document.createElement('div'); ov.className = 'che-lock'; el.appendChild(ov); }
-        ov.innerHTML = `<div class="card"><h3>Locked until you pass the pre-lab quiz</h3><p>Score at least ${S.passMark} % on the pre-lab quiz to open the rig, the analysis and the post-lab quiz. You can retake it; your first score and number of attempts are recorded.</p><a href="${L.pre}">Take the pre-lab quiz</a></div>`;
-      } else {
+        ov.innerHTML = html;
+      } else if (ov || el.classList.contains('che-locked')) {
         el.classList.remove('che-locked'); if (ov) ov.remove();
         [...el.children].forEach(c => c.removeAttribute('inert'));
       }
     });
   }
+  const mLocked = () => !!DB.student && !manualRead(LAB);
+  function applyLocks() {
+    if (!LAB || MANUAL) return; const L = LABS[LAB];
+    lockEls(L.quiz, mLocked(), `<div class="card"><h3>Read the lab manual first</h3><p>The pre-lab quiz is based on the manual for this exercise. Open it, read it through, and press <b>I have read this manual</b> at the end. The quiz opens straight after.</p><a href="manual/">Open the lab manual</a></div>`);
+    lockEls(L.lock, isLocked(LAB), `<div class="card"><h3>Locked until you pass the pre-lab quiz</h3><p>Score at least ${S.passMark} % on the pre-lab quiz to open the rig, the analysis and the post-lab quiz. You can retake it; your first score and number of attempts are recorded.</p><a href="${mLocked() ? 'manual/' : L.pre}">${mLocked() ? 'Open the lab manual' : 'Take the pre-lab quiz'}</a></div>`);
+  }
+
+  /* A lab that is switched off, not yet open or closed cannot be used (the manual stays readable once closed). */
+  function blocked() { if (!LAB || isInstructor()) return null; const a = avail(LAB); return a.st === 'open' || (a.st === 'closed' && MANUAL) ? null : a; }
+  function blockPage(a) {
+    const L = LABS[LAB];
+    const msg = a.st === 'soon' ? `This lab opens on <b>${esc(fmtWhen(a.at))}</b>. Come back then.` : a.st === 'closed' ? `This lab closed on <b>${esc(fmtWhen(a.at))}</b>. You can still read its manual.` : 'Your instructor has not released this lab yet.';
+    [...document.body.children].forEach(c => { if (!c.classList.contains('che-bar')) c.setAttribute('inert', ''); });
+    const m = modal(`<h3>${a.st === 'closed' ? 'Lab closed' : 'Not available yet'}</h3><p style="margin:0 0 14px;color:#445">${esc(L.title)}. ${msg}</p><div class="row" style="justify-content:flex-start">${a.st === 'closed' ? '<a class="che-mbtn" href="manual/">Read the manual</a>' : ''}<a class="che-mbtn" href="${BASE}">← All labs</a></div>`);
+    m.dataset.k = 'closed';
+  }
+
+  /* re-check everything that depends on class settings */
+  let blockedNow = false;
+  function afterClass() {
+    if (!LAB) return; renderBar();
+    const b = blocked();
+    if (b && !blockedNow) { blockedNow = true; blockPage(b); return; }
+    if (blockedNow) return;
+    applyLocks(); if (MANUAL) renderManualEnd();
+  }
+
+  /* ---------- manual pages ---------- */
+  function renderManualEnd() {
+    const box = document.getElementById('che-manual-confirm'); if (!box) return;
+    const done = DB.student && manualRead(LAB);
+    box.innerHTML = done
+      ? `<p class="che-mdone">✓ Read${DB.student && myScores()[LAB] && myScores()[LAB].manual ? ' on ' + new Date(myScores()[LAB].manual).toLocaleDateString() : ''}. The pre-lab quiz is open.</p><a class="che-mbtn" href="../${LABS[LAB].pre}">Go to the pre-lab quiz →</a>`
+      : `<p>When you have read the whole manual, confirm below. The pre-lab quiz is based on it.</p><button type="button" class="che-mbtn">I have read this manual</button>`;
+    const b = box.querySelector('button'); if (b) b.onclick = () => { if (!DB.student) { ensureStudent(); return; } markManual(LAB); renderManualEnd(); renderBar(); };
+  }
 
   /* Unit 1 seeds its data from its own student ID box: fill it from the sign-in. */
   function syncLabId() {
-    if (LAB !== 'u1' || !DB.student) return; const box = document.getElementById('sid');
+    if (!LAB || LAB[1] !== '1' || MANUAL || !DB.student) return; const box = document.getElementById('sid');
     if (box && !box.value.trim()) { box.value = DB.student.id; box.dispatchEvent(new Event('change', { bubbles: true })); }
   }
 
-  window.CHE = { settings: S, LABS, UNITS, LAB_IDS, student, setStudent, signOut, score, rec, pct, prePassed, isLocked, isInstructor,
+  window.CHE = { settings: S, site: SITE, hubOn, signIn, checkClass, refreshClass, classInfo: () => (DB.cls && DB.student && DB.cls.code === DB.student.cls ? DB.cls : null), LABS, UNITS, LAB_IDS, exNo, avail, fmtWhen, manualRead, student, setStudent, signOut, score, rec, pct, prePassed, isLocked, isInstructor,
     storeOn, outbox, flush, submit, subState, subMark, showSubmit, ensureStudent, toast, esc, BASE,
     showCheckValues: () => !!S.showCheckValues || isInstructor(), all: () => DB };
 
+  /* installable app: offline copies of every page (see sw.js) */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register(BASE + 'sw.js', { scope: BASE }).catch(() => { }));
+  }
+
   if (LAB) {
     injectCSS();
-    const boot = () => { renderBar(); applyLocks(); syncLabId(); ensureStudent(); flush(false);
+    const boot = () => { renderBar(); const b = blocked(); document.addEventListener('che:class', afterClass); refreshClass();
+      if (b) { blockedNow = true; blockPage(b); flush(false); return; } applyLocks(); syncLabId(); ensureStudent(); flush(false); if (MANUAL) { renderManualEnd(); document.addEventListener('che:student', renderManualEnd); }
       /* labs redraw parts of locked sections; keep new content inert while locked */
-      setInterval(() => { if (isLocked(LAB) && document.querySelector(LABS[LAB].lock.split(',').map(s => s + '>:not(.che-lock):not([inert])').join(','))) applyLocks(); }, 1000); };
+      setInterval(() => { if (MANUAL) return; if (mLocked() && document.querySelector(LABS[LAB].quiz.split(',').map(s => s + '>:not(.che-lock):not([inert])').join(','))) applyLocks(); if (isLocked(LAB) && document.querySelector(LABS[LAB].lock.split(',').map(s => s + '>:not(.che-lock):not([inert])').join(','))) applyLocks(); }, 1000); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
     window.addEventListener('storage', e => { if (e.key === KEY) { DB = load(); DB.scores = DB.scores || {}; renderBar(); applyLocks(); } });
   } else if (document.body) injectCSS(); else document.addEventListener('DOMContentLoaded', injectCSS);

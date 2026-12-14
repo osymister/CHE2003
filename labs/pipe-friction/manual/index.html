@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="../../../manifest.webmanifest">
+<meta name="theme-color" content="#0f2133">
+<link rel="icon" href="../../../assets/icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CHE2003 Labs">
+<title>Lab manual: Laminar and turbulent flow in a pipe · CHE2003</title>
+<link rel="stylesheet" href="../../../assets/manual.css">
+<script src="../../../config.js"></script>
+<script src="../../../assets/che2003.js" data-lab="u3l" data-manual="1"></script>
+</head>
+<body>
+<article class="manual">
+<p class="hdr">CHE2003 Unit Operation Laboratory 1 · Unit 3: Flow and pressure measurement</p>
+<h1>LABORATORY EXERCISE 8<span>LAMINAR AND TURBULENT FLOW IN A PIPE</span></h1>
+<h2>Object</h2>
+<p>To investigate the friction loss for laminar and turbulent flow of water through a straight pipe with smooth walls, to find the critical Reynolds number, and to test Poiseuille's equation and the Blasius relation against your own data.</p>
+
+<h2>Theory</h2>
+<p>The parameter that decides whether flow is laminar or turbulent is the Reynolds number</p>
+<div class="eq">Re = <span class="frac"><span>ρ<i>VD</i></span><span>μ</span></span> = <span class="frac"><span><i>VD</i></span><span>ν</span></span>, &nbsp;&nbsp; <i>V</i> = <span class="frac"><span><i>Q</i></span><span><i>A</i></span></span> <span class="n">(1)</span></div>
+<p>where <i>D</i> is the pipe diameter, <i>V</i> the mean velocity, μ the absolute viscosity and ν = μ/ρ the kinematic viscosity. ν falls by about 2 % per °C near room temperature, so the water temperature must be recorded through the run.</p>
+<p>With <b>increasing</b> flow, the Re at which laminar flow breaks down depends on how carefully disturbances in the supply are removed; in a quiet system laminar flow can persist well above Re = 2000. With <b>decreasing</b> flow, the change from turbulent back to laminar is much less sensitive to disturbances and happens at about Re = 2000. That is why readings are taken with the flow falling. In the transition zone the flow switches between laminar and turbulent (intermittent puffs), and because turbulent flow has a higher loss the manometer jumps between two levels.</p>
+<p>In fully developed laminar flow the head loss is proportional to velocity. Poiseuille's equation gives the hydraulic gradient</p>
+<div class="eq"><i>i</i> = <span class="frac"><span><i>h</i><sub>f</sub></span><span><i>L</i></span></span> = <span class="frac"><span>32ν<i>V</i></span><span><i>gD</i>²</span></span> <span class="n">(2)</span></div>
+<p>For a measured flow rate <i>V</i> ∝ <i>Q</i>/<i>D</i>², so <i>i</i> ∝ <i>Q</i>/<i>D</i>⁴: a small error in the assumed bore gives a large error in the predicted gradient. In turbulent flow <i>h</i><sub>f</sub> ∝ <i>V</i><sup><i>n</i></sup>, with <i>n</i> about 1.75 for smooth pipes and 2.0 for very rough pipes or high Re. On a graph of log <i>i</i> against log <i>V</i> the laminar points have a slope of 1 and the turbulent points a slope of <i>n</i>. The Darcy equation, written with the <b>Fanning friction factor</b> <i>f</i>, is</p>
+<div class="eq"><i>h</i><sub>f</sub> = <span class="frac"><span>4<i>fLV</i>²</span><span>2<i>gD</i></span></span>, &nbsp;&nbsp; <i>i</i> = <span class="frac"><span>4<i>fV</i>²</span><span>2<i>gD</i></span></span> <span class="n">(3)</span></div>
+<p>Equating (2) and (3) for laminar flow gives</p>
+<div class="eq"><i>f</i> = <span class="frac"><span>16</span><span>Re</span></span> <span class="n">(4)</span></div>
+<p>In turbulent flow <i>f</i> has to be found by experiment; it falls slowly as Re rises. Two correlations for smooth pipes are</p>
+<div class="eq">Blasius: <i>f</i> = 0.079 / Re<sup>¼</sup>, &nbsp; Re = 5 × 10³ to 10⁵ <span class="n">(5)</span></div>
+<div class="eq">Nikuradse–Kármán: 1/√(4<i>f</i>) = 2 log<sub>10</sub>(Re√(4<i>f</i>)) − 0.8, &nbsp; Re = 5 × 10⁴ to 10⁷ <span class="n">(6)</span></div>
+<p>A pipe that is not perfectly smooth gives turbulent values of <i>f</i> slightly above the Blasius line; laminar flow is unaffected by roughness. This manual uses the Fanning factor <i>f</i>. The Darcy factor used in many textbooks and the Moody chart is λ = 4<i>f</i>, so laminar flow there reads λ = 64/Re.</p>
+<h3>Manometers</h3>
+<p>Part A uses an inverted water U-tube. Part B uses a water-over-mercury U-tube; because both limbs have water above the mercury, the effective density difference is (13.6 − 1), so <b>1 mm of mercury differential = 12.6 mm water gauge</b>. Air trapped in the tubes makes a manometer read low and show a difference with no flow, so the tubes must be bled until both limbs read the same at zero flow.</p>
+
+<h2>Apparatus</h2>
+<div class="spec">
+ <span>Hydraulics bench</span><span>TecQuipment H1 type</span>
+ <span>Pipe friction apparatus</span><span>TecQuipment H7 type, with constant head tank and needle valve</span>
+ <span>Test pipe</span><span>length between tappings <i>L</i> = 524 mm, bore <i>D</i> = 3.0 mm</span>
+ <span>Tappings</span><span>upstream about 45<i>D</i> from the inlet, downstream about 40<i>D</i> from the outlet, so entrance and exit effects have died out and the flow between them is fully developed</span>
+ <span>Water manometer</span><span>inverted U-tube, ±250 mm, air valve at the top</span>
+ <span>Mercury manometer</span><span>U-tube, ±250 mm, bleed valves at the top</span>
+ <span>Flow measurement</span><span>measuring cylinders 500 mL and 1 L, stopwatch, thermometer</span>
+</div>
+
+<h2>Procedure</h2>
+<p><b>Part A: constant head tank and water manometer (laminar, transition and low turbulent flow)</b></p>
+<ol>
+ <li>The apparatus is mounted level on the bench with the constant head tank feeding the test pipe through a flexible hose. The overflow goes to the sump.</li>
+ <li>Open the needle valve part way so water flows, then bleed the piezometer tubes to clear trapped air. Close the needle valve.</li>
+ <li>With no flow, both limbs of the manometer must read the same. If they do not, air is still trapped: bleed again.</li>
+ <li>Use the air valve at the top of the manometer so the levels sit near mid-scale.</li>
+ <li>Open the needle valve fully. The differential <i>h</i><sub>1</sub> + <i>h</i><sub>2</sub> should be over 400 mm. Measure the flow with the measuring cylinder and stopwatch, and read the water temperature.</li>
+ <li>Close the needle valve in stages down to a differential of about 20 mm. Take at least 12 sets of readings, at least 6 of them below 100 mm, so you cover the laminar region and the transition from turbulent to laminar.</li>
+</ol>
+<p><b>Part B: bench supply and mercury U-tube (turbulent flow)</b></p>
+<ol start="7">
+ <li>Connect the bench supply hose directly to the pipe and isolate the water manometer by closing the tap at the downstream tapping. Its ±250 mm range could not show the large turbulent losses.</li>
+ <li>Open the needle valve slightly and flush air through the bleed valves at the top of the mercury U-tube. Close the needle valve and check that both mercury limbs are level.</li>
+ <li>Open the needle valve fully for the largest flow, record the differential and flow rate, then close it in stages to give at least 10 readings, down to about 20 mm of mercury. Record the temperature now and then.</li>
+</ol>
+<p class="note">At UTech take <i>g</i> = 9.784 m/s².</p>
+
+<h2>Treatment of Results</h2>
+<ol class="alpha">
+ <li data-l="a">Tabulate for both parts: quantity, time, <i>h</i><sub>1</sub>, <i>h</i><sub>2</sub>, temperature, <i>V</i>, log <i>V</i>, <i>i</i>, log <i>i</i>, <i>f</i>, log <i>f</i>, Re, log Re.</li>
+ <li data-l="b">Plot <i>i</i> against <i>V</i> for Part A. Identify the transition point and the critical Re, and compare the laminar slope with 32ν/(<i>gD</i>²).</li>
+ <li data-l="c">Plot log <i>i</i> against log <i>V</i> for both parts. Find the two slopes and the critical Re from their intersection.</li>
+ <li data-l="d">Plot log <i>f</i> against log Re with the lines <i>f</i> = 16/Re and <i>f</i> = 0.079/Re<sup>¼</sup>.</li>
+ <li data-l="e">State whether Poiseuille's equation is verified, and discuss the main sources of error.</li>
+</ol>
+
+<h2>Properties of Water</h2>
+<table><thead><tr><th>θ (°C)</th><th>ρ (kg/m³)</th><th>μ (mPa·s)</th><th>ν (10⁻⁶ m²/s)</th></tr></thead><tbody>
+<tr><td>20</td><td>998.2</td><td>1.0017</td><td>1.0035</td></tr>
+<tr><td>22</td><td>997.8</td><td>0.9548</td><td>0.9569</td></tr>
+<tr><td>24</td><td>997.3</td><td>0.9111</td><td>0.9136</td></tr>
+<tr><td>25</td><td>997.1</td><td>0.8904</td><td>0.8931</td></tr>
+<tr><td>26</td><td>996.8</td><td>0.8705</td><td>0.8733</td></tr>
+<tr><td>27</td><td>996.5</td><td>0.8512</td><td>0.8542</td></tr>
+<tr><td>28</td><td>996.3</td><td>0.8326</td><td>0.8357</td></tr>
+<tr><td>29</td><td>996.0</td><td>0.8146</td><td>0.8179</td></tr>
+<tr><td>30</td><td>995.7</td><td>0.7972</td><td>0.8007</td></tr>
+<tr><td>32</td><td>995.1</td><td>0.7642</td><td>0.7680</td></tr>
+<tr><td>34</td><td>994.4</td><td>0.7332</td><td>0.7374</td></tr>
+</tbody></table>
+<p class="note">Interpolate linearly for your recorded temperature.</p>
+<div id="che-manual-confirm"></div>
+</article>
+</body>
+</html>

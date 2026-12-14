@@ -1,41 +1,50 @@
 # CHE2003 virtual labs
 
-Virtual unit operations labs for CHE2003 Unit Operation Laboratory 1 (BEng Chemical Engineering, Level 3). A static site for GitHub Pages: no server, no build step.
+Virtual unit operations labs for CHE2003 Unit Operation Laboratory 1 (BEng Chemical Engineering, Level 3). A static site for GitHub Pages with no server and no build step. It can be installed as an app (PWA) on phones, tablets and laptops.
 
-| Unit | Lab | Path |
-|---|---|---|
-| 1 Transport phenomena | Plate-flow simulation, falling-ball viscometry, concentric-cylinder rheometry | `labs/unit1-transport-phenomena/` |
-| 2 Mechanical separation | Sedimentation, dead-end and crossflow filtration, particle equivalent diameter | `labs/unit2-mechanical-separation/` |
-| 3 Flow and pressure measurement | Flow measuring apparatus: Venturi, orifice, rotameter, enlargement and bend | `labs/flow-measurement/` |
-| 3 Flow and pressure measurement | Marcet boiler | `labs/marcet-boiler/` |
-| 3 Flow and pressure measurement | Laminar and turbulent pipe flow (Exercise 8) | `labs/pipe-friction/` |
-| 3 Flow and pressure measurement | Centrifugal pump characteristics (Exercise 9) | `labs/centrifugal-pump/` |
-| 4 Liquid mixing | Scale-up, flow patterns and power, mixing time | `labs/unit4-liquid-mixing/` |
+Each lab has its own manual, laid out like the UTech lab sheets, and its own pre-lab and post-lab quizzes. The pre-lab quiz opens after the student confirms they have read the manual. The rig opens after they pass the pre-lab quiz.
+
+| Unit | Exercise | Lab | Path |
+|---|---|---|---|
+| 1 Transport phenomena | 1.1 | Momentum transport simulation | `labs/u1-momentum-simulation/` |
+| | 1.2 | Falling-ball viscometry | `labs/u1-falling-ball-viscometer/` |
+| | 1.3 | Rheometry (concentric-cylinder viscometer) | `labs/u1-rheometry/` |
+| 2 Mechanical separation | 2.1 | Sedimentation | `labs/u2-sedimentation/` |
+| | 2.2 | Membrane filtration | `labs/u2-filtration/` |
+| | 2.3 | Particle size and equivalent diameter | `labs/u2-particle-size/` |
+| 3 Flow and pressure measurement | 4 | Flow measuring apparatus | `labs/flow-measurement/` |
+| | 1 | Marcet boiler | `labs/marcet-boiler/` |
+| | 8 | Laminar and turbulent flow in a pipe | `labs/pipe-friction/` |
+| | 9 | Centrifugal pump characteristics | `labs/centrifugal-pump/` |
+| 4 Liquid mixing | 4.1 | Mixing scale-up | `labs/u4-scale-up/` |
+| | 4.2 | Flow patterns, power consumption and mixing time | `labs/u4-power-mixing/` |
+
+Every lab's manual is at `<lab path>manual/`.
 
 ## How it works
 
-- **Students** open the front page, enter their name and student ID, and pick a lab. Each lab's rig, analysis and post-lab quiz stay locked until the student scores at least the pass mark (70 % by default) on the pre-lab quiz. Retakes are allowed; the first score and attempt count are kept.
-- **Submitting scores.** When a quiz's best score reaches the submit mark (70 % by default), the student presses "Submit to instructor". The best score, first score and attempt count are posted to the instructor's Google Sheet through a small Apps Script web app (script text and setup in the portal). Unsent submissions are queued and retried.
-- **Instructor portal** (`/instructor/`): a live gradebook laid out like an LMS grade export (optionally merged into the instructor's own export), Excel/CSV download, gradebook setup, course settings, and instructor preview (no locks).
+- **Students** sign in on the front page with their name, student ID and the class code from their instructor (for example `SYM-25S2-K7Q`). The class decides which labs they see, when each opens and closes, and the pass marks.
+- **Scores.** Once a quiz's best score reaches the class's submit mark, the student presses "Submit to instructor". The submission goes to the course gradebook, a Google Sheet behind an Apps Script web app owned by the course owner. Unsent submissions are queued and retried.
+- **Instructor portal** (`/instructor/`, linked as "Instructor login" on the front page): each instructor logs in with a code. The Apps Script checks the code, not the website. Instructors manage their classes (lab release, open/close dates, pass marks) and read a gradebook laid out like an LMS export, with Excel download. The course owner also issues and revokes instructor codes, starts a new term (archiving the old submissions to their own tab), and edits site settings. The instructor guide is served by the gradebook after login.
 
-Readings and lock status are stored in the student's browser (`localStorage`). The Unit 3 labs follow the UTech handouts; Units 1, 2 and 4 use typical textbook equipment sizes.
-
-## Guides
-
-- Student guide: `guide/students/`
-- Instructor guide: `guide/instructors/` (gradebook setup, grading, settings, lab notes, troubleshooting)
+Readings, manual confirmations and quiz attempts are stored on the student's device (`localStorage`).
 
 ## Settings and security
 
-Course settings live in `config.js`. The portal saves them by committing to this repository with a fine-grained GitHub token (Contents: read and write) that stays in the instructor's browser, so only people with write access to the repository can change them. Everything on a GitHub Pages site is public, including `config.js` and the gradebook web app link, so a determined student could post a made-up submission. Reading grades needs the instructor's gradebook key, which is kept in the Apps Script and the instructor's browser only.
+`config.js` holds only public site settings (course title, default marks, the gradebook web-app link). The portal saves it through a fine-grained GitHub token kept in the owner's browser. The gradebook script is **not** in this repository: the owner keeps it privately and sets their own owner code in it. Instructor codes are stored as salted hashes. Everything on a GitHub Pages site is public, so quiz locks run in the browser and a determined student could get round them. Treat the quizzes as low-stakes.
+
+## Offline app
+
+`sw.js` caches every student page. After changing any page, run `python3 tools/make-sw.py` so installed apps pick up the change. Install instructions for students are at `guide/install/`.
 
 ## Run locally
 
-Open `index.html` directly, or run `python3 -m http.server` in this folder and browse to http://localhost:8000.
+Run `python3 -m http.server` in this folder and browse to http://localhost:8000.
 
 ## Adding a lab
 
-1. Put the page at `labs/<name>/index.html`.
-2. In its `<head>`, add `<script src="../../config.js"></script>` and `<script src="../../assets/che2003.js" data-lab="<id>"></script>`.
-3. Add the lab to `LABS` in `assets/che2003.js` (unit, title, path, pre-lab hash, and CSS selectors to lock).
+1. Put the page at `labs/<name>/index.html` and its manual at `labs/<name>/manual/index.html` (copy an existing manual page).
+2. In the lab's `<head>`, add `<script src="../../config.js"></script>` and `<script src="../../assets/che2003.js" data-lab="<id>"></script>`.
+3. Add the lab to `LABS` in `assets/che2003.js`: unit, number, title, path, pre-lab hash, the quiz container to lock until the manual is read, and the parts to lock until the pre-lab is passed.
 4. Call `CHE.score('<id>', 'pre' | 'post', score, total)` when a quiz attempt is complete.
+5. Run `python3 tools/make-sw.py`.

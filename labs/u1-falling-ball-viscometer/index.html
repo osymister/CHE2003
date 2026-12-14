@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transport phenomena lab</title>
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#0f2133">
+<link rel="icon" href="../../assets/icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CHE2003 Labs">
+<title>Falling-ball viscometry · CHE2003</title>
 <meta name="claude:search" content="An interactive virtual laboratory for transport phenomena: a momentum-transport flow simulator between parallel plates, a falling-ball viscometer and a rotational concentric-cylinder rheometer. Students set conditions, collect realistic noisy readings, copy their data for a lab report, and take pre-lab and post-lab quizzes. Styled like a precision instrument panel in aluminium grey with an orange pointer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
@@ -90,16 +97,16 @@ footer{color:var(--mute);font-size:14px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="../../config.js"></script>
-<script src="../../assets/che2003.js" data-lab="u1"></script>
+<script src="../../assets/che2003.js" data-lab="u1b"></script>
 </head>
 <body>
 <header><div class="band"><div class="wrap">
  <div class="top">
-  <div><h1>Transport phenomena lab</h1><p class="sub">CHE2003 Unit Operations Laboratory 1, Unit 1: simulation, viscometry and rheology</p></div>
+  <div><h1>Falling-ball viscometry</h1><p class="sub">CHE2003 Unit Operation Laboratory 1, Unit 1, Exercise 1.2: viscosity of glycerol–water mixtures against composition and temperature</p></div>
   <div class="idbox"><label for="sid">Student ID (sets your personal data set)</label><input id="sid" type="text" autocomplete="off" placeholder="e.g. 2201234"></div>
  </div>
  <nav class="scroll" id="nav">
-  <a href="#guide">Guide</a><a href="#prelab">Pre-lab quiz</a><a href="#sim">Lab 1 Simulation</a><a href="#visc">Lab 2 Viscometry</a><a href="#rheo">Lab 3 Rheology</a><a href="#postlab">Post-lab quiz</a>
+  <a href="manual/">Lab manual</a><a href="#prelab">Pre-lab quiz</a><a href="#visc">Viscometer</a><a href="#postlab">Post-lab quiz</a>
  </nav>
 </div></div></header>
 
@@ -134,7 +141,7 @@ footer{color:var(--mute);font-size:14px}
 
 <!-- PRELAB -->
 <section id="v-prelab" class="band"><div class="wrap" style="max-width:820px">
- <h2>Pre-lab quiz</h2><p class="note">Ten questions. Answers are saved in this browser. Submit to see your score and an explanation for each answer.</p>
+ <h2>Pre-lab quiz</h2><p class="note">Questions on the lab manual. Answers are saved in this browser. Submit to see your score and an explanation for each answer.</p>
  <div id="q-pre"></div>
 </div></section>
 
@@ -274,7 +281,7 @@ footer{color:var(--mute);font-size:14px}
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='che2003-u1-lab';
+const KEY='che2003-u1b-v1';
 let st={id:'',sim:[],visc:[],rheo:[],quiz:{pre:{},post:{}},graded:{}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st=Object.assign(st,s)}catch(e){}
@@ -476,42 +483,36 @@ $('#x-b').onclick=()=>{const ty=+$('#x-ty').value||0,K=+$('#x-K').value,n=+$('#x
 
 /* ================= QUIZZES ================= */
 const QZ={pre:[
- ['Newton\'s law of viscosity relates shear stress to…',['the velocity gradient normal to the flow','the pressure drop along a pipe','the fluid density','the absolute velocity'],0,'τ<sub>yx</sub> = −μ dv<sub>x</sub>/dy: stress is proportional to the velocity gradient across the flow.'],
- ['The SI unit of dynamic viscosity is…',['Pa·s','m²/s','N/m','Pa/s'],0,'Pa·s (1 Pa·s = 1000 cP). m²/s is the unit of kinematic viscosity.'],
- ['The kinematic viscosity of water at 20 °C is about…',['1.0 × 10⁻⁶ m²/s','1.0 × 10⁻³ m²/s','1.0 m²/s','1.0 × 10⁻⁹ m²/s'],0,'ν = μ/ρ = 1.0 × 10⁻³ / 998 ≈ 1.0 × 10⁻⁶ m²/s.'],
- ['As the temperature of a liquid such as glycerol rises, its viscosity…',['falls steeply','rises steeply','stays the same','first rises then falls'],0,'Liquid viscosity falls with temperature, roughly as μ = A·exp(E/RT). Glycerol loses more than half its viscosity between 20 and 30 °C.'],
- ['Stokes\' law for a falling sphere is valid when the particle Reynolds number is…',['below about 0.5','between 1 and 1000','above 2000','any value'],0,'Stokes\' law assumes creeping flow, where inertia is negligible: Re = ρvd/μ well below 1.'],
- ['A ball in a viscometer reaches terminal velocity when…',['weight equals buoyancy plus drag','drag equals zero','buoyancy equals zero','weight equals drag only'],0,'At terminal velocity there is no net force: mg = buoyancy + drag.'],
- ['A shear-thinning (pseudoplastic) power-law fluid has a flow index n that is…',['less than 1','equal to 1','greater than 1','negative'],0,'Apparent viscosity η = Kγ̇ⁿ⁻¹ falls with shear rate when n < 1.'],
- ['A Bingham plastic…',['does not flow until the stress exceeds a yield stress','flows at any stress, with constant viscosity','thickens as it is sheared','has zero viscosity at high shear'],0,'τ = τ<sub>y</sub> + μ<sub>p</sub>γ̇ above the yield stress; below it the material behaves as a solid.'],
- ['Why is a wall correction applied in a falling-ball viscometer?',['The tube walls slow the ball, so the raw viscosity is too high','The walls speed the ball up','The walls change the fluid density','It corrects for temperature'],0,'The walls add drag, so the ball falls slower than in an infinite fluid and Stokes\' law over-predicts μ.'],
- ['In a concentric-cylinder rheometer the quantities measured directly are…',['torque and rotational speed','shear stress and shear rate','viscosity and density','pressure and flow rate'],0,'The instrument measures torque and speed. Shear stress and shear rate are calculated from the geometry.']],
+ ["A ball falls at terminal velocity when",["its weight equals buoyancy plus drag", "drag is zero", "buoyancy equals its weight", "it reaches the bottom of the tube"],0,"At terminal velocity there is no net force: weight = buoyancy + drag (equation 1)."],
+ ["Stokes' law gives the viscosity as",["μ = 18v/(d²gρ<sub>s</sub>)", "μ = d²g(ρ<sub>s</sub> − ρ)/(18v)", "μ = d g ρ v/18", "μ = ρvd"],1,"Substituting F<sub>D</sub> = 3πμdv into the force balance gives equation (2)."],
+ ["Stokes' law is valid only when the particle Reynolds number is",["between 1 and 1000", "above 2000", "below about 0.5", "exactly 1"],2,"Stokes' law assumes creeping flow (equation 3). At higher Re<sub>p</sub> inertia adds drag."],
+ ["If Re<sub>p</sub> is too large, the viscosity calculated from Stokes' law is",["too low, so use a bigger ball", "unaffected", "negative", "too high, so use a smaller or lighter ball"],3,"Extra inertial drag slows the ball, and equation (2) interprets the slower fall as a higher viscosity."],
+ ["The Faxén wall correction is needed because",["the tube walls slow the ball, so the raw viscosity is too high", "the walls speed the ball up", "the walls change the liquid density", "the ball rotates"],0,"Equation (4) multiplies μ<sub>Stokes</sub> by a factor below 1, larger for larger d/D."],
+ ["Fall times should be between 5 and 60 s because",["Stokes' law fails above 5 s", "short times give a large timing error, and very long ones waste time", "the bath cannot hold temperature for 60 s", "the ball dissolves"],1,"A ±0.1 s reaction error is 2 % of 5 s but only 0.2 % of 50 s."],
+ ["The ball must already be at terminal velocity when it passes mark A because",["Stokes' law only applies to accelerating balls", "the stopwatch starts automatically", "v = L/t assumes a constant speed between the marks", "the wall correction needs it"],2,"If the ball is still accelerating, the measured mean speed is too low and μ too high."],
+ ["According to equation (5), a plot that should give a straight line is",["μ against T in °C", "μ against 1/T in °C", "ln μ against T", "ln μ against 1/T, with T in kelvin"],3,"μ = A exp(E<sub>a</sub>/RT), so ln μ = ln A + (E<sub>a</sub>/R)(1/T)."]],
 post:[
- ['A 3.175 mm steel ball (7850 kg/m³) falls 200 mm in 7.80 s through a fluid of density 1260 kg/m³. Ignoring wall effects, μ is about…',['1.41 Pa·s','0.71 Pa·s','2.82 Pa·s','0.141 Pa·s'],0,'v = 0.200/7.80 = 0.02564 m/s; μ = d²gΔρ/(18v) = (3.175×10⁻³)²(9.81)(6590)/(18 × 0.02564) = 1.41 Pa·s.'],
- ['For the same run, the particle Reynolds number is about…',['0.07, so Stokes\' law holds','7, so Stokes\' law fails','700, so the flow is turbulent','0.0007, so the ball is not moving'],0,'Re = ρvd/μ = 1260 × 0.02564 × 0.003175 / 1.41 = 0.073.'],
- ['Stokes\' law gives 1.00 Pa·s with d/D = 0.10. After the Faxén correction the viscosity is about…',['0.79 Pa·s','1.26 Pa·s','1.00 Pa·s','0.90 Pa·s'],0,'Factor = 1 − 2.104(0.1) + 2.09(0.1)³ − 0.95(0.1)⁵ = 0.792, so μ = 0.79 Pa·s.'],
- ['Torque is 2.00 mN·m on a bob with Rᵢ = 12.5 mm and L = 37.5 mm. The shear stress at the bob is about…',['54 Pa','5.4 Pa','543 Pa','0.54 Pa'],0,'τ = T/(2πRᵢ²L) = 0.00200 / (2π × 0.0125² × 0.0375) = 54.3 Pa.'],
- ['A log-log plot of τ against γ̇ is a straight line of slope 0.45. The fluid is…',['shear-thinning with n = 0.45','shear-thickening with n = 0.45','Newtonian','a Bingham plastic'],0,'For a power-law fluid log τ = log K + n log γ̇, so the slope is n. n < 1 means shear-thinning.'],
- ['A power-law fluid has K = 2.0 Pa·sⁿ and n = 0.5. Its apparent viscosity at 100 s⁻¹ is…',['0.20 Pa·s','20 Pa·s','2.0 Pa·s','0.02 Pa·s'],0,'η = Kγ̇ⁿ⁻¹ = 2.0 × 100⁻⁰·⁵ = 0.20 Pa·s.'],
- ['When a Herschel-Bulkley model is fitted to a flow curve, the intercept on the stress axis is…',['the yield stress','the consistency index','the flow index','the plastic viscosity'],0,'At γ̇ → 0, τ → τ<sub>y</sub>.'],
- ['In plate start-up flow, doubling the gap between the plates makes the time to reach steady state…',['four times longer','twice as long','unchanged','half as long'],0,'Momentum diffuses with time scale h²/ν, so doubling h gives four times the time.'],
- ['Started from rest with the same gap, which fluid reaches steady Couette flow first?',['Glycerol, because its ν is about 1000 times larger','Water, because it is less viscous','Both together','Neither ever reaches steady state'],0,'The diffusion time is h²/ν. Glycerol\'s kinematic viscosity (about 1.1 × 10⁻³ m²/s) is far larger than water\'s, so momentum spreads faster.'],
- ['For pressure-driven flow between plates, a shear-thinning fluid gives a velocity profile that is…',['flatter than a parabola','exactly parabolic','more sharply peaked than a parabola','linear'],0,'Low viscosity near the high-shear walls and high viscosity near the centre flatten the profile towards plug flow.']]};
+ ["A 3.175 mm steel ball (7850 kg/m³) falls 200 mm in 7.80 s through a liquid of 1260 kg/m³. Ignoring the wall, μ is about",["0.71 Pa·s", "1.41 Pa·s", "2.82 Pa·s", "0.141 Pa·s"],1,"v = 0.200/7.80 = 0.0256 m/s; μ = (0.003175)² × 9.81 × 6590 / (18 × 0.0256) ≈ 1.41 Pa·s."],
+ ["For the same run, Re<sub>p</sub> is about",["7, so Stokes' law fails", "700", "0.07, so Stokes' law holds", "0.0007"],2,"Re<sub>p</sub> = 1260 × 0.0256 × 0.003175 / 1.41 ≈ 0.073."],
+ ["Stokes' law gives 1.00 Pa·s with d/D = 0.10. After the Faxén correction the viscosity is about",["1.26 Pa·s", "1.00 Pa·s", "0.90 Pa·s", "0.79 Pa·s"],3,"Factor = 1 − 0.2104 + 0.00209 − 0.0000095 ≈ 0.792."],
+ ["Your ln μ against 1/T plot has a slope of 6000 K. The activation energy for viscous flow is about",["50 kJ/mol", "6.0 kJ/mol", "722 J/mol", "0.72 kJ/mol"],0,"E<sub>a</sub> = slope × R = 6000 × 8.314 ≈ 49.9 kJ/mol."],
+ ["Your repeat drops at one condition differ by ±0.3 s on a 6 s fall time. The uncertainty this gives in μ is about",["±0.5 %", "±5 %", "±50 %", "±0.05 %"],1,"μ ∝ t (v = L/t), so a 5 % spread in t gives about 5 % in μ."],
+ ["As the glycerol content of the mixture rises, the viscosity",["falls steeply", "stays about constant", "rises very steeply", "rises in proportion to mass fraction"],2,"Glycerol is about 1400 times more viscous than water at 20 °C, and mixture viscosity rises steeply with glycerol content."]]};
 function quiz(k){const qs=QZ[k],ans=st.quiz[k],g=st.graded[k];let sc=0;
  const h=qs.map((q,i)=>{const ord=order(k,i,q[1].length),a=ans[i];if(g&&a===q[2])sc++;
   return `<div class="q ${g?'graded':''}"><p>${i+1}. ${q[0]}</p>${ord.map(j=>`<label><input type="radio" name="${k}${i}" value="${j}" ${a===j?'checked':''} ${g?'disabled':''}><span>${q[1][j]}${g&&j===q[2]?' <span class="right">correct answer</span>':''}${g&&a===j&&j!==q[2]?' <span class="wrong">your answer</span>':''}</span></label>`).join('')}<div class="why">${q[3]}</div></div>`}).join('');
  $('#q-'+k).innerHTML=h+`<div class="row" style="margin-top:16px">${g?`<div><div class="score">${sc} / ${qs.length}</div><div class="note">${esc(g)}</div></div><button id="${k}-cp">Copy result</button><button id="${k}-re">Try again</button>`:`<button class="go" id="${k}-go">Submit answers</button><span class="note" id="${k}-n"></span>`}</div>`;
  if(g){$('#'+k+'-re').onclick=()=>{st.quiz[k]={};delete st.graded[k];save();quiz(k)};
-  $('#'+k+'-cp').onclick=e=>{const t=`CHE2003 Unit 1 ${k==='pre'?'pre-lab':'post-lab'} quiz. Student ID: ${st.id||'guest'}. Score ${sc}/${qs.length}. ${g}`;navigator.clipboard?.writeText(t).then(()=>e.target.textContent='Copied',()=>showOvl(t))??showOvl(t)}}
+  $('#'+k+'-cp').onclick=e=>{const t=`CHE2003 Exercise 1.2 ${k==='pre'?'pre-lab':'post-lab'} quiz. Student ID: ${st.id||'guest'}. Score ${sc}/${qs.length}. ${g}`;navigator.clipboard?.writeText(t).then(()=>e.target.textContent='Copied',()=>showOvl(t))??showOvl(t)}}
  else{$('#q-'+k).onchange=e=>{const m=e.target.name?.match(/(\d+)$/);if(m){st.quiz[k][m[1]]=+e.target.value;save()}};
   $('#'+k+'-go').onclick=()=>{const miss=qs.length-Object.keys(st.quiz[k]).length;if(miss){$('#'+k+'-n').textContent=`${miss} unanswered.`;return}
-   const d=new Date();st.graded[k]=`Submitted ${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`;save();quiz(k);$('#q-'+k).scrollIntoView();if(window.CHE)CHE.score('u1',k,qs.filter((q,i)=>st.quiz[k][i]===q[2]).length,qs.length)}}}
+   const d=new Date();st.graded[k]=`Submitted ${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`;save();quiz(k);$('#q-'+k).scrollIntoView();if(window.CHE)CHE.score('u1b',k,qs.filter((q,i)=>st.quiz[k][i]===q[2]).length,qs.length)}}}
 function order(k,i,n){const r=mul(hash((st.id||'guest')+k+i)),a=[...Array(n).keys()];for(let j=n-1;j>0;j--){const s=Math.floor(r()*(j+1));[a[j],a[s]]=[a[s],a[j]]}return a}
 
 /* ================= ROUTING + BOOT ================= */
-let view='sim';
-const VIEWS=['guide','prelab','sim','visc','rheo','postlab'];
-function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'sim';
+let view='visc';
+const VIEWS=['prelab','visc','postlab'];
+function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'visc';
  VIEWS.forEach(v=>$('#v-'+v).classList.toggle('on',v===view));
  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+view));
  if(view!=='sim'&&sim.run){sim.run=false;$('#s-run').textContent='Start'}

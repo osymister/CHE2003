@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#0f2133">
+<link rel="icon" href="../../assets/icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CHE2003 Labs">
 <title>Flow measurement lab</title>
 <meta name="claude:search" content="An interactive virtual laboratory for a flow measuring apparatus on a hydraulic bench, with a Venturi meter, gradual enlargement, orifice plate, 90 degree bend and rotameter. Students take a pre-lab quiz, set the supply valve, adjust the manometer air valve, read eight manometer tubes and the rotameter through a magnifier, time a weigh tank, then compute discharge coefficients, loss coefficients and a rotameter calibration and take a post-lab quiz. It looks like a deep blue lab poster with a drawn rig, manometer board and charts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -89,7 +96,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <p class="kick">CHE2003 Unit Operations Laboratory I · Unit 3, Lab 1</p>
   <h1>Flow measuring apparatus: Venturi, orifice and rotameter</h1>
   <nav id="tabs" aria-label="Lab sections">
-   <a href="#brief">Brief and theory</a><a href="#prelab">Pre-lab quiz</a><a href="#rig">Run the rig</a><a href="#analysis">Analysis</a><a href="#postlab">Post-lab quiz</a>
+   <a href="manual/">Lab manual</a><a href="#prelab">Pre-lab quiz</a><a href="#rig">Run the rig</a><a href="#analysis">Analysis</a><a href="#postlab">Post-lab quiz</a>
   </nav>
  </div>
 </header>
@@ -601,8 +608,8 @@ function renderQuiz(w){const box=$('q-'+w),A=S.quiz[w];
  $('r-'+w).addEventListener('click',()=>{S.quiz[w]={};save();renderQuiz(w)})});
 
 // ---------- routing ----------
-const VIEWS=['brief','prelab','rig','analysis','postlab'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'brief';
+const VIEWS=['prelab','rig','analysis','postlab'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'rig';
  VIEWS.forEach(n=>$('v-'+n).classList.toggle('on',n==v));
  document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')=='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(v=='analysis')renderAnalysis()}

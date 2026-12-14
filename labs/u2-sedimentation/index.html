@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mechanical separation virtual lab</title>
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#0f2133">
+<link rel="icon" href="../../assets/icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CHE2003 Labs">
+<title>Sedimentation · CHE2003</title>
 <meta name="claude:search" content="An interactive virtual laboratory for a chemical engineering unit operations course covering sedimentation, membrane filtration and particle settling. Students set operating conditions on drawn apparatus (settling tank with tracer probe and inlet baffle, batch settling cylinder, dead-end and crossflow membrane rigs, falling-particle column), collect noisy raw data, copy it as CSV for lab reports, and take pre-lab and post-lab quizzes. Clean white page with teal water and ochre sediment colours.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -102,14 +109,14 @@ textarea{width:100%;min-height:120px;font:13px "IBM Plex Mono",monospace;backgro
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script src="../../config.js"></script>
-<script src="../../assets/che2003.js" data-lab="u2"></script>
+<script src="../../assets/che2003.js" data-lab="u2a"></script>
 </head>
 <body>
 <header class="band">
  <div class="wrap">
   <div class="top">
    <div>
-    <h1>Mechanical separation virtual lab</h1>
+    <h1>Sedimentation</h1>
     <p>CHE2003 Unit Operation Laboratory 1, Unit 2. Set the conditions, run the rig, and take the raw data away for your report.</p>
    </div>
    <div class="grp">
@@ -119,10 +126,9 @@ textarea{width:100%;min-height:120px;font:13px "IBM Plex Mono",monospace;backgro
    </div>
   </div>
   <nav id="nav">
+   <a href="manual/">Lab manual</a>
    <a href="#quizzes">Pre- and post-lab quizzes</a>
-   <a href="#sedimentation">Lab 1 · Sedimentation</a>
-   <a href="#filtration">Lab 2 · Filtration</a>
-   <a href="#particle-size">Lab 3 · Particle size</a>
+   <a href="#sedimentation">Sedimentation</a>
    <a href="#notes">Notes for staff</a>
   </nav>
  </div>
@@ -303,7 +309,7 @@ const rhoW = T => 1000*(1-((T+288.9414)/(508929.2*(T+68.12963)))*(T-3.9863)**2);
 function linfit(xs,ys){const n=xs.length;let sx=0,sy=0,sxx=0,sxy=0;for(let i=0;i<n;i++){sx+=xs[i];sy+=ys[i];sxx+=xs[i]*xs[i];sxy+=xs[i]*ys[i]}const b=(n*sxy-sx*sy)/(n*sxx-sx*sx);return{b,a:(sy-b*sx)/n}}
 
 /* ---------- storage ---------- */
-const KEY='che2003-u2-v1';
+const KEY='che2003-u2a-v1';
 let store={runs:{},group:'DEMO',quiz:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.runs)store=Object.assign(store,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
@@ -700,33 +706,29 @@ $('#parForm').addEventListener('submit',e=>{e.preventDefault();
    QUIZZES
    ========================================================= */
 const PRE=[
- ['For a single sphere settling in the Stokes regime, the drag coefficient is',['C_D = 24/Re','C_D ≈ 0.44, independent of Re','C_D = 18.5/Re^0.6','C_D = 64/Re'],0,'Stokes’ law holds for Re below about 0.3, where C_D = 24/Re. 0.44 is the Newton regime value; 18.5/Re^0.6 is the intermediate-regime fit.'],
- ['Sludge-line (zone) settling is expected when',['the suspension is dilute and particles differ widely in size','the suspension is concentrated or flocculated, so particles settle together','the liquid is very viscous','the particles are less dense than the liquid'],1,'At high concentration or with flocculation, particles hinder each other and fall as a block with a sharp interface. Dilute polydisperse suspensions settle selectively, each size at its own velocity.'],
- ['In a pulse tracer test on a settling tank, the theoretical residence time τ is',['the time of the concentration peak','the time the tracer first appears','V/Q, tank volume divided by flow rate','the time for 50% of the tracer to leave'],2,'τ = V/Q. Comparing the measured mean residence time with τ reveals dead volume; comparing first appearance with τ reveals short-circuiting.'],
- ['The main job of an inlet baffle in a rectangular settling tank is to',['raise the overflow rate','break the inlet jet and spread the flow over the full cross-section','stop the sludge from compressing','increase the water temperature'],1,'The baffle dissipates the jet’s momentum so the flow is spread across the tank, reducing short-circuiting and dead zones.'],
- ['In an ideal (Hazen) settling tank, particles are fully removed if their settling velocity is at least',['the horizontal flow velocity','the overflow rate Q/A','the tank depth divided by τ multiplied by 2','the Stokes velocity of the largest particle'],1,'A particle entering at the surface reaches the floor before the outlet if v_s ≥ H/τ = Q/A, the overflow (surface loading) rate. Depth drops out.'],
- ['What separates crossflow from normal-flow (dead-end) filtration?',['Crossflow uses no pressure','In crossflow the feed runs tangentially across the membrane, sweeping deposits away','Normal flow always uses smaller pores','Crossflow can only filter gases'],1,'In normal flow all feed is driven through the membrane and solids build up as a cake. In crossflow the tangential flow shears the surface and limits cake growth.'],
- ['For cake filtration at constant pressure, a plot that gives a straight line is',['V against t','t/V against V','ln V against t','J against 1/t'],1,'Integrating the Ruth equation gives t/V = (μαc/2A²ΔP)V + μR_m/(AΔP), linear in V.'],
- ['A particle’s volume-equivalent diameter is',['the diameter of the sieve aperture it just passes','the diameter of a sphere with the same volume','its longest dimension','the diameter of a sphere with the same settling velocity'],1,'d_v = (6V/π)^(1/3). The sphere with the same settling velocity gives the free-falling (or Stokes) diameter instead.'],
-];
+ ["A concentrated, flocculated slurry settling in a cylinder shows",["a sharp sludge line falling at a constant rate at first (zone settling)", "no interface, only gradual clearing", "particles all at their own velocities", "no settling at all"],0,"The slurry settles as one mass, so a clear interface forms (zone settling)."],
+ ["A dilute suspension of discrete particles settles",["as a single mass with a sharp interface", "selectively, each particle at its own velocity, with no sharp interface", "only after flocculation", "upwards"],1,"This is selective settling; it is sampled with a pipette instead of read from an interface."],
+ ["In the pipette method, the concentration at depth h after time t contains only particles with",["v<sub>s</sub> &gt; h/t", "v<sub>s</sub> = 0", "v<sub>s</sub> &lt; h/t", "d larger than the pipette tip"],2,"Every particle faster than h/t has already fallen past the sampling point."],
+ ["The nominal residence time of a 40 L tank fed at 4 L/min is",["160 min", "0.1 min", "36 min", "10 min"],3,"τ = V/Q = 40/4 = 10 min (equation 3)."],
+ ["A measured mean residence time t<sub>m</sub> well below τ indicates",["dead (stagnant) volume", "perfect plug flow", "a tracer that is too concentrated", "an evaporating tank"],0,"The active volume fraction is t<sub>m</sub>/τ."],
+ ["The Morrill dispersion index t<sub>90</sub>/t<sub>10</sub> is",["0 for plug flow", "1 for plug flow and about 22 for a fully mixed tank", "22 for plug flow", "always 1"],1,"A narrow RTD gives t<sub>90</sub> ≈ t<sub>10</sub>."],
+ ["In an ideal (Hazen) settling tank, a particle is fully removed if its settling velocity is at least",["the horizontal flow velocity", "the tank depth", "the overflow rate Q/A", "the Stokes velocity of the largest particle"],2,"Equation (5): v<sub>0</sub> = Q/A. Tank depth drops out."],
+ ["The main job of the inlet baffle is to",["raise the overflow rate", "compress the sludge", "heat the water", "break the inlet jet and spread the flow over the full cross-section"],3,"Spreading the flow reduces short-circuiting and dead zones."]];
 const POST=[
- ['A tracer run gives t₁₀ = 6 min and t₉₀ = 30 min. The Morrill dispersion index is',['0.2','5','24','36'],1,'Morrill index = t₉₀/t₁₀ = 30/6 = 5. Ideal plug flow gives 1; values above about 2 show strong mixing.'],
- ['With τ = 20 min, the measured mean residence time is 14 min without the baffle and 17.4 min with it. The dead volume fell from',['30% to 13%','70% to 87%','14% to 17%','6% to 2.6%'],0,'Dead fraction ≈ 1 − t̄/τ: 1 − 14/20 = 0.30 and 1 − 17.4/20 = 0.13.'],
- ['Your measured settling efficiency is well below the Hazen prediction for the same overflow rate. The most likely reason is',['the feed was too dilute','short-circuiting and dead zones cut the real residence time of much of the flow','the particles were too dense','the balance was not tared'],1,'Hazen assumes ideal plug flow. Short-circuiting sends part of the flow out early and dead zones shrink the active volume, so fewer slow particles reach the floor.'],
- ['A batch of 2.0 L feed is concentrated by crossflow until 1.6 L of permeate has been drawn off. Recovery and concentration factor are',['80% and 5','80% and 1.25','20% and 5','1.6 and 0.4'],0,'Recovery = 1.6/2.0 = 80%. Retentate = 0.4 L, so CF = 2.0/0.4 = 5.'],
- ['In crossflow, raising TMP from 1.5 to 2.0 bar barely changed the steady flux, while raising crossflow velocity increased it. This shows',['the membrane resistance controls the flux','the process is in the mass-transfer (limiting flux) region','the pump is faulty','the permeate valve was shut'],1,'Above the limiting flux, extra pressure only thickens the deposit; flux is set by back-transport, which increases with crossflow velocity.'],
- ['The slope of your t/V against V plot doubled when the kaolin concentration doubled at the same pressure. This is because',['the slope is proportional to μαc/(2A²ΔP)','membrane resistance doubled','viscosity doubled','the intercept is proportional to c'],0,'Slope = μαc/(2A²ΔP), so it scales with c. The intercept depends on R_m and not on c.'],
- ['A 3.00 mm cube has a volume-equivalent diameter of about',['3.00 mm','3.72 mm','4.24 mm','2.42 mm'],1,'V = 27 mm³; d_v = (6 × 27/π)^(1/3) = 3.72 mm. Its sphericity is 0.806.'],
- ['A glass sphere in water gives Re ≈ 600. Which statement fits?',['Stokes’ law gives the right terminal velocity','It is in the intermediate regime, so C_D must come from the drag curve or a correlation','C_D = 24/Re = 0.04','Re does not matter for spheres'],1,'Stokes’ law needs Re below about 0.3. At Re ≈ 600 the particle is in the intermediate regime (C_D around 0.5), so use the standard curve or a correlation such as Schiller–Naumann.'],
-];
+ ["From your batch test, the initial settling rate of a slurry is",["the final sludge height", "the slope of the straight part of the interface height–time curve", "the height at t = 0", "the curvature in the compression zone"],1,"The interface falls at a constant rate before compression sets in."],
+ ["A slurry of 40 g/L settles initially at 2.0 mm/min. The solids flux is",["20 g m⁻² min⁻¹", "8 g m⁻² min⁻¹", "80 g m⁻² min⁻¹ (0.080 kg m⁻² min⁻¹)", "800 g m⁻² min⁻¹"],2,"G = Cv = 40 kg/m³ × 0.0020 m/min = 0.080 kg m⁻² min⁻¹."],
+ ["With the inlet baffle fitted, your tracer curve should show",["an earlier first appearance", "no change", "a mean residence time of zero", "a later first appearance and a mean residence time closer to τ"],3,"The baffle reduces short-circuiting (later first arrival) and dead volume (t<sub>m</sub> nearer τ)."],
+ ["The tank is 800 mm × 200 mm in plan and fed at 4.8 L/min. The overflow rate is about",["0.50 mm/s", "5.0 mm/s", "0.050 mm/s", "30 mm/s"],0,"Q = 8.0 × 10⁻⁵ m³/s, A = 0.16 m², Q/A = 5.0 × 10⁻⁴ m/s."],
+ ["Your measured settling efficiency is well below the Hazen prediction. The most likely reason is",["the feed was too dilute", "short-circuiting and dead zones cut the real residence time of much of the flow", "the particles were too dense", "the balance was not tared"],1,"Hazen assumes ideal flow; your tracer data show the tank is not ideal."],
+ ["Inlet solids 1.20 g/L, outlet 0.42 g/L. The settling efficiency is",["35 %", "42 %", "65 %", "78 %"],2,"η = (1.20 − 0.42)/1.20 = 0.65 (equation 6)."]];
 function quiz(el,key,title,Qs){
  const st=store.quiz[key]||{};
- el.innerHTML=`<h3 style="margin-top:0">${title}</h3><form><ol>${Qs.map((q,i)=>`<li><div>${esc(q[0])}</div><fieldset><legend class="note" hidden>Question ${i+1}</legend>${q[1].map((o,j)=>`<label><input type="radio" name="${key}${i}" value="${j}" ${st.a&&st.a[i]===j?'checked':''}> <span>${esc(o)}</span></label>`).join('')}</fieldset><div class="why" hidden>${esc(q[3])}</div></li>`).join('')}</ol>
+ el.innerHTML=`<h3 style="margin-top:0">${title}</h3><form><ol>${Qs.map((q,i)=>`<li><div>${q[0]}</div><fieldset><legend class="note" hidden>Question ${i+1}</legend>${q[1].map((o,j)=>`<label><input type="radio" name="${key}${i}" value="${j}" ${st.a&&st.a[i]===j?'checked':''}> <span>${o}</span></label>`).join('')}</fieldset><div class="why" hidden>${q[3]}</div></li>`).join('')}</ol>
  <div class="btns"><button class="pri" type="submit">Check answers</button><button type="button" data-r>Clear</button></div><p class="score" aria-live="polite"></p></form>`;
  const f=el.querySelector('form');
  function mark(fresh){const a=Qs.map((q,i)=>{const c=f.querySelector(`input[name="${key}${i}"]:checked`);return c?+c.value:null});let sc=0;
   Qs.forEach((q,i)=>{const li=f.querySelectorAll('li')[i];li.querySelectorAll('label').forEach((l,j)=>{l.className=j===q[2]?'ok':a[i]===j?'bad':''});li.querySelector('.why').hidden=false;if(a[i]===q[2])sc++});
-  f.querySelector('.score').textContent=`${sc} of ${Qs.length} correct`;store.quiz[key]={a,done:true};save();if(fresh&&window.CHE)CHE.score('u2',key,sc,Qs.length)}
+  f.querySelector('.score').textContent=`${sc} of ${Qs.length} correct`;store.quiz[key]={a,done:true};save();if(fresh&&window.CHE)CHE.score('u2a',key,sc,Qs.length)}
  f.addEventListener('submit',e=>{e.preventDefault();mark(true)});
  f.querySelector('[data-r]').addEventListener('click',()=>{store.quiz[key]={};save();quiz(el,key,title,Qs)});
  if(st.done)mark();
@@ -735,7 +737,7 @@ quiz($('#q-pre'),'pre','Pre-lab quiz',PRE);
 quiz($('#q-post'),'post','Post-lab quiz',POST);
 
 /* ---------- routing ---------- */
-const ROUTES=['quizzes','sedimentation','filtration','particle-size','notes'];
+const ROUTES=['quizzes','sedimentation','notes'];
 function route(){const h=location.hash.slice(1),r=ROUTES.includes(h)?h:'sedimentation';
  for(const id of ROUTES)$('#s-'+id).classList.toggle('on',id===r);
  for(const a of document.querySelectorAll('#nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+r);

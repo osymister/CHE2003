@@ -3,10 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0f2133">
+<link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CHE2003 Labs">
 <meta name="robots" content="noindex">
 <title>CHE2003 instructor portal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="../config.js"></script>
 <script src="../assets/che2003.js"></script>
 <script src="../assets/vendor/xlsx.full.min.js" defer></script>
@@ -48,37 +55,86 @@ ol.howto{margin:6px 0 0;padding-left:20px}ol.howto li{margin:3px 0}
 select{font:inherit;padding:8px;border-radius:8px;border:1px solid #a9b8c6;width:100%;background:#fff}
 pre.script{background:#0f2133;color:#dfe9f3;border-radius:10px;padding:12px 14px;font:12.5px/1.5 "IBM Plex Mono",monospace;max-height:220px;overflow:auto;white-space:pre}
 .big{font-size:15.5px}
+button.small{padding:4px 10px;font-size:13px}
+header #me{color:#cfe2f5;font-size:14px}
+.code{font:600 22px "IBM Plex Mono",monospace;letter-spacing:.06em;color:var(--navy);margin:2px 0 6px}
+.newcode{border:2px solid var(--ok);background:var(--okbg);border-radius:10px;padding:12px 14px;margin:12px 0}
+input[type=datetime-local]{font:inherit;font-size:13.5px;padding:5px 6px;border:1px solid #a9b8c6;border-radius:6px}
+.guide h2{font-size:19px;margin:22px 0 6px}.guide h2:first-child{margin-top:0}.guide li{margin:4px 0}.guide table{margin:8px 0 14px}.guide td,.guide th{white-space:normal}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>Instructor portal</h1><span id="course"></span><span class="sp"></span><a href="../guide/instructors/">Instructor guide</a><a href="../">Student front page</a></div></header>
+<header><div class="wrap"><h1>Instructor portal</h1><span id="course"></span><span class="sp"></span><span id="me" hidden></span><button class="sec small" id="logout" hidden>Log out</button><a href="../">Student front page</a></div></header>
 <div class="wrap">
-<section id="gate" class="card" style="max-width:560px;margin:40px auto" hidden>
- <h2>Instructors only</h2>
- <p class="note">Enter your gradebook key to open the portal. It is at the top of the script in your Google Sheet (Extensions › Apps Script), on the line that starts <code>const GRADEBOOK_KEY</code>.</p>
- <form id="gate-f"><label class="f" for="gate-k">Gradebook key</label><input type="password" id="gate-k" autocomplete="off" spellcheck="false">
- <div class="row"><button type="submit">Open portal</button></div></form>
- <p class="status" id="gate-st"></p>
- <div id="gate-first" hidden><p class="note" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">No gradebook is connected to this site yet. If you are the instructor setting it up for the first time, start here.</p><button class="sec" id="gate-setup">Set up the gradebook</button></div>
+
+<!-- ========== FIRST-TIME SETUP (only before a gradebook exists) ========== -->
+<section id="setup" class="card big" style="max-width:760px;margin:40px auto" hidden>
+ <h2>First-time setup</h2>
+ <p class="note">This site has no gradebook yet. The course owner sets it up once, in about five minutes. It stores every class's submitted scores in a Google Sheet in the owner's account, and it checks every instructor login.</p>
+ <ol class="howto">
+  <li>Open the gradebook script you were given (<code>che2003-gradebook.gs</code>). It is kept out of the public site on purpose.</li>
+  <li>Open <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> and name the sheet, for example "CHE2003 virtual labs". Choose <b>Extensions › Apps Script</b>, delete the code you see and paste the script.</li>
+  <li>On the line <code>const OWNER_CODE = 'CHANGE-ME';</code> replace CHANGE-ME with a private code of your own, at least 10 characters. This is your portal login. Press the save icon.</li>
+  <li>Press <b>Deploy › New deployment</b>, click the gear next to "Select type" and choose <b>Web app</b>. Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then <b>Deploy</b>. Authorise it with your account; if Google says the app is not verified, choose <b>Advanced › Go to … (unsafe) › Allow</b>. It is your own script.</li>
+  <li>Copy the <b>Web app URL</b> (it ends in <code>/exec</code>) and paste it here.</li>
+ </ol>
+ <p class="note">If your UTech Google account does not offer "Anyone" under "Who has access", use a personal Gmail account for the Sheet.</p>
+ <label class="f" for="su-url">Web app URL</label><input type="url" id="su-url" placeholder="https://script.google.com/macros/s/…/exec">
+ <div class="row"><button id="su-test">Connect</button></div>
+ <p class="status" id="su-st"></p>
 </section>
+
+<!-- ========== LOGIN ========== -->
+<section id="gate" class="card" style="max-width:520px;margin:40px auto" hidden>
+ <h2>Instructor login</h2>
+ <p class="note">Enter the instructor code you were given. The course owner issues and revokes codes.</p>
+ <form id="gate-f"><label class="f" for="gate-k">Instructor code</label><input type="password" id="gate-k" autocomplete="current-password" spellcheck="false">
+ <label class="check"><input type="checkbox" id="gate-rem"><span>Keep me logged in on this computer (leave off on shared computers)</span></label>
+ <div class="row"><button type="submit">Log in</button></div></form>
+ <p class="status" id="gate-st"></p>
+</section>
+
 <div id="portal" hidden>
 <nav class="tabs" role="tablist">
- <button role="tab" data-t="grades" aria-selected="true">Gradebook</button>
- <button role="tab" data-t="setup" aria-selected="false">Connect gradebook</button>
- <button role="tab" data-t="settings" aria-selected="false">Settings</button>
- <button role="tab" data-t="access" aria-selected="false">Access and this browser</button>
+ <button role="tab" data-t="classes" aria-selected="true">Classes</button>
+ <button role="tab" data-t="grades" aria-selected="false">Gradebook</button>
+ <button role="tab" data-t="people" aria-selected="false" data-owner hidden>Instructors</button>
+ <button role="tab" data-t="guide" aria-selected="false">Instructor guide</button>
+ <button role="tab" data-t="browser" aria-selected="false">This browser</button>
+ <button role="tab" data-t="site" aria-selected="false" data-owner hidden>Site</button>
 </nav>
 
-<!-- ========== GRADEBOOK ========== -->
-<section class="pane on" id="p-grades">
- <div class="card" id="gb-nocon" hidden>
-  <h2>Connect the gradebook first</h2>
-  <p class="note" style="margin:0">Student submissions are stored in a Google Sheet that you own. It takes about three minutes, once: see <a href="#" data-go="setup">Connect gradebook</a>.</p>
+<!-- ========== CLASSES ========== -->
+<section class="pane on" id="p-classes">
+ <div class="card">
+  <div class="row" style="margin-top:0;justify-content:space-between"><h2 style="margin:0">Your classes</h2><span class="note" style="margin:0">Current term: <b id="term-now">not named</b></span></div>
+  <p class="note">Give each class's code to its students. They enter it once when they sign in on each device, and their submitted scores go to that class. Each class has its own pass marks, and you choose which labs it gets and when.</p>
+  <form id="nc-f" class="row"><input type="text" id="nc-name" placeholder="New class name, e.g. CHE2003 Sem 2 2026/27, Group A" style="flex:1 1 320px"><button type="submit">New class</button></form>
+  <p class="status" id="nc-st"></p>
+  <label class="check" style="margin-top:4px"><input type="checkbox" id="cl-old"><span>Show retired classes</span></label>
  </div>
+ <div id="cl-list"></div>
+ <div class="card" data-owner hidden>
+  <h2>Term</h2>
+  <p class="note">The term name labels the gradebook. Starting a new term moves the current submissions to their own tab in the Google Sheet, named after the term that is ending, and starts an empty gradebook. Past terms stay viewable on the Gradebook tab.</p>
+  <div class="cols">
+   <div><label class="f" for="t-end">Term that is ending</label><input type="text" id="t-end" placeholder="e.g. AY2025/26 Sem 2"></div>
+   <div><label class="f" for="t-next">New term</label><input type="text" id="t-next" placeholder="e.g. AY2026/27 Sem 1"></div>
+  </div>
+  <label class="check"><input type="checkbox" id="t-retire" checked><span>Retire all current class codes (students of the new term get new codes)</span></label>
+  <div class="row"><button class="sec" id="t-go">Start new term</button><button id="t-ok" hidden>Yes, archive and start the new term</button><button class="sec" id="t-name">Only rename the current term</button></div>
+  <p class="status" id="t-st"></p>
+ </div>
+</section>
+
+<!-- ========== GRADEBOOK ========== -->
+<section class="pane" id="p-grades">
  <div class="card">
   <div class="row" style="margin-top:0;justify-content:space-between"><h2 style="margin:0">Gradebook</h2><span class="note" id="gb-when" style="margin:0"></span></div>
-  <p class="note">One row per student, one column per virtual-lab quiz, laid out like your LMS grade export. Only quizzes a student has submitted appear; a student can submit once their best score reaches the submit mark (<span class="smk">70</span> %).</p>
+  <p class="note">One row per student, one column per quiz, laid out like your LMS grade export. Only quizzes a student has submitted appear; a student can submit once their best score reaches the class's submit mark.</p>
   <div class="cols">
+   <div><label class="f" for="gb-term">Term</label><select id="gb-term"></select></div>
+   <div><label class="f" for="gb-cls">Class</label><select id="gb-cls"></select></div>
    <div><label class="f" for="gb-mode">Mark each quiz by</label><select id="gb-mode"><option value="best">Best score submitted</option><option value="first">First attempt</option></select></div>
    <div><label class="f">Quizzes to include</label><label class="check"><input type="checkbox" id="gb-pre" checked><span>Pre-lab</span></label><label class="check"><input type="checkbox" id="gb-post" checked><span>Post-lab</span></label></div>
    <div><label class="f">A quiz not submitted</label><label class="check"><input type="radio" name="gb-miss" value="zero" checked><span>counts as 0 in the total</span></label><label class="check"><input type="radio" name="gb-miss" value="skip"><span>is left out of the total</span></label></div>
@@ -91,181 +147,204 @@ pre.script{background:#0f2133;color:#dfe9f3;border-radius:10px;padding:12px 14px
  </div>
 </section>
 
-<!-- ========== SETUP ========== -->
-<section class="pane" id="p-setup">
- <div class="card big">
-  <h2>Connect the gradebook (about 3 minutes, once)</h2>
-  <p class="note">Submissions go to a Google Sheet in your own Google account, through a small script that you install in it. Nothing else is needed: no forms, no other accounts. If your UTech Google account will not let you choose "Anyone" in step 2, use a personal Gmail account.</p>
-  <h3>1. Copy the setup script</h3>
-  <p class="note">It already contains your private gradebook key, which lets this portal (and only someone with the key) read the grades.</p>
-  <div class="row" style="margin-top:4px"><button id="su-copy">Copy setup script</button><span class="note" style="margin:0">Your key: <code id="su-key"></code></span></div>
-  <details style="margin-top:8px"><summary class="note" style="cursor:pointer">Show the script</summary><pre class="script" id="su-code"></pre></details>
-  <h3>2. Install it in a new Google Sheet</h3>
-  <ol class="howto">
-   <li>Open <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> and name the sheet, for example "CHE2003 virtual lab grades".</li>
-   <li>Choose <b>Extensions › Apps Script</b>. Delete the code you see, paste the script, and press the save icon.</li>
-   <li>Press <b>Deploy › New deployment</b>. Click the gear next to "Select type" and choose <b>Web app</b>. Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then press <b>Deploy</b>.</li>
-   <li>Press <b>Authorize access</b> and pick your account. If Google warns that the app isn't verified, choose <b>Advanced › Go to … (unsafe)</b> and <b>Allow</b>. This is your own script, so it is safe.</li>
-   <li>Copy the <b>Web app URL</b> (it ends in <code>/exec</code>).</li>
-  </ol>
-  <h3>3. Connect</h3>
-  <label class="f" for="su-url">Web app URL</label><input type="url" id="su-url" placeholder="https://script.google.com/macros/s/…/exec">
-  <div class="row"><button id="su-test">Connect</button></div>
-  <p class="status" id="su-st"></p>
-  <div id="su-save" hidden>
-   <p class="note">Last step: students' pages need this link. Press <b>Save to GitHub</b> if you have connected a GitHub token on the Access tab, or download the settings file and upload it to the repository.</p>
-   <div class="row"><button id="su-gh">Save to GitHub</button><button class="sec" id="su-dl">Download config.js</button></div>
-   <p class="status" id="su-sst"></p>
-  </div>
- </div>
+<!-- ========== INSTRUCTORS (owner) ========== -->
+<section class="pane" id="p-people">
  <div class="card">
-  <h2>Using the gradebook on another computer</h2>
-  <p class="note">Enter your gradebook key here. You can also find it at the top of the script in your Google Sheet (Extensions › Apps Script).</p>
-  <div class="cols"><div><label class="f" for="su-key2">Gradebook key</label><input type="text" id="su-key2" spellcheck="false"></div></div>
-  <div class="row"><button class="sec" id="su-usekey">Use this key</button></div>
-  <p class="status" id="su-kst"></p>
+  <h2>Instructor codes</h2>
+  <p class="note">Issue a code to each instructor who teaches a section. They log in here with it and see only their own classes and students. A code is shown once: copy it and send it privately. Only a hash of it is stored.</p>
+  <form id="pi-f" class="row"><input type="text" id="pi-name" placeholder="Instructor's name" style="flex:1 1 260px"><button type="submit">Add instructor</button></form>
+  <div id="pi-new"></div>
+  <p class="status" id="pi-st"></p>
+  <div class="tbl" id="pi-list"></div>
  </div>
 </section>
 
-<!-- ========== SETTINGS ========== -->
-<section class="pane" id="p-settings">
+<!-- ========== GUIDE ========== -->
+<section class="pane" id="p-guide"><div class="card guide" id="guide"><p class="note">Loading…</p></div></section>
+
+<!-- ========== THIS BROWSER ========== -->
+<section class="pane" id="p-browser">
  <div class="card">
-  <h2>Course settings</h2>
-  <p class="note">These apply to every student once saved. Saving writes <code>config.js</code> in the GitHub repository; the live site updates about a minute later. You need to connect GitHub on the <a href="#" data-go="access">Access</a> tab first, or download the file and upload it to the repository yourself.</p>
+  <h2>Instructor preview in this browser</h2>
+  <p class="note">An instructor browser skips the manual and pre-lab locks, ignores release dates and always shows check values, so you can walk through every lab. Turn it off before a student uses this computer.</p>
+  <div class="row"><button id="i-on">Make this an instructor browser</button><button class="sec" id="i-off">Turn off</button><span id="i-st" class="note" style="margin:0"></span></div>
+ </div>
+</section>
+
+<!-- ========== SITE (owner) ========== -->
+<section class="pane" id="p-site">
+ <div class="card">
+  <h2>Site settings</h2>
+  <p class="note">Saved in <code>config.js</code> in the public GitHub repository, so never put anything private here. The live site updates about a minute after saving. New classes start from the defaults below.</p>
   <div class="cols">
    <div><label class="f" for="s-course">Course title</label><input type="text" id="s-course"></div>
-   <div><label class="f" for="s-term">Term or section (shown on the front page)</label><input type="text" id="s-term" placeholder="e.g. Semester 2, 2026/27"></div>
-   <div><label class="f" for="s-pass">Pre-lab pass mark to unlock a lab (%)</label><input type="number" id="s-pass" min="0" max="100" step="5"></div>
-   <div><label class="f" for="s-sub">Score needed before a student can submit (%)</label><input type="number" id="s-sub" min="0" max="100" step="5"></div>
+   <div><label class="f" for="s-hub">Gradebook link (web app URL)</label><input type="url" id="s-hub"></div>
+   <div><label class="f" for="s-pass">Default pre-lab pass mark (%)</label><input type="number" id="s-pass" min="0" max="100" step="5"></div>
+   <div><label class="f" for="s-sub">Default submit mark (%)</label><input type="number" id="s-sub" min="0" max="100" step="5"></div>
   </div>
-  <h3>Lock each lab until its pre-lab quiz is passed</h3>
-  <div id="s-gating"></div>
-  <h3>Check values</h3>
-  <label class="check"><input type="checkbox" id="s-check"><span>Show check values to students (Unit 2 results panels, Marcet boiler steam-table columns). Browsers set up as instructor browsers always see them.</span></label>
   <div class="row" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px"><button id="s-save">Save to GitHub</button><button class="sec" id="s-dl">Download config.js</button></div>
   <p class="status" id="s-st"></p>
  </div>
-</section>
-
-<!-- ========== ACCESS ========== -->
-<section class="pane" id="p-access">
  <div class="card">
-  <h2>How this portal is protected</h2>
-  <p class="note" style="margin:0">This page is public, like the rest of the site, but it can't do anything on its own. Reading grades needs your gradebook key, which only you have. Changing settings needs a GitHub token with write access to the repository. Both stay in this browser.</p>
- </div>
- <div class="card">
-  <h2>Connect GitHub (only to change settings)</h2>
-  <p class="note">Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained personal access token</a> with access to this repository only and <b>Contents: Read and write</b> permission. Paste it here.</p>
+  <h2>Connect GitHub (only to save site settings)</h2>
+  <p class="note">Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained personal access token</a> with access to this repository only and <b>Contents: Read and write</b>. It stays in this browser.</p>
   <div class="cols"><div><label class="f" for="a-repo">Repository</label><input type="text" id="a-repo" spellcheck="false"></div>
    <div><label class="f" for="a-tok">Token</label><input type="password" id="a-tok" autocomplete="off" spellcheck="false"></div></div>
   <label class="check"><input type="checkbox" id="a-rem"><span>Remember the token in this browser (leave off on shared computers)</span></label>
   <div class="row"><button id="a-go">Connect</button><button class="sec" id="a-off">Forget token</button></div>
   <p class="status" id="a-st"></p>
  </div>
- <div class="card">
-  <h2>Instructor preview in this browser</h2>
-  <p class="note">An instructor browser skips all pre-lab locks and always sees check values, so you can walk through the labs. It needs either a connected gradebook or a GitHub token with write access.</p>
-  <div class="row"><button id="i-on" disabled>Make this an instructor browser</button><button class="sec" id="i-off">Turn off</button><span id="i-st" class="note" style="margin:0"></span></div>
- </div>
 </section>
-
 </div>
 </div>
 
 <script>
-const $=s=>document.querySelector(s),E=CHE.esc;
-let S=JSON.parse(JSON.stringify(CHE.settings));
-$('#course').textContent=S.course+(S.term?' · '+S.term:'');
-document.querySelectorAll('.smk').forEach(e=>e.textContent=S.submitMark??S.passMark);
-
-/* tabs */
-function tab(t){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));history.replaceState(null,'','#'+t)}
-document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
-document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();tab(a.dataset.go)});
-if(['grades','setup','settings','access'].includes(location.hash.slice(1)))tab(location.hash.slice(1));
-
-const LABS=CHE.LAB_IDS;
-const lab=k=>`U${CHE.LABS[k].unit} ${CHE.LABS[k].title}`;
-/* ---------- settings form ---------- */
-function fill(){
- $('#s-course').value=S.course;$('#s-term').value=S.term||'';$('#s-pass').value=S.passMark;$('#s-check').checked=!!S.showCheckValues;
- $('#s-sub').value=S.submitMark??S.passMark;document.querySelectorAll('.smk').forEach(e=>e.textContent=S.submitMark??S.passMark);
- $('#s-gating').innerHTML=LABS.map(k=>`<label class="check"><input type="checkbox" data-g="${k}" ${S.gating[k]?'checked':''}><span>${E(lab(k))}</span></label>`).join('');
-}
-function read(){
- S.course=$('#s-course').value.trim()||'CHE2003 Unit Operation Laboratory 1';S.term=$('#s-term').value.trim();
- S.passMark=Math.max(0,Math.min(100,+$('#s-pass').value||0));S.showCheckValues=$('#s-check').checked;
- S.submitMark=Math.max(0,Math.min(100,+$('#s-sub').value||0));
- document.querySelectorAll('[data-g]').forEach(c=>S.gating[c.dataset.g]=c.checked);
- return S}
-fill();
-function configText(s){const o={course:s.course,term:s.term,passMark:s.passMark,submitMark:s.submitMark,gating:s.gating,showCheckValues:s.showCheckValues,scoreUrl:s.scoreUrl||''};
- return `/* CHE2003 virtual labs: course settings.\n   Edit these from the instructor portal (/instructor/), or by hand on GitHub.\n   Everything here is public: anyone can read this file. */\nwindow.CHE_SETTINGS = ${JSON.stringify(o,null,2)};\n`}
-$('#s-dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([configText(read())],{type:'text/javascript'}));a.download='config.js';a.click();
- st('#s-st','Downloaded. Upload it to the root of the repository on GitHub to replace the old config.js.',1)};
+const $=s=>document.querySelector(s),E=CHE.esc,SITE=CHE.site;
+$('#course').textContent=SITE.course;
 function st(sel,t,ok){const e=$(sel);e.textContent=t;e.className='status '+(ok?'ok':'bad')}
+const LABS=CHE.LAB_IDS,LB=CHE.LABS;
+const labName=k=>`${LB[k].unit===3?'Ex '+LB[k].ex:'Ex '+CHE.exNo(k)} · ${LB[k].title}`;
 
-/* ---------- GitHub ---------- */
+/* ---------- tabs ---------- */
+const TABS=['classes','grades','people','guide','browser','site'];
+function tab(t){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));history.replaceState(null,'','#'+t);
+ if(t==='grades'&&!GB.loaded)loadGrades();if(t==='people')loadPeople();if(t==='guide')loadGuide()}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+
+/* ---------- talking to the gradebook script ---------- */
+const CK='che2003-ic';
+let code=sessionStorage.getItem(CK)||localStorage.getItem(CK)||'',ME=null,TERM='',TERMS=[],CLASSES=[];
+async function api(action,data){const r=await fetch(SITE.hubUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,auth:code},data||{}))});return r.json()}
+const okUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u)||/^http:\/\/localhost:\d+\/$/.test(u);
+
+/* ---------- first-time setup ---------- */
+$('#su-test').onclick=async()=>{const u=$('#su-url').value.trim();
+ if(!okUrl(u)){st('#su-st','That is not a web app URL. It starts with https://script.google.com/macros/s/ and ends with /exec.');return}
+ st('#su-st','Checking…',1);
+ try{const r=await fetch(u+'?ping=1'),p=await r.json();if(!p.ok||p.app!=='che2003-hub')throw 0;
+  if(!p.ready){st('#su-st','The script answers, but OWNER_CODE has not been set. Set it (at least 10 characters), then Deploy › Manage deployments › edit › Version: New version › Deploy, and try again.');return}
+  localStorage.setItem('che2003-hub-url',u);SITE.hubUrl=u;$('#setup').hidden=true;$('#gate').hidden=false;
+  st('#gate-st','Connected. Log in with your owner code. Then open the Site tab and save, so students\' pages get the gradebook link.',1)}
+ catch(e){st('#su-st','No answer from that link. Check that "Who has access" is Anyone, and that you copied the Web app URL, not the editor URL.')}};
+
+/* ---------- login ---------- */
+async function login(c,quiet){code=c;
+ try{const j=await api('login');if(!j.ok){if(!quiet)st('#gate-st',j.error==='setup'?'The gradebook script has no OWNER_CODE set yet.':'That code was not accepted.');return false}
+  ME=j.me;TERM=j.term||'';TERMS=j.terms||[];return true}
+ catch(e){if(!quiet)st('#gate-st','Could not reach the gradebook. Check your connection.');return null}}
+$('#gate-f').onsubmit=async e=>{e.preventDefault();const c=$('#gate-k').value.trim();if(!c)return;st('#gate-st','Checking…',1);
+ if(await login(c)){sessionStorage.setItem(CK,c);if($('#gate-rem').checked)localStorage.setItem(CK,c);else localStorage.removeItem(CK);$('#gate-k').value='';openPortal()}};
+$('#logout').onclick=()=>{sessionStorage.removeItem(CK);localStorage.removeItem(CK);location.hash='';location.reload()};
+function openPortal(){$('#gate').hidden=true;$('#portal').hidden=false;$('#me').hidden=$('#logout').hidden=false;
+ $('#me').textContent=ME.name+(ME.owner?' (course owner)':'');document.querySelectorAll('[data-owner]').forEach(e=>e.hidden=!ME.owner);
+ showTerm();loadClasses();fillSite();iState();if(ME.owner&&token)connect();
+ const h=location.hash.slice(1);tab(TABS.includes(h)&&(ME.owner||!['people','site'].includes(h))?h:'classes')}
+
+/* ---------- classes ---------- */
+function showTerm(){$('#term-now').textContent=TERM||'not named';$('#t-end').value=TERM;
+ $('#gb-term').innerHTML=`<option value="">${E(TERM||'Current term')}</option>`+TERMS.map(t=>`<option value="${E(t)}">${E(t)}</option>`).join('')}
+async function loadClasses(){$('#cl-list').innerHTML='<div class="card note">Loading classes…</div>';
+ try{const j=await api('classes');if(!j.ok)throw j.error;CLASSES=j.classes;drawClasses();fillGbClasses()}catch(e){$('#cl-list').innerHTML='<div class="card status bad">Could not load your classes. Reload the page to try again.</div>'}}
+const defSettings=()=>({passMark:SITE.passMark,submitMark:SITE.submitMark??SITE.passMark,showCheckValues:!!SITE.showCheckValues,gating:Object.assign({},SITE.gating),labs:JSON.parse(JSON.stringify(SITE.labs||{}))});
+function drawClasses(){const old=$('#cl-old').checked,list=CLASSES.filter(c=>old||c.active);
+ $('#cl-list').innerHTML=list.length?list.map(classCard).join(''):`<div class="card note">${CLASSES.length?'No active classes.':'No classes yet. Create one above.'}</div>`;
+ list.forEach(c=>{const el=document.getElementById('c-'+c.code);
+  el.querySelector('[data-save]').onclick=()=>saveClass(c,el);
+  el.querySelector('[data-copy]').onclick=e=>{navigator.clipboard?.writeText(c.code);e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy code',2000)};
+  el.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>el.querySelectorAll(`[data-on]`).forEach(x=>x.checked=b.dataset.all==='1'))})}
+function classCard(c){const s=Object.assign(defSettings(),c.settings||{}),g=Object.assign({},SITE.gating,s.gating||{}),L=s.labs||{};
+ const rows=CHE.UNITS.map(u=>`<tr><th colspan="4" style="background:#f6f8fa">Unit ${u.n} · ${E(u.title)}</th></tr>`+LABS.filter(k=>LB[k].unit===u.n).map(k=>{const a=L[k]||{};
+  return `<tr><td><label class="check" style="margin:0"><input type="checkbox" data-on="${k}" ${a.on!==false?'checked':''}><span>${E(labName(k))}</span></label></td>
+   <td><label class="check" style="margin:0"><input type="checkbox" data-g="${k}" ${g[k]!==false?'checked':''}><span>Locked until pre-lab passed</span></label></td>
+   <td><input type="datetime-local" data-open="${k}" value="${E(a.open||'')}" aria-label="Opens"></td><td><input type="datetime-local" data-close="${k}" value="${E(a.close||'')}" aria-label="Closes"></td></tr>`}).join('')).join('');
+ return `<div class="card" id="c-${c.code}"><div class="row" style="margin-top:0;justify-content:space-between;align-items:flex-start">
+  <div style="flex:1 1 300px"><label class="f" style="margin-top:0">Class name</label><input type="text" data-name value="${E(c.name)}"></div>
+  <div style="text-align:right"><div class="note" style="margin:0">Class code</div><div class="code">${E(c.code)}</div><button class="sec small" data-copy>Copy code</button></div></div>
+  ${ME.owner?`<p class="note">Instructor: ${E(c.instructor||'')}</p>`:''}
+  <div class="cols">
+   <div><label class="f">Pre-lab pass mark (%)</label><input type="number" data-pass min="0" max="100" step="5" value="${s.passMark}"></div>
+   <div><label class="f">Score needed to submit (%)</label><input type="number" data-sub min="0" max="100" step="5" value="${s.submitMark}"></div>
+   <div><label class="f">Options</label><label class="check"><input type="checkbox" data-chk ${s.showCheckValues?'checked':''}><span>Show check values to students</span></label>
+    <label class="check"><input type="checkbox" data-act ${c.active?'checked':''}><span>Active (untick to retire this code)</span></label></div>
+  </div>
+  <details style="margin-top:12px"${c.code===openCls?' open':''}><summary style="cursor:pointer;font-weight:600">Labs for this class: ${LABS.filter(k=>(L[k]||{}).on!==false).length} of ${LABS.length} released</summary>
+   <p class="note">Untick a lab to hide it from this class. Opens and Closes are optional; leave them empty for a lab that is open all term. After it closes, the rig and quizzes lock but the manual stays readable.</p>
+   <div class="row" style="margin-top:0"><button type="button" class="sec small" data-all="1">Release all</button><button type="button" class="sec small" data-all="0">Hide all</button></div>
+   <div class="tbl"><table><thead><tr><th>Released</th><th>Pre-lab lock</th><th>Opens (optional)</th><th>Closes (optional)</th></tr></thead><tbody>${rows}</tbody></table></div>
+  </details>
+  <div class="row"><button data-save>Save class</button><span class="status" data-st style="margin:0"></span></div></div>`}
+let openCls='';
+function readCard(el){const s={passMark:+el.querySelector('[data-pass]').value,submitMark:+el.querySelector('[data-sub]').value,showCheckValues:el.querySelector('[data-chk]').checked,gating:{},labs:{}};
+ LABS.forEach(k=>{s.gating[k]=el.querySelector(`[data-g="${k}"]`).checked;s.labs[k]={on:el.querySelector(`[data-on="${k}"]`).checked,open:el.querySelector(`[data-open="${k}"]`).value,close:el.querySelector(`[data-close="${k}"]`).value}});return s}
+async function saveClass(c,el){const out=el.querySelector('[data-st]'),s=readCard(el),bad=LABS.find(k=>s.labs[k].open&&s.labs[k].close&&s.labs[k].close<=s.labs[k].open);
+ if(bad){out.textContent=`${labName(bad)} closes before it opens.`;out.className='status bad';return}
+ out.textContent='Saving…';out.className='status ok';
+ try{const j=await api('saveClass',{code:c.code,name:el.querySelector('[data-name]').value,active:el.querySelector('[data-act]').checked,settings:s});
+  if(!j.ok)throw j.error;openCls=el.querySelector('details').open?c.code:'';await loadClasses();const e2=document.getElementById('c-'+c.code);
+  if(e2){const o=e2.querySelector('[data-st]');o.textContent='Saved. Students get the change the next time they open a page online.';o.className='status ok'}}
+ catch(e){out.textContent=typeof e==='string'?e:'Could not save. Check your connection.';out.className='status bad'}}
+$('#cl-old').onchange=drawClasses;
+$('#nc-f').onsubmit=async e=>{e.preventDefault();const n=$('#nc-name').value.trim();if(!n){st('#nc-st','Give the class a name.');return}
+ st('#nc-st','Creating…',1);try{const j=await api('saveClass',{name:n,settings:defSettings()});if(!j.ok)throw j.error;$('#nc-name').value='';openCls=j.code;
+  st('#nc-st',`Created. The class code is ${j.code}. Give it to your students with the link to the front page.`,1);await loadClasses()}catch(e){st('#nc-st',typeof e==='string'?e:'Could not create the class.')}};
+
+/* ---------- terms (owner) ---------- */
+$('#t-go').onclick=()=>{const a=$('#t-end').value.trim(),b=$('#t-next').value.trim();if(!a||!b){st('#t-st','Name both the term that is ending and the new term.');return}
+ st('#t-st',`This moves every current submission to a tab called "Submissions · ${a}" and starts "${b}" with an empty gradebook${$('#t-retire').checked?'. All current class codes stop working':''}. Press the button again to confirm.`);$('#t-ok').hidden=false};
+$('#t-ok').onclick=async()=>{$('#t-ok').hidden=true;st('#t-st','Working…',1);
+ try{const j=await api('newTerm',{ending:$('#t-end').value.trim(),next:$('#t-next').value.trim(),retire:$('#t-retire').checked});if(!j.ok)throw j.error;
+  TERM=j.term;TERMS=j.terms;showTerm();$('#t-next').value='';GB.loaded=false;st('#t-st',`Done. The new term is ${TERM}. Past terms are on the Gradebook tab.`,1);loadClasses()}
+ catch(e){st('#t-st',typeof e==='string'?e:'Could not start the new term.')}};
+$('#t-name').onclick=async()=>{const t=$('#t-end').value.trim();try{const j=await api('setTerm',{term:t});if(!j.ok)throw j.error;TERM=j.term;showTerm();st('#t-st','Term renamed.',1)}catch(e){st('#t-st',typeof e==='string'?e:'Could not rename.')}};
+
+/* ---------- instructors (owner) ---------- */
+async function loadPeople(){if(!ME.owner)return;$('#pi-list').innerHTML='<p class="note" style="padding:10px">Loading…</p>';
+ try{const j=await api('instructors');if(!j.ok)throw j.error;
+  $('#pi-list').innerHTML=`<table><thead><tr><th>Name</th><th>Classes</th><th>Status</th><th>Added</th><th></th></tr></thead><tbody>${j.instructors.map(p=>`<tr><td>${E(p.name)}</td><td>${p.classes}</td><td>${p.active?'<span class="tag ok">Active</span>':'<span class="tag bad">Revoked</span>'}</td><td>${E(String(p.created).slice(0,10))}</td>
+   <td><button class="sec small" data-act="${p.active?0:1}" data-id="${E(p.id)}">${p.active?'Revoke':'Restore'}</button> <button class="sec small" data-reset="${E(p.id)}" data-n="${E(p.name)}">New code</button></td></tr>`).join('')||'<tr><td colspan="5" class="note">No other instructors yet.</td></tr>'}</tbody></table>`;
+  document.querySelectorAll('#pi-list [data-act]').forEach(b=>b.onclick=async()=>{b.disabled=true;await api('setInstructor',{id:b.dataset.id,active:b.dataset.act==='1'});loadPeople()});
+  document.querySelectorAll('#pi-list [data-reset]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await api('resetInstructor',{id:b.dataset.reset});if(r.ok)showCode(b.dataset.n,r.code);loadPeople()})}
+ catch(e){$('#pi-list').innerHTML='<p class="status bad" style="padding:10px">Could not load instructors.</p>'}}
+function showCode(n,c){$('#pi-new').innerHTML=`<div class="newcode"><p style="margin:0 0 6px">Code for <b>${E(n)}</b>. It is shown only now: copy it and send it to them privately.</p><div class="code">${E(c)}</div><button class="sec small" id="pi-copy">Copy code</button></div>`;
+ $('#pi-copy').onclick=e=>{navigator.clipboard?.writeText(c);e.target.textContent='Copied'}}
+$('#pi-f').onsubmit=async e=>{e.preventDefault();const n=$('#pi-name').value.trim();if(!n){st('#pi-st','Enter the instructor\'s name.');return}
+ try{const j=await api('addInstructor',{name:n});if(!j.ok)throw j.error;$('#pi-name').value='';st('#pi-st','',1);showCode(n,j.code);loadPeople()}catch(e){st('#pi-st',typeof e==='string'?e:'Could not add the instructor.')}};
+
+/* ---------- guide ---------- */
+let guideDone=false;
+async function loadGuide(){if(guideDone)return;try{const j=await api('guide');if(!j.ok)throw 0;$('#guide').innerHTML=j.html;guideDone=true}catch(e){$('#guide').innerHTML='<p class="status bad">Could not load the guide. Check your connection.</p>'}}
+
+/* ---------- this browser ---------- */
+function iState(){$('#i-st').textContent=CHE.isInstructor()?'This browser is an instructor browser.':'This browser is a normal student browser.'}
+$('#i-on').onclick=()=>{localStorage.setItem('che2003-instructor','1');iState()};
+$('#i-off').onclick=()=>{localStorage.removeItem('che2003-instructor');iState()};
+
+/* ---------- site settings (owner) ---------- */
+function fillSite(){$('#s-course').value=SITE.course;$('#s-hub').value=SITE.hubUrl||'';$('#s-pass').value=SITE.passMark;$('#s-sub').value=SITE.submitMark??SITE.passMark}
+function readSite(){const o=JSON.parse(JSON.stringify(SITE));o.course=$('#s-course').value.trim()||'CHE2003 Unit Operation Laboratory 1';o.hubUrl=$('#s-hub').value.trim();
+ o.passMark=Math.max(0,Math.min(100,+$('#s-pass').value||0));o.submitMark=Math.max(0,Math.min(100,+$('#s-sub').value||0));return o}
+function configText(s){const o={course:s.course,passMark:s.passMark,submitMark:s.submitMark,showCheckValues:!!s.showCheckValues,gating:{},labs:{},hubUrl:s.hubUrl||''};
+ return `/* CHE2003 virtual labs: site settings.\n   Edited from the instructor portal (Site tab), or by hand on GitHub.\n   Everything here is public: never put a code or key in this file.\n   Per-class settings (pass marks, which labs are released and when) live in the gradebook, not here. */\nwindow.CHE_SETTINGS = ${JSON.stringify(o,null,2)};\n`}
+$('#s-dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([configText(readSite())],{type:'text/javascript'}));a.download='config.js';a.click();
+ st('#s-st','Downloaded. On GitHub, choose Add file › Upload files and upload it to replace config.js.',1)};
 const TK='che2003-gh-token';
 function guessRepo(){const h=location.hostname.match(/^([^.]+)\.github\.io$/);const p=location.pathname.split('/').filter(Boolean)[0];return h&&p&&p!=='instructor'?`${h[1]}/${p}`:'osymister/CHE2003'}
 $('#a-repo').value=localStorage.getItem('che2003-gh-repo')||guessRepo();
-let token=sessionStorage.getItem(TK)||localStorage.getItem(TK)||'';let canPush=false;
-if(localStorage.getItem(TK))$('#a-rem').checked=true;
+let token=sessionStorage.getItem(TK)||localStorage.getItem(TK)||'',canPush=false;if(localStorage.getItem(TK))$('#a-rem').checked=true;
 async function gh(path,opt={}){const r=await fetch('https://api.github.com/repos/'+$('#a-repo').value.trim()+path,{...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}});
  if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw new Error(`GitHub said ${r.status}${m?': '+m:''}`)}return r.json()}
-async function connect(){
- if(!token){st('#a-st','Paste a token first.');return}
+async function connect(){if(!token){st('#a-st','Paste a token first.');return}
  try{const repo=await gh('');canPush=!!(repo.permissions&&(repo.permissions.push||repo.permissions.admin));
   if(!canPush){st('#a-st','Connected, but this token cannot write to the repository. Give it Contents: Read and write.');return}
-  localStorage.setItem('che2003-gh-repo',$('#a-repo').value.trim());
-  if($('#a-rem').checked)localStorage.setItem(TK,token);else{sessionStorage.setItem(TK,token);localStorage.removeItem(TK)}
-  st('#a-st',`Connected to ${repo.full_name} with write access.`,1);$('#i-on').disabled=false;
-  try{const f=await gh('/contents/config.js?ref='+repo.default_branch);const t=decodeURIComponent(escape(atob(f.content.replace(/\n/g,''))));
-   const j=t.slice(t.indexOf('{'),t.lastIndexOf('}')+1);S=Object.assign(S,JSON.parse(j));fill()}catch(e){}
- }catch(e){canPush=false;st('#a-st',e.message)}}
+  localStorage.setItem('che2003-gh-repo',$('#a-repo').value.trim());if($('#a-rem').checked)localStorage.setItem(TK,token);else{sessionStorage.setItem(TK,token);localStorage.removeItem(TK)}
+  st('#a-st',`Connected to ${repo.full_name} with write access.`,1)}catch(e){canPush=false;st('#a-st',e.message)}}
 $('#a-go').onclick=()=>{token=$('#a-tok').value.trim()||token;connect()};
-$('#a-off').onclick=()=>{token='';canPush=false;localStorage.removeItem(TK);sessionStorage.removeItem(TK);$('#a-tok').value='';$('#i-on').disabled=true;st('#a-st','Token forgotten in this browser.',1)};
-if(token)connect();
-async function saveAll(out){
- if(!canPush){st(out,'Connect GitHub on the Access tab first, or use Download config.js.');return}
- read();st(out,'Saving…',1);
+$('#a-off').onclick=()=>{token='';canPush=false;localStorage.removeItem(TK);sessionStorage.removeItem(TK);$('#a-tok').value='';st('#a-st','Token forgotten in this browser.',1)};
+$('#s-save').onclick=async()=>{if(!canPush){st('#s-st','Connect GitHub below first, or use Download config.js.');return}
+ const o=readSite();if(o.hubUrl&&!okUrl(o.hubUrl)){st('#s-st','The gradebook link does not look like a web app URL.');return}st('#s-st','Saving…',1);
  try{const repo=await gh('');let sha;try{sha=(await gh('/contents/config.js?ref='+repo.default_branch)).sha}catch(e){}
-  await gh('/contents/config.js',{method:'PUT',body:JSON.stringify({message:'Update course settings from instructor portal',content:btoa(unescape(encodeURIComponent(configText(S)))),branch:repo.default_branch,...(sha?{sha}:{})})});
-  $('#su-save').hidden=true;st(out,'Saved. Students will see the new settings within a minute or two, after GitHub Pages rebuilds and their page reloads.',1)}
- catch(e){st(out,e.message)}}
-$('#s-save').onclick=()=>saveAll('#s-st');
-
-/* ---------- instructor browser ---------- */
-function iState(){$('#i-st').textContent=CHE.isInstructor()?'This browser is an instructor browser.':'This browser is a normal student browser.'}
-$('#i-on').onclick=()=>{if(!canPush&&!gbOk)return;localStorage.setItem('che2003-instructor','1');iState()};
-$('#i-off').onclick=()=>{localStorage.removeItem('che2003-instructor');iState()};iState();
-
-
-/* ---------- gradebook connection ---------- */
-const GKEY='che2003-gb-key';
-let gbKey=localStorage.getItem(GKEY)||'';
-function newKey(){const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(b=>b.toString(16).padStart(2,'0')).join('')}
-function scriptText(){if(!gbKey){gbKey=newKey();localStorage.setItem(GKEY,gbKey)}return GS.replace('%%KEY%%',gbKey)}
-const GS="/* CHE2003 virtual labs: gradebook store.\n   Installed in a Google Sheet (Extensions > Apps Script) and deployed as a web app\n   (Execute as: Me, Who has access: Anyone). Students' labs POST submitted quiz scores here;\n   the instructor portal reads them back with the key below. */\nconst GRADEBOOK_KEY = '%%KEY%%';\nconst TAB = 'Submissions';\nconst HEAD = ['Received', 'First name', 'Last name', 'Student ID', 'Lab ID', 'Lab', 'Quiz', 'Score', 'Total', 'Percent', 'First score', 'Attempts', 'Submitted at', 'Client ID'];\n\nfunction tab_() {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  let sh = ss.getSheetByName(TAB);\n  if (!sh) {\n    sh = ss.insertSheet(TAB, 0);\n    sh.appendRow(HEAD);\n    sh.setFrozenRows(1);\n    sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold');\n  }\n  return sh;\n}\nfunction out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\nfunction txt_(v, n) { const s = String(v == null ? '' : v).slice(0, n || 80); return \"'\" + s; }\nfunction num_(v) { const x = Number(v); return isFinite(x) ? x : ''; }\n\nfunction doPost(e) {\n  let d;\n  try { d = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'bad request' }); }\n  const items = (Array.isArray(d.items) ? d.items : [d]).slice(0, 100);\n  const lock = LockService.getScriptLock();\n  lock.waitLock(20000);\n  try {\n    const sh = tab_(), last = sh.getLastRow();\n    const seen = new Set(last > 1 ? sh.getRange(2, HEAD.length, last - 1, 1).getDisplayValues().map(r => r[0]) : []);\n    const rows = [], done = [];\n    items.forEach(v => {\n      const k = String(v.k || '').slice(0, 40);\n      if (!k || !v.id) return;\n      done.push(k);\n      if (seen.has(k)) return;\n      seen.add(k);\n      rows.push([new Date(), txt_(v.firstname, 40), txt_(v.lastname, 40), txt_(v.id, 20), txt_(v.lab, 8), txt_(v.labTitle),\n        v.quiz === 'post' ? 'Post-lab' : 'Pre-lab', num_(v.score), num_(v.total), num_(v.percent), num_(v.firstscore), num_(v.attempts),\n        txt_(v.submitted, 30), txt_(k, 40)]);\n    });\n    if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEAD.length).setValues(rows);\n    return out_({ ok: true, saved: rows.length, done: done });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction doGet(e) {\n  const p = (e && e.parameter) || {};\n  if (p.ping) return out_({ ok: true, app: 'che2003' });\n  if (p.key !== GRADEBOOK_KEY) return out_({ ok: false, error: 'key' });\n  return out_({ ok: true, rows: tab_().getDataRange().getDisplayValues() });\n}\n";
-function showSetup(){if(!S.scoreUrl&&!gbKey)scriptText();$('#su-code').textContent=gbKey?GS.replace('%%KEY%%',gbKey):'';$('#su-key').textContent=gbKey;$('#su-key2').value=gbKey;$('#su-url').value=$('#su-url').value||S.scoreUrl||''}
-$('#su-copy').onclick=e=>{const t=scriptText();const done=()=>{e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy setup script',2500)};
- (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(done,()=>{const r=document.createRange();r.selectNodeContents($('#su-code'));$('#su-code').parentNode.open=true;getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy');done()})};
-const okUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u);
-async function gbGet(url,q){const r=await fetch(url+(url.includes('?')?'&':'?')+q);return r.json()}
-let gbOk=false;
-$('#su-test').onclick=async()=>{const u=$('#su-url').value.trim();
- if(!okUrl(u)){st('#su-st','That is not a web app URL. It should start with https://script.google.com/macros/s/ and end with /exec.');return}
- st('#su-st','Checking…',1);
- try{const p=await gbGet(u,'ping=1');if(!p.ok)throw 0;
-  const k=await gbGet(u,'key='+encodeURIComponent(gbKey));
-  if(!k.ok){st('#su-st','The script answers, but with a different key. Copy the setup script again, paste it over the old one, and deploy a new version (Deploy › Manage deployments › edit › New version).');return}
-  gbOk=true;S.scoreUrl=u;localStorage.setItem('che2003-gb-url',u);st('#su-st','Connected. The gradebook can read your Sheet.',1);$('#su-save').hidden=(CHE.settings.scoreUrl===u);$('#i-on').disabled=false;loadGrades()}
- catch(e){st('#su-st','No answer from that link. Check that "Who has access" is set to Anyone, and that you copied the Web app URL, not the editor URL.')}};
-$('#su-gh').onclick=()=>saveAll('#su-sst');
-$('#su-dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([configText(read())],{type:'text/javascript'}));a.download='config.js';a.click();st('#su-sst','Downloaded. On GitHub open the repository, choose Add file › Upload files, and upload it to replace config.js.',1)};
-$('#su-usekey').onclick=()=>{const k=$('#su-key2').value.trim();if(!/^[0-9a-f]{24}$/.test(k)){st('#su-kst','A key is 24 characters, 0-9 and a-f.');return}gbKey=k;localStorage.setItem(GKEY,k);showSetup();st('#su-kst','Key saved in this browser.',1);loadGrades()};
-const gbUrl=()=>S.scoreUrl||localStorage.getItem('che2003-gb-url')||'';
-$('#gb-nocon').hidden=!!gbUrl();
+  await gh('/contents/config.js',{method:'PUT',body:JSON.stringify({message:'Update site settings from instructor portal',content:btoa(unescape(encodeURIComponent(configText(o)))),branch:repo.default_branch,...(sha?{sha}:{})})});
+  st('#s-st','Saved. The live site picks it up in a minute or two.',1)}catch(e){st('#s-st',e.message)}};
 
 /* ---------- gradebook ---------- */
 const GB={};
@@ -273,18 +352,24 @@ const norm=v=>String(v??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase(
 const pctTxt=v=>v==null?'-':(v*100).toFixed(2)+' %';
 async function readTable(file){const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''})}
 function col(h,...names){const H=h.map(x=>String(x).trim().toLowerCase());for(const n of names){const i=H.indexOf(n);if(i>=0)return i}return -1}
+function fillGbClasses(){const cur=$('#gb-cls').value;
+ $('#gb-cls').innerHTML=(CLASSES.length>1?'<option value="*">All my classes</option>':'')+CLASSES.map(c=>`<option value="${E(c.code)}">${E(c.name)} (${E(c.code)})${c.active?'':' · retired'}</option>`).join('');
+ if(cur&&[...$('#gb-cls').options].some(o=>o.value===cur))$('#gb-cls').value=cur;else{const a=CLASSES.find(c=>c.active);if(a)$('#gb-cls').value=a.code}}
 function parseSubs(rows){
- const h=rows[0]||[],c={fn:col(h,'first name'),ln:col(h,'last name'),id:col(h,'student id'),lab:col(h,'lab id'),qz:col(h,'quiz'),sc:col(h,'score'),tot:col(h,'total'),fs:col(h,'first score'),at:col(h,'attempts'),sub:col(h,'submitted at')};
- const out=[];rows.slice(1).forEach((r,i)=>{const id=String(r[c.id]).trim().toUpperCase(),lab=String(r[c.lab]).trim();if(!id||!CHE.LABS[lab])return;
+ const h=rows[0]||[],c={cl:col(h,'class'),fn:col(h,'first name'),ln:col(h,'last name'),id:col(h,'student id'),lab:col(h,'lab id'),qz:col(h,'quiz'),sc:col(h,'score'),tot:col(h,'total'),fs:col(h,'first score'),at:col(h,'attempts'),sub:col(h,'submitted at')};
+ const out=[];rows.slice(1).forEach((r,i)=>{const id=String(r[c.id]).trim().toUpperCase(),lab=String(r[c.lab]).trim();if(!id||!LB[lab])return;
   const tot=parseFloat(r[c.tot]),sc=parseFloat(r[c.sc]),fs=parseFloat(r[c.fs]);if(!(tot>0)||!isFinite(sc))return;
-  out.push({id,fn:String(r[c.fn]).trim(),ln:String(r[c.ln]).trim(),lab,kind:/post/i.test(r[c.qz])?'post':'pre',best:sc/tot,first:isFinite(fs)?fs/tot:null,att:+r[c.at]||0,sub:r[c.sub],i})});
+  out.push({cls:c.cl>=0?String(r[c.cl]):'',id,fn:String(r[c.fn]).trim(),ln:String(r[c.ln]).trim(),lab,kind:/post/i.test(r[c.qz])?'post':'pre',best:sc/tot,first:isFinite(fs)?fs/tot:null,att:+r[c.at]||0,sub:r[c.sub],i})});
  return out}
+/* labs shown: those released to the chosen class, or that anyone submitted */
+function gbLabs(){const v=$('#gb-cls').value,c=CLASSES.find(x=>x.code===v),sub=new Set((GB.subs||[]).map(r=>r.lab));
+ return LABS.filter(k=>sub.has(k)||(v==='*'?CLASSES.some(x=>((x.settings||{}).labs||{})[k]?.on!==false):!c||((c.settings||{}).labs||{})[k]?.on!==false))}
 function buildGrades(){
  if(!GB.subs)return;
- const mode=$('#gb-mode').value,kinds=[$('#gb-pre').checked&&'pre',$('#gb-post').checked&&'post'].filter(Boolean),zero=document.querySelector('[name=gb-miss]:checked').value==='zero';
- const quizCols=[];LABS.forEach(k=>kinds.forEach(q=>quizCols.push({k,q,head:`Quiz: Virtual lab U${CHE.LABS[k].unit} ${CHE.LABS[k].title}, ${q==='pre'?'pre-lab':'post-lab'} (Percentage)`})));
+ const all=$('#gb-cls').value==='*',mode=$('#gb-mode').value,kinds=[$('#gb-pre').checked&&'pre',$('#gb-post').checked&&'post'].filter(Boolean),zero=document.querySelector('[name=gb-miss]:checked').value==='zero';
+ const quizCols=[];gbLabs().forEach(k=>kinds.forEach(q=>quizCols.push({k,q,head:`Quiz: Virtual lab Ex ${CHE.exNo(k)} ${LB[k].title}, ${q==='pre'?'pre-lab':'post-lab'} (Percentage)`})));
  const by={};
- for(const r of GB.subs){const s=by[r.id]||(by[r.id]={id:r.id,fn:r.fn,ln:r.ln,q:{}});s.fn=r.fn||s.fn;s.ln=r.ln||s.ln;s.q[r.lab+r.kind]=r}
+ for(const r of GB.subs){const key=r.id+'|'+norm(r.cls);const s=by[key]||(by[key]={id:r.id,cls:r.cls,fn:r.fn,ln:r.ln,q:{}});s.fn=r.fn||s.fn;s.ln=r.ln||s.ln;s.q[r.lab+r.kind]=r}
  const pick=r=>!r?null:mode==='first'?r.first:r.best;
  const vals=s=>{const v=quizCols.map(c=>pick(s.q[c.k+c.q]));const got=v.filter(x=>x!=null);const tot=!got.length?null:zero?v.reduce((a,x)=>a+(x||0),0)/v.length:got.reduce((a,x)=>a+x,0)/got.length;return v.concat([tot])};
  const heads=quizCols.map(c=>c.head).concat(['Virtual lab quizzes total (Percentage)']);
@@ -296,14 +381,14 @@ function buildGrades(){
   const idx={};studs.forEach(s=>{const k=key(s.id,s.fn,s.ln);(idx[k]=idx[k]||[]).push(s)});
   const used=new Set(),noRes=[],dup=[];
   table=[h.concat(heads)].concat(g.slice(1).filter(r=>r.some(x=>String(x).trim())).map(r=>{const k=ii>=0?key(r[ii]):key('',r[fi],r[li]);const m=idx[k];
-   if(!m){noRes.push((fi>=0?r[fi]+' '+r[li]:r[ii]).trim());return r.concat(heads.map(()=>null))}if(m.length>1)dup.push(m.map(s=>s.id).join(' / '));m.forEach(s=>used.add(s.id));return r.concat(vals(m[0]))}));
-  const extra=studs.filter(s=>!used.has(s.id));
+   if(!m){noRes.push((fi>=0?r[fi]+' '+r[li]:r[ii]).trim());return r.concat(heads.map(()=>null))}if(m.length>1)dup.push(m.map(s=>s.id).join(' / '));m.forEach(s=>used.add(s));return r.concat(vals(m[0]))}));
+  const extra=studs.filter(s=>!used.has(s));
   if(noRes.length)warn.push(`${noRes.length} student${noRes.length>1?'s in your grade sheet have':' in your grade sheet has'} not submitted anything yet: ${noRes.map(E).join(', ')}.`);
   if(extra.length)warn.push(`${extra.length} student${extra.length>1?'s':''} who submitted did not match your grade sheet (check spelling or ID): ${extra.map(s=>E(`${s.fn} ${s.ln} (${s.id})`)).join(', ')}.`);
-  if(dup.length)warn.push(`Two IDs share one name: ${dup.map(E).join('; ')}. The first was used; check these by hand.`);
+  if(dup.length)warn.push(`Two records share one name or ID: ${dup.map(E).join('; ')}. The first was used; check these by hand.`);
  }else{
   studs.sort((a,b)=>norm(a.ln).localeCompare(norm(b.ln))||norm(a.fn).localeCompare(norm(b.fn)));
-  table=[['First name','Last name','Student ID'].concat(heads)].concat(studs.map(s=>[s.fn,s.ln,s.id].concat(vals(s))));
+  table=[(all?['Class']:[]).concat(['First name','Last name','Student ID']).concat(heads)].concat(studs.map(s=>(all?[s.cls]:[]).concat([s.fn,s.ln,s.id]).concat(vals(s))));
  }
  GB.table=table;GB.ncols=heads.length;const n0=table[0].length-heads.length;
  $('#gb-out').hidden=false;
@@ -312,13 +397,12 @@ function buildGrades(){
  st('#gb-st',`${studs.length} student${studs.length!==1?'s':''}, ${GB.subs.length} submission${GB.subs.length!==1?'s':''}.`,1);
  $('#gb-xlsx').disabled=$('#gb-csv').disabled=$('#gb-raw').disabled=false}
 async function loadGrades(){
- const u=gbUrl();$('#gb-nocon').hidden=!!u;if(!u)return;
- if(!gbKey){st('#gb-st','Enter your gradebook key on the Connect gradebook tab to read grades on this computer.');return}
+ if(!$('#gb-cls').value){st('#gb-st','Create a class first, on the Classes tab.');return}
  st('#gb-st','Loading…',1);
- try{const j=await gbGet(u,'key='+encodeURIComponent(gbKey));if(!j.ok){st('#gb-st',j.error==='key'?'The gradebook rejected this key. Check it on the Connect gradebook tab.':'The gradebook answered with an error.');return}
-  gbOk=true;$('#i-on').disabled=false;GB.raw=j.rows;GB.subs=parseSubs(j.rows);$('#gb-when').textContent='Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});buildGrades()}
+ try{const j=await api('grades',{cls:$('#gb-cls').value,term:$('#gb-term').value});if(!j.ok){st('#gb-st',j.error==='login'?'Your login has expired or was revoked. Reload the page.':String(j.error));return}
+  GB.loaded=true;GB.raw=j.rows;GB.subs=parseSubs(j.rows);$('#gb-when').textContent='Updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});buildGrades()}
  catch(e){st('#gb-st','Could not reach the gradebook. Check your connection and try Refresh.')}}
-$('#gb-go').onclick=loadGrades;
+$('#gb-go').onclick=loadGrades;$('#gb-cls').onchange=loadGrades;$('#gb-term').onchange=loadGrades;
 $('#gb-grade').onchange=async()=>{const f=$('#gb-grade').files[0];if(!f){GB.grade=null;buildGrades();return}
  if(typeof XLSX==='undefined'){st('#gb-st','The spreadsheet reader did not load. Reload the page.');return}
  try{GB.grade=await readTable(f);GB.gname=f.name.replace(/\.[^.]+$/,'');buildGrades()}catch(e){st('#gb-st','Could not read that file.')}};
@@ -333,18 +417,13 @@ $('#gb-csv').onclick=()=>{const t=GB.table,n0=t[0].length-GB.ncols;const q=v=>{v
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=gbName('csv');a.click()};
 $('#gb-raw').onclick=()=>dlXlsx(GB.raw,'che2003-all-submissions-'+new Date().toISOString().slice(0,10)+'.xlsx');
 
-/* ---------- gate: the portal opens only with a gradebook key that the Sheet accepts ---------- */
-function openPortal(t){$('#gate').hidden=true;$('#portal').hidden=false;showSetup();if(t)tab(t);else loadGrades()}
-async function tryKey(k,quiet){const u=gbUrl();if(!u||!/^[0-9a-f]{24}$/.test(k))return false;
- try{const j=await gbGet(u,'key='+encodeURIComponent(k));return !!j.ok}catch(e){if(!quiet)st('#gate-st','Could not reach the gradebook. Check your connection.');return null}}
-$('#gate-f').onsubmit=async e=>{e.preventDefault();const k=$('#gate-k').value.trim().toLowerCase();st('#gate-st','Checking…',1);
- const ok=await tryKey(k);if(ok){gbKey=k;localStorage.setItem(GKEY,k);openPortal()}else if(ok===false)st('#gate-st','That key was not accepted.')};
-$('#gate-setup').onclick=()=>openPortal('setup');
+/* ---------- start ---------- */
 (async()=>{
- if(!gbUrl()){$('#gate').hidden=false;$('#gate-first').hidden=false;$('#gate-f').hidden=true;$('#gate p.note').hidden=true;return}
- if(gbKey&&await tryKey(gbKey,true)){openPortal();return}
- $('#gate').hidden=false;
+ if(!CHE.hubOn()){$('#setup').hidden=false;return}
+ if(code&&await login(code,true)){openPortal();return}
+ code='';$('#gate').hidden=false;$('#gate-k').focus();
 })();
+
 </script>
 </body>
 </html>
