@@ -6,7 +6,7 @@ window.CHE_SETTINGS = {
   "term": "",
   "passMark": 70,
   "submitMark": 70,
-  "gating": { "u1": true, "u2": true, "u3f": true, "u3m": true, "u4": true },
+  "gating": { "u1": true, "u2": true, "u3f": true, "u3m": true, "u3l": true, "u3p": true, "u4": true },
   "showCheckValues": false,
   "scoreUrl": ""
 };

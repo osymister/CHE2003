@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Centrifugal pump characteristics lab</title>
+<meta name="claude:search" content="An interactive virtual laboratory for centrifugal pump characteristics on a hydraulic bench. Students pass a pre-lab quiz, set the pump speed to 60, 70 and 80 rps, throttle the bench regulating valve, read suction and discharge pressure gauges, a rotameter, a V-notch weir and a stepped volumetric tank through a close-up viewer, then compute manometric head, hydraulic power and overall efficiency, apply the affinity laws and NPSH, and take a post-lab quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#111a2e,#e6ebf5);--mute:light-dark(#4d5873,#a5b0c8);
+--band:#0b1f4b;--acc:#e0115f;--water:light-dark(#2f7fe0,#4b96f0);--water2:light-dark(#9cc6f5,#22558f);
+--panel:light-dark(#ffffff,#0e1a3a);--soft:light-dark(#f3f5f9,#0b1633);--line:light-dark(#d3d9e4,#23345e);
+--steel:light-dark(#8a94a8,#5d6a86);--glass:light-dark(#eef4fb,#13234a);--ok:light-dark(#0b7a43,#3fd18a);--bad:light-dark(#c0102f,#ff6b86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(30px,4.6vw,48px);font-weight:700}
+h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}
+p{max-width:70ch}
+.band{padding-block:clamp(22px,3vw,44px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:#fff;padding-bottom:0}
+header .kick{margin:0 0 .4em;color:#c9d4ee}
+nav{display:flex;gap:4px;margin-top:22px;overflow-x:auto}
+nav a{flex:none;color:#dfe6f7;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:500}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a:focus-visible{outline:3px solid var(--acc)}
+.view{display:none}.view.on{display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.soft{background:var(--soft)}
+.mute{color:var(--mute)}
+.eq{font-family:"Red Hat Display",serif;font-size:19px;background:var(--soft);border-radius:10px;padding:12px 16px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:700;font-size:14px}
+.scroll{overflow-x:auto}
+button,.btn{font:inherit;font-weight:500;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--band);color:#fff;border-color:var(--band)}
+:root[data-theme=dark] button.pri{background:#2a4ea3;border-color:#2a4ea3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{background:#2a4ea3;border-color:#2a4ea3}}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+label{font-size:14px;color:var(--mute);display:block}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+svg text{font-family:"Red Hat Text",system-ui,sans-serif}
+#rigsvg{width:100%;height:auto;display:block}
+.big{font-family:"Red Hat Display",sans-serif;font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.ctl{display:grid;gap:14px}
+.ctl>div{border-top:1px solid var(--line);padding-top:12px}
+input[type=range]{padding:0;accent-color:var(--acc)}
+.q{border-top:1px solid var(--line);padding:16px 0}
+.q ol{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.q li button{width:100%;text-align:left}
+.q li button.right{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.q li button.wrong{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
+.why{background:var(--soft);border-radius:10px;padding:10px 14px}
+.score{font-family:"Red Hat Display",sans-serif;font-size:44px;font-weight:700;color:var(--acc);line-height:1}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.tag{font-size:13px;background:var(--soft);border-radius:6px;padding:1px 6px;color:var(--mute)}
+.bar{height:26px;background:var(--soft);border-radius:6px;overflow:hidden;margin:4px 0 12px}
+.bar i{display:block;height:100%;background:var(--water)}
+.bar i.o{background:var(--acc)}
+.plot{width:100%;height:300px;display:block}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.note{font-size:14px;color:var(--mute)}
+#mag{width:100%;max-width:280px;height:auto;display:block;margin:auto}
+.flow{stroke-dasharray:10 14}
+@media(prefers-reduced-motion:reduce){.flow{stroke-dasharray:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+#zoom{width:100%;max-width:300px;height:auto;display:block;margin:auto;border-radius:12px;background:var(--soft)}
+.disp{font-family:ui-monospace,"Cascadia Mono",Menlo,monospace;font-size:28px;font-weight:700;background:#0d1512;color:#7dffa8;border-radius:8px;padding:4px 12px;font-variant-numeric:tabular-nums;display:inline-block;min-width:6.5ch;text-align:right}
+.disp.amber{color:#ffc35a}
+.fine{display:flex;gap:6px;flex-wrap:wrap}.fine button{min-width:44px;padding:6px 8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin:4px 0 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.kv{display:grid;grid-template-columns:auto auto;gap:4px 16px;justify-content:start}.kv b{font-variant-numeric:tabular-nums}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="../../config.js"></script>
+<script src="../../assets/che2003.js" data-lab="u3p"></script>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <p class="kick">CHE2003 Unit Operations Laboratory I · Unit 3, additional lab (Laboratory Exercise 9)</p>
+  <h1>Centrifugal pump characteristics</h1>
+  <nav id="tabs" aria-label="Lab sections">
+   <a href="#brief">Brief and theory</a><a href="#prelab">Pre-lab quiz</a><a href="#rig">Run the rig</a><a href="#analysis">Analysis</a><a href="#postlab">Post-lab quiz</a>
+  </nav>
+ </div>
+</header>
+
+<main>
+<!-- BRIEF -->
+<section id="v-brief" class="view band"><div class="wrap grid2">
+ <div>
+  <h2>Objective</h2>
+  <p>To determine the total head against discharge characteristic, the hydraulic power and the efficiency of a centrifugal pump running at constant speed. You will test the pump at 60, 70 and 80 revolutions per second (rps) on a hydraulic bench, then use the affinity laws and the net positive suction head (NPSH) to interpret the results.</p>
+  <h3>Theory</h3>
+  <p>A centrifugal pump turns shaft work into a rise in the energy of the liquid. Applying the mechanical energy balance across the pump, the head it delivers is the rise in pressure head plus the rise in velocity and elevation heads. On this bench the suction and delivery pipes are close in size and the gauges are read relative to the pump centre-line, so the <b>manometric head</b> is taken from the pressure rise alone:</p>
+  <div class="eq">H<sub>m</sub> = (P<sub>2</sub> − P<sub>1</sub>) / ρ g = ΔP / ρ g</div>
+  <p>The power given to the water (hydraulic power) and the overall efficiency are:</p>
+  <div class="eq">W<sub>h</sub> = ρ g H<sub>m</sub> Q = ΔP · Q</div>
+  <div class="eq">W<sub>SH</sub> = η<sub>cm</sub> W<sub>i</sub>,  η<sub>o</sub> = W<sub>h</sub> / W<sub>SH</sub></div>
+  <p>Here W<sub>i</sub> is the electrical power measured by the wattmeter and η<sub>cm</sub> = 0.85 is the combined electrical-conversion and mechanical efficiency of the close-coupled motor. As the flow rises at fixed speed, the head falls, the power drawn rises, and the efficiency passes through a maximum, the <b>best efficiency point</b> (BEP).</p>
+  <p>For one pump at different speeds N, or for geometrically similar pumps of impeller diameter D, the <b>affinity laws</b> relate corresponding points of equal efficiency:</p>
+  <div class="eq">Q ∝ N D³,  H ∝ N² D²,  W ∝ N³ D⁵</div>
+  <p>A pump cavitates when the pressure at the impeller eye falls to the vapour pressure of the liquid. The margin above vapour pressure at the pump inlet is the <b>net positive suction head available</b>:</p>
+  <div class="eq">NPSH<sub>A</sub> = (P<sub>1,abs</sub> − P<sub>v</sub>) / ρ g + v<sub>1</sub>² / 2g</div>
+  <p>It must exceed the NPSH the pump requires, which rises with flow and speed.</p>
+
+  <h3>Procedure</h3>
+  <p class="note">Translated and adapted from the UTech laboratory manual (Exercise 9). On the virtual bench the electrical connections, inlet valve and sump level are already set.</p>
+  <ol>
+   <li>Check that the wattmeter is connected to the pump under test, that the pump inlet valve is fully open, and that the sump (reservoir) tank is filled to within 20 to 50 mm of the top. Place the stilling basket in the left-hand end of the weir channel and connect the bench supply hose to it.</li>
+   <li>Make sure the bench regulating valve is closed. Set the speed control knob to about mid-range and switch on.</li>
+   <li>Set the pump speed to <b>60 rps</b> on the P6102 speed display with the regulating valve fully closed. Record the suction pressure P<sub>1</sub>, the delivery pressure P<sub>2</sub>, the power input and the speed. This is the shut-off (no-flow) reading.</li>
+   <li>Open the regulating valve gradually to fully open, correct the speed back to 60 rps, and read the pressures again. The difference between the two delivery readings is the range Δp you will cover.</li>
+   <li>Partly re-open the valve so that the delivery pressure is about 10 % of Δp below the shut-off value. Correct the speed, then record every reading, including the flow rate by timing a volume in the measuring tank (close the ball valve, time the rise, then open it again) and by the rotameter and V-notch.</li>
+   <li>The motor slows as the load rises. After every valve change, trim the speed control so the display reads the test speed again.</li>
+   <li>Take about ten flow settings across Δp, with 60 to 70 % of them in the first half of the Δp range and the rest in the second half. Get at least eight readings with non-zero flow.</li>
+   <li>Note the water temperature for each speed. Repeat the test at <b>70 rps</b> and <b>80 rps</b>.</li>
+  </ol>
+ </div>
+ <div class="ctl">
+  <div class="card soft" style="border:0">
+   <h3>Apparatus</h3>
+   <ul style="margin:0;padding-left:20px">
+    <li>Cussons P6100 hydraulics bench with variable-speed centrifugal pump and P6102 pump speed display</li>
+    <li>Bench regulating valve and in-line rotameter (m³/h)</li>
+    <li>Weir channel with V-notch scale (L/min) and stilling basket</li>
+    <li>Stepped volumetric tank: 10 L tower, 35 L upper portion, sight glass, ball dump valve</li>
+    <li>Suction gauge P<sub>1</sub> (bar), delivery gauge P<sub>2</sub> (psi), wattmeter, thermometer, stopwatch</li>
+   </ul>
+   <table style="margin-top:10px">
+    <tr><td>Delivery gauge above pump centre-line</td><td>0.780 m</td></tr>
+    <tr><td>Correction to pressure rise</td><td>+0.076 bar</td></tr>
+    <tr><td>Suction pipe bore</td><td>0.021 m</td></tr>
+    <tr><td>Motor efficiency η<sub>cm</sub></td><td>0.85 (assumed)</td></tr>
+    <tr><td>g at UTech</td><td>9.784 N/kg</td></tr>
+    <tr><td>1 psi</td><td>0.068 948 bar</td></tr>
+   </table>
+  </div>
+  <div class="card soft" style="border:0">
+   <h3>Properties of water</h3>
+   <div class="scroll"><table>
+    <thead><tr><th>T (°C)</th><th>ρ (kg/m³)</th><th>μ (10⁻³ Pa s)</th><th>ν (10⁻⁶ m²/s)</th><th>P<sub>v</sub> (Pa)</th></tr></thead>
+    <tbody id="props"></tbody>
+   </table></div>
+   <p class="note">From the lab manual. Interpolate linearly for your measured temperature.</p>
+  </div>
+  <div class="card soft" style="border:0">
+   <h3>Treatment of results</h3>
+   <ol style="margin:0;padding-left:20px">
+    <li>Add 0.076 bar to the measured pressure rise, then find H<sub>m</sub> = ΔP / ρg.</li>
+    <li>Find W<sub>h</sub> = ΔP · Q.</li>
+    <li>Find W<sub>SH</sub> = 0.85 W<sub>i</sub> and η<sub>o</sub> = W<sub>h</sub> / W<sub>SH</sub>. Comment on η<sub>o</sub>.</li>
+    <li>Plot H<sub>m</sub> against Q for all three speeds on one set of axes.</li>
+    <li>For each speed, plot H<sub>m</sub>, W<sub>h</sub> and η<sub>o</sub> against Q on one base with three vertical scales.</li>
+    <li>Answer the three questions on the Analysis tab (affinity laws, impeller diameter, NPSH).</li>
+   </ol>
+  </div>
+  <details class="card">
+   <summary>Model notes for instructors</summary>
+   <ul class="note">
+    <li>Pump curves are built to obey the affinity laws in speed: H = a N² + b N Q − c Q², shaft power ∝ N³ f(Q/N). Shut-off head is about 12, 16.5 and 21.5 m at 60, 70 and 80 rps; peak η<sub>o</sub> is about 0.37 to 0.39 near 0.6 to 0.8 L/s. Efficiency rises slightly with speed (a Reynolds-number effect), so affinity predictions are close but not exact.</li>
+    <li>The motor slips about 5 % per 400 W of shaft load, so speed must be retrimmed after each valve change.</li>
+    <li>Each rig number shifts head (±3 %), power (±3 %), true η<sub>cm</sub> (0.83 to 0.87), gauge zeros, rotameter calibration (±3 %), V-notch coefficient (±5 %) and the starting temperature (25 to 29 °C). Pump heat warms the sump slowly.</li>
+    <li>Gauge needles, rotameter float and channel level fluctuate; the wattmeter and speed display update about twice a second. Timing error comes from the student's own clicks.</li>
+    <li>Equipment values are typical of a Cussons P6100 bench, not measurements of the UTech rig.</li>
+   </ul>
+  </details>
+ </div>
+</div></section>
+
+<!-- PRE-LAB -->
+<section id="v-prelab" class="view band"><div class="wrap grid2">
+ <div><h2>Pre-lab quiz</h2><p class="mute">Answer before you run the rig. Each question locks after one try and shows the reasoning. Take g = 9.784 N/kg and ρ = 997 kg/m³ unless told otherwise.</p><div id="q-pre"></div></div>
+ <div class="card soft" style="border:0"><p class="mute" style="margin:0">Your score</p><p class="score" id="s-pre">0 / 0</p><p class="note" id="d-pre"></p><button id="r-pre">Reset quiz</button></div>
+</div></section>
+
+<!-- RIG -->
+<section id="v-rig" class="view band"><div class="wrap">
+ <div class="grid2">
+  <div><div class="card" style="padding:8px">
+   <svg id="rigsvg" viewBox="0 0 1000 620" role="img" aria-label="Hydraulics bench with centrifugal pump, suction and delivery gauges, regulating valve, rotameter, weir channel with V-notch, stepped measuring tank and sump">
+    <defs>
+     <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="var(--glass)"/><stop offset="1" stop-color="var(--panel)"/></linearGradient>
+    </defs>
+    <g id="rig">
+     <!-- sump -->
+     <rect x="330" y="520" width="640" height="90" fill="var(--glass)" stroke="var(--steel)" stroke-width="3"/>
+     <rect x="332" y="536" width="636" height="72" fill="var(--water)" opacity=".55"/>
+     <text x="900" y="600" font-size="14" text-anchor="middle" fill="var(--ink)">Sump tank</text>
+     <!-- suction line -->
+     <path d="M360 590 V545 Q360 525 340 525 H300" fill="none" stroke="var(--steel)" stroke-width="16"/>
+     <path id="sucw" d="M360 590 V545 Q360 525 340 525 H300" fill="none" stroke="var(--water)" stroke-width="10" class="flow"/>
+     <line x1="330" y1="517" x2="330" y2="472" stroke="var(--steel)" stroke-width="3"/>
+     <!-- motor + pump -->
+     <rect x="96" y="492" width="120" height="66" rx="10" fill="var(--band)"/>
+     <g stroke="#ffffff33"><line x1="110" y1="500" x2="110" y2="550"/><line x1="125" y1="500" x2="125" y2="550"/><line x1="140" y1="500" x2="140" y2="550"/><line x1="155" y1="500" x2="155" y2="550"/></g>
+     <text x="156" y="580" font-size="13" text-anchor="middle" fill="var(--mute)">motor</text>
+     <circle cx="260" cy="525" r="42" fill="var(--steel)"/>
+     <circle cx="260" cy="525" r="30" fill="var(--panel)" stroke="var(--band)" stroke-width="2"/>
+     <g id="imp"><path d="M260 525 l24 -8 M260 525 l2 25 M260 525 l-24 -10 M260 525 l-10 -22 M260 525 l20 14 M260 525 l-16 18" stroke="var(--band)" stroke-width="4" stroke-linecap="round"/></g>
+     <text x="260" y="590" font-size="14" text-anchor="middle" fill="var(--ink)">Pump 1</text>
+     <!-- delivery riser -->
+     <path d="M260 483 V60 Q260 40 280 40 H392 V78" fill="none" stroke="var(--steel)" stroke-width="16"/>
+     <path id="delw" d="M260 483 V60 Q260 40 280 40 H392 V78" fill="none" stroke="var(--water)" stroke-width="10" class="flow"/>
+     <line x1="252" y1="410" x2="192" y2="410" stroke="var(--steel)" stroke-width="3"/>
+     <line x1="214" y1="410" x2="214" y2="525" stroke="var(--mute)" stroke-dasharray="3 3"/><line x1="208" y1="525" x2="220" y2="525" stroke="var(--mute)"/>
+     <text x="160" y="470" font-size="12" text-anchor="middle" fill="var(--mute)">0.78 m</text>
+     <!-- regulating valve -->
+     <path d="M240 330 L280 300 H240 L280 330 Z" transform="rotate(90 260 315)" fill="var(--band)" stroke="var(--panel)" stroke-width="2"/>
+     <rect x="276" y="311" width="26" height="8" fill="var(--band)"/>
+     <g id="hand"><rect x="300" y="295" width="8" height="40" rx="4" fill="var(--acc)"/></g>
+     <text x="318" y="306" font-size="13" fill="var(--ink)">Regulating</text><text x="318" y="322" font-size="13" fill="var(--ink)">valve</text>
+     <text id="valvetx" x="318" y="338" font-size="12" fill="var(--mute)">0 % open</text>
+     <!-- rotameter -->
+     <rect x="246" y="96" width="28" height="180" rx="4" fill="url(#gl)" stroke="var(--steel)" stroke-width="2"/>
+     <g id="rotsc"></g>
+     <path id="float" d="" fill="var(--acc)"/>
+     <text x="232" y="92" font-size="13" text-anchor="end" fill="var(--ink)">Rotameter, m³/h</text>
+     <!-- gauges -->
+     <g id="g1"></g><g id="g2"></g>
+     <!-- bench top channel -->
+     <rect x="360" y="78" width="420" height="52" fill="var(--glass)" stroke="var(--steel)" stroke-width="3"/>
+     <rect id="chw" x="362" y="110" width="400" height="18" fill="var(--water)" opacity=".8"/>
+     <rect x="370" y="84" width="54" height="44" fill="none" stroke="var(--mute)" stroke-dasharray="4 3"/>
+     <text x="397" y="148" font-size="12" text-anchor="middle" fill="var(--mute)">stilling basket</text>
+     <text x="560" y="72" font-size="14" text-anchor="middle" fill="var(--ink)">Weir channel</text>
+     <!-- V notch plate + scale -->
+     <rect x="762" y="78" width="8" height="52" fill="var(--steel)"/>
+     <path id="nappe" d="" fill="var(--water)" opacity=".7"/>
+     <rect x="700" y="20" width="44" height="112" rx="3" fill="var(--panel)" stroke="var(--steel)"/>
+     <g id="vsc"></g>
+     <rect id="vlev" x="702" y="100" width="12" height="30" fill="var(--water)"/>
+     <text x="722" y="14" font-size="12" text-anchor="middle" fill="var(--mute)">V-notch, L/min</text>
+     <!-- measuring tank -->
+     <rect id="fall" x="772" y="132" width="8" height="0" fill="var(--water)" opacity=".75"/>
+     <path d="M700 160 H900 V370 H835 V460 H765 V370 H700 Z" fill="var(--glass)" stroke="var(--steel)" stroke-width="3"/>
+     <clipPath id="tclip"><path d="M701 161 H899 V370 H834 V459 H766 V370 H701 Z"/></clipPath>
+     <rect id="tankw" x="700" y="460" width="200" height="0" fill="var(--water)" opacity=".85" clip-path="url(#tclip)"/>
+     <text x="800" y="200" font-size="14" text-anchor="middle" fill="var(--ink)">Measuring tank</text>
+     <text x="800" y="400" font-size="12" text-anchor="middle" fill="var(--mute)">10 L tower</text>
+     <rect x="916" y="160" width="12" height="300" fill="url(#gl)" stroke="var(--steel)"/>
+     <rect id="sightw" x="917" y="460" width="10" height="0" fill="var(--water)"/>
+     <g id="tsc"></g>
+     <path d="M800 460 V505" stroke="var(--steel)" stroke-width="8"/>
+     <circle id="ball" cx="800" cy="488" r="9" fill="var(--steel)" stroke="var(--panel)" stroke-width="2"/>
+     <text id="balltx" x="815" y="505" font-size="12" fill="var(--mute)">ball valve open</text>
+     <rect id="drain" x="796" y="505" width="8" height="0" fill="var(--water)" opacity=".75"/>
+    </g>
+   </svg>
+  </div>
+  <div class="card" style="margin-top:22px">
+   <h3>Record a reading</h3>
+   <p class="note" style="margin-top:0">Type what you read. The valve setting is captured for you. For a shut-off reading enter 0 for the volume and leave the times blank.</p>
+   <form id="rec" class="fields">
+    <div><label for="fN">Speed (rps)</label><input id="fN" inputmode="decimal"></div>
+    <div><label for="fV">Volume (L)</label><input id="fV" inputmode="decimal"></div>
+    <div><label for="ft1">Time 1 (s)</label><input id="ft1" inputmode="decimal"></div>
+    <div><label for="ft2">Time 2 (s)</label><input id="ft2" inputmode="decimal"></div>
+    <div><label for="fR">Rotameter (m³/h)</label><input id="fR" inputmode="decimal"></div>
+    <div><label for="fW">V-notch (L/min)</label><input id="fW" inputmode="decimal"></div>
+    <div><label for="fP1">P₁ (bar)</label><input id="fP1" inputmode="decimal"></div>
+    <div><label for="fP2">P₂ (psi)</label><input id="fP2" inputmode="decimal"></div>
+    <div><label for="fWi">Power Wᵢ (W)</label><input id="fWi" inputmode="decimal"></div>
+    <div><label for="fT">Temp (°C)</label><input id="fT" inputmode="decimal"></div>
+    <div style="align-self:end"><button class="pri" style="width:100%">Add</button></div>
+   </form>
+   <p id="recmsg" class="note" role="status"></p>
+   <div class="scroll"><table class="stack" id="dt"></table></div>
+   <div class="row" style="margin-top:12px"><button id="copy">Copy table as CSV</button><button id="ex">Load example data</button><button id="undo">Remove last row</button><button id="clr">Clear all</button></div>
+  </div>
+  </div>
+  <div class="ctl card">
+   <div style="border:0;padding:0">
+    <div class="row" style="justify-content:space-between"><span class="mute">P6102 speed display, pump 1</span><span class="disp" id="nd">0.0</span></div>
+    <label for="knob" style="margin-top:8px">Speed control knob</label>
+    <div class="row"><input id="knob" type="range" min="0" max="100" step="0.1" value="50" style="flex:1"><b id="knobout" style="width:5ch;text-align:right">50.0</b></div>
+    <div class="fine" aria-label="Fine speed trim"><button data-k="-1">−1</button><button data-k="-0.1">−0.1</button><button data-k="0.1">+0.1</button><button data-k="1">+1</button></div>
+   </div>
+   <div>
+    <label for="valve">Bench regulating valve</label>
+    <div class="row"><input id="valve" type="range" min="0" max="100" step="1" value="0" style="flex:1"><b id="valveout" style="width:4ch;text-align:right">0 %</b></div>
+    <div class="fine"><button data-v="-5">−5</button><button data-v="-1">−1</button><button data-v="1">+1</button><button data-v="5">+5</button></div>
+   </div>
+   <div class="row" style="justify-content:space-between">
+    <span><span class="mute">Wattmeter</span><br><span class="disp amber" id="wd">0</span> W</span>
+    <span><span class="mute">Water temperature</span><br><b class="big" id="temp" style="font-size:26px">27.0 °C</b></span>
+   </div>
+   <div>
+    <div class="row" style="justify-content:space-between"><span class="mute">Close-up</span><span class="note" id="zoomnote"></span></div>
+    <div class="row" id="zbtns" style="gap:6px;margin:6px 0"></div>
+    <svg id="zoom" viewBox="0 0 40 46" aria-label="Close-up of the selected instrument"><use href="#rig"/></svg>
+   </div>
+   <div>
+    <div class="row" style="justify-content:space-between"><span class="mute">Stopwatch</span><span class="big" id="sw">0.00 s</span></div>
+    <div class="row"><button id="swgo" class="pri">Start</button><button id="swreset">Reset</button><button id="ballbtn">Close ball valve</button></div>
+   </div>
+   <div class="row" style="justify-content:space-between">
+    <span><span class="mute">Pump</span><br><button id="pwr" class="on">Running</button></span>
+    <span><span class="mute">Speed</span><br><span class="row" style="gap:6px"><button id="sp1" class="on">1×</button><button id="sp5">5×</button></span></span>
+   </div>
+   <p class="note" style="margin:0">Rig <b id="rigid"></b> · <button id="newrig" style="min-height:36px;padding:4px 10px">New rig</button></p>
+  </div>
+ </div>
+</div></section>
+
+<!-- ANALYSIS -->
+<section id="v-analysis" class="view band"><div class="wrap">
+ <div id="empty" class="card soft" style="border:0"><h2>No readings yet</h2><p>Record readings on the rig, or load the example data there, and your analysis appears here.</p></div>
+ <div id="ana">
+  <div class="grid2">
+   <div>
+    <h2>Check your working</h2>
+    <p class="mute">Work each run by hand first, then check it here against your own recorded data. Q, H<sub>m</sub> and W<sub>h</sub> must be within 2 %, η<sub>o</sub> within 3 %. Use the timed volume for Q.</p>
+    <div class="fields" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">
+     <div><label for="crun">Run</label><select id="crun"></select></div>
+     <div><label for="cq">Q (L/s)</label><input id="cq" inputmode="decimal"></div>
+     <div><label for="ch">Hₘ (m)</label><input id="ch" inputmode="decimal"></div>
+     <div><label for="cw">Wₕ (W)</label><input id="cw" inputmode="decimal"></div>
+     <div><label for="ce">ηₒ (%)</label><input id="ce" inputmode="decimal"></div>
+     <div style="align-self:end"><button id="chk" class="pri" style="width:100%">Check</button></div>
+    </div>
+    <div id="chkout" role="status" style="margin-top:10px"></div>
+   </div>
+   <div class="card soft" style="border:0">
+    <h3>Your runs</h3>
+    <div id="runsum"></div>
+    <p class="note">Runs are grouped by the speed you recorded (within 3 rps of 60, 70 or 80).</p>
+   </div>
+  </div>
+  <div class="cols3" style="margin-top:26px">
+   <div><h3>(d) Manometric head against flow, all speeds</h3><svg class="plot" id="p1"></svg><div class="legend" id="lg1"></div></div>
+   <div>
+    <h3>(e) Head, hydraulic power and efficiency</h3>
+    <div class="row" id="spbtns" style="gap:6px;margin-bottom:6px"></div>
+    <svg class="plot" id="p2"></svg><div class="legend" id="lg2"></div>
+    <p class="note">Left scale H<sub>m</sub>; right scales W<sub>h</sub> and η<sub>o</sub>. Your report should use three vertical scales like this.</p>
+   </div>
+  </div>
+  <h2 style="margin-top:30px">Questions</h2>
+  <div class="cols3">
+   <div class="card soft" style="border:0">
+    <h3>1. Best efficiency point and the affinity laws</h3>
+    <p>At the maximum efficiency η<sub>m</sub> for the lowest speed, find H<sub>m</sub> and Q. Assuming η<sub>m</sub> does not change with speed, use the affinity laws to scale this point to the highest speed. Find the efficiency actually achieved there, compare it with the maximum η<sub>m</sub> obtained at that speed, and discuss.</p>
+   </div>
+   <div class="card soft" style="border:0">
+    <h3>2. A family of pumps at 70 rps</h3>
+    <p>Use the affinity laws to plot H<sub>m</sub> against Q at 70 rps for impellers of 0.85D and 1.15D, where D is the impeller under test. Comment on these.</p>
+    <svg class="plot" id="p3" style="height:260px"></svg><div class="legend" id="lg3"></div>
+   </div>
+   <div class="card soft" style="border:0">
+    <h3>3. Net positive suction head</h3>
+    <p>What is meant by NPSH? Taking atmospheric pressure as 1 bar, negligible friction between the suction gauge and the pump inlet, and a suction pipe bore of 0.021 m, find the NPSH available at the best efficiency point at 70 rps. Comment on NPSH as a function of Q and its importance for centrifugal pumps.</p>
+   </div>
+  </div>
+  <details class="card" style="margin-top:22px">
+   <summary>Computed values from your data (open after your own calculations)</summary>
+   <div id="bep" style="margin:6px 0 14px"></div>
+   <div class="scroll"><table id="ct"></table></div>
+  </details>
+ </div>
+</div></section>
+
+<!-- POST-LAB -->
+<section id="v-postlab" class="view band"><div class="wrap grid2">
+ <div><h2>Post-lab quiz</h2><p class="mute">Take this after your analysis. It asks you to interpret what the rig showed.</p><div id="q-post"></div></div>
+ <div class="card soft" style="border:0"><p class="mute" style="margin:0">Your score</p><p class="score" id="s-post">0 / 0</p><p class="note" id="d-post"></p><button id="r-post">Reset quiz</button></div>
+</div></section>
+</main>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
+const G=9.784,DS=0.021,AS=Math.PI*DS*DS/4,PSI=6894.757,ZG=0.78,ETA_CM=0.85,LAB='u3p';
+const KEY='che2003-pump-v1';
+const fx=(x,n)=>Number.isFinite(x)?x.toFixed(n):'–';
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function el(tag,at,parent){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);parent&&parent.appendChild(e);return e}
+
+// ---------- water properties (lab manual table) ----------
+const WT=[[0,999.9,1.792,1.792,588],[5,1000.0,1.519,1.519,882],[10,999.7,1.308,1.308,1176],[15,999.1,1.140,1.141,1666],[20,998.2,1.005,1.007,2447],[30,995.7,0.801,0.804,4297],[40,992.2,0.656,0.661,7400],[50,988.1,0.549,0.556,12220],[60,983.2,0.469,0.477,19600],[70,977.8,0.406,0.415,30700],[80,971.8,0.357,0.367,46400],[90,965.3,0.317,0.328,68200],[100,958.4,0.284,0.296,97500]];
+function wprop(T,c){T=Math.max(0,Math.min(100,T));let i=0;while(i<WT.length-2&&WT[i+1][0]<T)i++;const a=WT[i],b=WT[i+1],f=(T-a[0])/(b[0]-a[0]);return a[c]+(b[c]-a[c])*f}
+const rhoT=T=>wprop(T,1),pvT=T=>wprop(T,4);
+$('props').innerHTML=WT.map(r=>`<tr><td>${r[0]}</td><td>${r[1].toFixed(1)}</td><td>${r[2].toFixed(3)}</td><td>${r[3].toFixed(3)}</td><td>${r[4]}</td></tr>`).join('');
+
+// ---------- pump and system model (Q in L/s, N in rps) ----------
+const h0=16.5,h1=1.5,h2=8.5,p0=120,p1=200,p2=40,HST=1.0,KP=5.5,ZS=0.25,KSUC=2.5;
+let FP;
+function rigFrom(seed){const r=mulberry(seed),u=(a,b)=>a+(b-a)*r();
+ return{fh:u(.97,1.03),fp:u(.97,1.03),ecm:u(.83,.87),z1:u(-.01,.01),z2:u(-.4,.4),kr:u(.97,1.03),kw:u(.95,1.05),T0:u(25,29)}}
+const headQ=(Q,N)=>{const r=N/70;return FP.fh*(h0*r*r+h1*r*Q-h2*Q*Q)};
+const shaftW=(Q,N)=>{if(N<1)return 0;const r=N/70;return Math.max(0,FP.fp*(p0*r**3+p1*r*r*Q-p2*r*Q*Q)*(70/N)**0.06)};
+const sysK=v=>v<=0?Infinity:KP/((v/100)**1.3)**2;
+function opQ(N,v){const K=sysK(v);if(!isFinite(K)||N<1)return 0;const r=N/70,a=FP.fh*h2+K,b=FP.fh*h1*r,c=FP.fh*h0*r*r-HST;if(c<=0)return 0;return(b+Math.sqrt(b*b+4*a*c))/(2*a)}
+function gaugesTrue(Q,N,T){const rho=rhoT(T),v=Q/1000/AS,P1=(rho*G*ZS-KSUC*rho*v*v/2)/1e5;
+ const P2=(P1*1e5+rho*G*headQ(Q,N)-rho*G*ZG)/PSI;return{P1,P2:N<1&&Q<=0?(P1*1e5+rho*G*0-rho*G*ZG)/PSI:P2}}
+const slipN=(knob,Q,N)=>knob*(1-0.05*shaftW(Q,N)/400);
+const qToH=Qlpm=>Qlpm<=0?0:1000*(Qlpm/60000/1.392)**0.4; // mm over a 90° notch
+
+// ---------- state ----------
+let S={seed:0,valve:0,knob:50,on:true,rows:[],quiz:{pre:{},post:{}},spSel:70};
+const L={N:0,Q:0,Qc:0,n:0,V:0,ball:true,T:27,sw:0,run:false,speed:1,last:0,j1:0,j2:0,jr:0,jw:0,nd:0,wd:0,tN:0,tW:0,ang:0,zsel:0,zc:null};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+function newRig(seed){S.seed=seed;FP=rigFrom(seed);L.T=FP.T0;$('rigid').textContent=String(seed).padStart(4,'0')}
+
+// ---------- static drawing ----------
+const GA={g1:{cx:330,cy:440,r:32,min:-1,max:1,minor:0.02,mid:0.1,lab:0.2,d:1,unit:'bar',title:'P₁ suction'},
+          g2:{cx:160,cy:410,r:32,min:0,max:60,minor:1,mid:5,lab:10,d:0,unit:'psi',title:'P₂ delivery'}};
+const gAng=(g,v)=>(-135+270*(v-g.min)/(g.max-g.min))*Math.PI/180;
+const gPt=(g,a,R)=>[g.cx+R*Math.sin(a),g.cy-R*Math.cos(a)];
+for(const id in GA){const g=GA[id],grp=$(id);
+ el('circle',{cx:g.cx,cy:g.cy,r:g.r+3,fill:'var(--steel)'},grp);el('circle',{cx:g.cx,cy:g.cy,r:g.r,fill:'#fbfbf7',stroke:'#333','stroke-width':.6},grp);
+ const n=Math.round((g.max-g.min)/g.minor);
+ for(let i=0;i<=n;i++){const v=g.min+i*g.minor,a=gAng(g,v),isL=Math.abs(v/g.lab-Math.round(v/g.lab))<1e-6,isM=Math.abs(v/g.mid-Math.round(v/g.mid))<1e-6;
+  const [x1,y1]=gPt(g,a,g.r-1),[x2,y2]=gPt(g,a,g.r-(isL?5:isM?3.8:2.4));el('line',{x1,y1,x2,y2,stroke:'#222','stroke-width':isL?.45:.22},grp);
+  if(isL){const [tx,ty]=gPt(g,a,g.r-8.5);el('text',{x:tx,y:ty+1.4,'font-size':3.6,'text-anchor':'middle',fill:'#222'},grp).textContent=(Math.abs(v)<1e-9?0:v).toFixed(g.d)}}
+ el('text',{x:g.cx,y:g.cy+12,'font-size':5,'text-anchor':'middle',fill:'#444'},grp).textContent=g.unit;
+ g.nd=el('line',{x1:g.cx,y1:g.cy,x2:g.cx,y2:g.cy-g.r+3,stroke:'#c0102f','stroke-width':.4,'stroke-linecap':'round'},grp);
+ el('circle',{cx:g.cx,cy:g.cy,r:2.2,fill:'#222'},grp);
+ el('text',{x:g.cx,y:g.cy+g.r+16,'font-size':13,'text-anchor':'middle',fill:'var(--ink)'},grp).textContent=g.title}
+const rotY=v=>270-v*34;
+{const sc=$('rotsc');for(let i=0;i<=50;i++){const v=i/10,y=rotY(v),isL=i%5==0;el('line',{x1:274,x2:isL?281:278,y1:y,y2:y,stroke:'var(--ink)','stroke-width':isL?.5:.25},sc);if(isL)el('text',{x:282.5,y:y+1.5,'font-size':4.2,fill:'var(--ink)'},sc).textContent=v.toFixed(1)}}
+const vY=Qlpm=>128-qToH(Qlpm)*1.5;
+{const sc=$('vsc');el('line',{x1:716,x2:716,y1:24,y2:128,stroke:'var(--ink)','stroke-width':.4},sc);
+ for(let q=0;q<=90;q+=5){const y=vY(q),isL=q%10==0;el('line',{x1:716,x2:isL?724:720,y1:y,y2:y,stroke:'var(--ink)','stroke-width':isL?.5:.3},sc);if(isL)el('text',{x:726,y:y+1.5,'font-size':4.2,fill:'var(--ink)'},sc).textContent=q}}
+const tY=V=>V<=10?460-V*9:370-(V-10)*6;
+{const sc=$('tsc');for(let i=0;i<=50;i++){const V=i*0.2,y=tY(V),isL=i%5==0;el('line',{x1:928,x2:isL?936:932,y1:y,y2:y,stroke:'var(--ink)','stroke-width':isL?.5:.25},sc);if(isL)el('text',{x:937.5,y:y+1.5,'font-size':4.2,fill:'var(--ink)'},sc).textContent=V.toFixed(0)}
+ for(let i=1;i<=70;i++){const V=10+i*0.5,y=tY(V),isL=i%10==0,isM=i%2==0;el('line',{x1:928,x2:isL?936:isM?933:931,y1:y,y2:y,stroke:'var(--ink)','stroke-width':isL?.5:.25},sc);if(isL)el('text',{x:937.5,y:y+1.5,'font-size':4.2,fill:'var(--ink)'},sc).textContent=V.toFixed(0)}}
+
+// ---------- close-up viewer ----------
+const ZI=[{n:'P₁ gauge',note:'Suction gauge, bar. Read where the needle crosses the scale.'},{n:'P₂ gauge',note:'Delivery gauge, psi.'},{n:'Rotameter',note:'Read at the top edge of the float, m³/h.'},{n:'V-notch',note:'Channel level against the V-notch scale, L/min.'},{n:'Tank',note:'Sight glass, litres. 0.2 L steps below 10 L, 0.5 L above.'}];
+$('zbtns').innerHTML=ZI.map((z,i)=>`<button data-z="${i}" style="min-height:40px;padding:6px 10px">${z.n}</button>`).join('');
+$('zbtns').addEventListener('click',e=>{const b=e.target.closest('button[data-z]');if(b)zpick(+b.dataset.z)});
+function zpick(i){L.zsel=i;L.zc=null;[...$('zbtns').children].forEach((b,k)=>b.classList.toggle('on',k==i));$('zoomnote').textContent=ZI[i].note}
+function zfocus(p){const w=40,h=46;if(!L.zc||Math.abs(p[0]-L.zc[0])>w*0.3||Math.abs(p[1]-L.zc[1])>h*0.3){L.zc=p;$('zoom').setAttribute('viewBox',`${p[0]-w/2} ${p[1]-h/2} ${w} ${h}`)}}
+
+// ---------- simulation ----------
+let DISP={P1:0,P2:0,rot:0,wlev:0};
+function step(dt){
+ const knob=S.on?S.knob:0,Nt=slipN(knob,L.Q,L.N);L.N+=(Nt-L.N)*(1-Math.exp(-dt/(S.on?1.0:2.5)));if(L.N<0.05&&!S.on)L.N=0;
+ const Qt=opQ(L.N,S.valve);L.Q+=(Qt-L.Q)*(1-Math.exp(-dt/0.6));
+ L.n+=-L.n*dt/0.8+0.004*Math.sqrt(2*dt/0.8)*gauss();
+ const Q=Math.max(0,L.Q*(1+L.n)),qn=Math.min(1,Q/1.3);L.Qi=Q;
+ L.Qc+=(Q-L.Qc)*(1-Math.exp(-dt/4));
+ const ou=(x,tau,amp)=>x-x*dt/tau+amp*Math.sqrt(2*dt/tau)*gauss();
+ L.j1=ou(L.j1,.25,.003+.006*qn);L.j2=ou(L.j2,.25,.12+.3*qn);L.jr=ou(L.jr,.4,.015+.035*qn);L.jw=ou(L.jw,.6,.3);
+ const gt=gaugesTrue(Q,L.N,L.T);
+ DISP.P1=gt.P1+FP.z1+L.j1;DISP.P2=Math.max(-.5,gt.P2+FP.z2+L.j2);DISP.rot=Math.max(0,FP.kr*Q*3.6+(Q>0.02?L.jr:0));
+ DISP.wlev=Math.max(0,qToH(L.Qc*60*FP.kw)+(L.Qc>0.02?L.jw:0));
+ const inflow=L.Qc;L.V=L.ball?Math.max(0,L.V+inflow*dt-2.5*dt):Math.min(45,L.V+inflow*dt);
+ L.Wi=shaftW(Q,L.N)/FP.ecm;L.T+=dt*L.Wi/(120*4180);
+ L.tN+=dt;if(L.tN>0.5){L.tN=0;L.nd=Math.max(0,L.N+(L.N>1?gauss()*0.08:0))}
+ L.tW+=dt;if(L.tW>0.7){L.tW=0;L.wd=Math.max(0,Math.round(L.Wi*(1+gauss()*0.004)))}
+ if(L.run)L.sw+=dt;L.ang=(L.ang+dt*Math.min(L.N,80)*9)%360}
+function draw(){
+ for(const id in GA){const g=GA[id],v=Math.max(g.min-.02*(g.max-g.min),Math.min(g.max+.02*(g.max-g.min),id=='g1'?DISP.P1:DISP.P2)),a=gAng(g,v),[x,y]=gPt(g,a,g.r-2);g.nd.setAttribute('x2',x);g.nd.setAttribute('y2',y);g.tip=gPt(g,a,g.r-7)}
+ const fy=rotY(Math.min(5.1,DISP.rot));$('float').setAttribute('d',`M250 ${fy} H270 L264 ${fy+12} H256 Z`);
+ const wy=128-DISP.wlev*1.5;$('vlev').setAttribute('y',wy);$('vlev').setAttribute('height',Math.max(0,130-wy));
+ $('chw').setAttribute('y',112-DISP.wlev*0.25);$('chw').setAttribute('height',16+DISP.wlev*0.25);
+ const ty=tY(L.V);$('tankw').setAttribute('y',ty);$('tankw').setAttribute('height',460-ty);$('sightw').setAttribute('y',ty);$('sightw').setAttribute('height',460-ty);
+ $('fall').setAttribute('height',L.Qc>0.01?Math.max(0,ty-132):0);$('fall').setAttribute('width',2+6*Math.min(1,L.Qc/1.3));
+ $('nappe').setAttribute('d',L.Qc>0.01?`M766 ${110-DISP.wlev*.25} q10 4 12 22 h-6 q-2 -14 -6 -16 Z`:'');
+ $('drain').setAttribute('height',L.ball&&L.V>0.05?15:0);
+ const off=-(performance.now()/1000*60*Math.min(1,L.Qi/1.3))%24;['sucw','delw'].forEach(i=>{$(i).setAttribute('stroke-dashoffset',off);$(i).setAttribute('opacity',L.Qi>0.01?1:0.85)});
+ $('imp').setAttribute('transform',`rotate(${L.ang} 260 525)`);
+ $('hand').setAttribute('transform',`rotate(${S.valve*0.9} 304 315)`);$('valvetx').textContent=S.valve+' % open';
+ $('nd').textContent=L.nd.toFixed(1);$('wd').textContent=L.wd;
+ $('sw').textContent=L.sw.toFixed(2)+' s';$('temp').textContent=L.T.toFixed(1)+' °C';
+ const z=L.zsel;zfocus(z==0?GA.g1.tip:z==1?GA.g2.tip:z==2?[268,fy]:z==3?[722,wy]:[928,ty])}
+function frame(t){const dt=Math.min(0.1,(t-(L.last||t))/1000)*L.speed;L.last=t;const n=Math.ceil(dt/0.05);for(let i=0;i<n;i++)step(dt/n);draw();requestAnimationFrame(frame)}
+
+// ---------- controls ----------
+function setKnob(v){S.knob=Math.max(0,Math.min(100,Math.round(v*10)/10));$('knob').value=S.knob;$('knobout').textContent=S.knob.toFixed(1);save()}
+function setValve(v){S.valve=Math.max(0,Math.min(100,Math.round(v)));$('valve').value=S.valve;$('valveout').textContent=S.valve+' %';save()}
+$('knob').addEventListener('input',e=>setKnob(+e.target.value));
+$('valve').addEventListener('input',e=>setValve(+e.target.value));
+document.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>setKnob(S.knob+ +b.dataset.k)));
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>setValve(S.valve+ +b.dataset.v)));
+$('swgo').addEventListener('click',()=>{L.run=!L.run;$('swgo').textContent=L.run?'Stop':'Start'});
+$('swreset').addEventListener('click',()=>{L.run=false;L.sw=0;$('swgo').textContent='Start'});
+$('ballbtn').addEventListener('click',()=>{L.ball=!L.ball;$('ballbtn').textContent=L.ball?'Close ball valve':'Open ball valve';$('balltx').textContent='ball valve '+(L.ball?'open':'closed');$('ball').setAttribute('fill',L.ball?'var(--steel)':'var(--acc)')});
+$('pwr').addEventListener('click',()=>{S.on=!S.on;$('pwr').textContent=S.on?'Running':'Stopped';$('pwr').classList.toggle('on',S.on);save()});
+[1,5].forEach(s=>$('sp'+s).addEventListener('click',()=>{L.speed=s;$('sp1').classList.toggle('on',s==1);$('sp5').classList.toggle('on',s==5)}));
+$('newrig').addEventListener('click',()=>{newRig(1+Math.floor(Math.random()*9999));save()});
+
+// ---------- data table ----------
+const num=v=>{const s=String(v).trim();if(!s)return NaN;const x=parseFloat(s.replace(',','.'));return Number.isFinite(x)?x:NaN};
+const F=['fN','fV','ft1','ft2','fR','fW','fP1','fP2','fWi','fT'];
+function renderTable(){
+ if(!S.rows.length){$('dt').innerHTML='<tbody><tr><td class="mute">No readings yet.</td></tr></tbody>';return}
+ $('dt').innerHTML=`<thead><tr><th>Run</th><th>Valve</th><th>N (rps)</th><th>V (L)</th><th>t₁ (s)</th><th>t₂ (s)</th><th>Rot (m³/h)</th><th>V-notch (L/min)</th><th>P₁ (bar)</th><th>P₂ (psi)</th><th>Wᵢ (W)</th><th>T (°C)</th></tr></thead><tbody>`+
+ S.rows.map((r,k)=>`<tr><td>${k+1}${r.ex?' <span class="tag">example</span>':''}${r.V>0?'':' <span class="tag">shut-off</span>'}</td><td>${r.valve} %</td><td>${fx(r.N,1)}</td><td>${fx(r.V,1)}</td><td>${fx(r.t1,2)}</td><td>${fx(r.t2,2)}</td><td>${fx(r.R,2)}</td><td>${fx(r.W,0)}</td><td>${fx(r.P1,2)}</td><td>${fx(r.P2,1)}</td><td>${fx(r.Wi,0)}</td><td>${fx(r.T,1)}</td></tr>`).join('')+'</tbody>'}
+$('rec').addEventListener('submit',e=>{e.preventDefault();
+ const [N,V,t1,t2,R,W,P1,P2,Wi,T]=F.map(i=>num($(i).value)),msg=t=>$('recmsg').textContent=t;
+ if(!(N>0&&N<120))return msg('Enter the pump speed from the P6102 display, in rps.');
+ if(!(V>=0&&V<=45))return msg('Enter the volume collected in litres (0 for a shut-off reading).');
+ if(V>0&&!(t1>0))return msg('Enter at least one timing for the volume collected.');
+ if(!(P1>=-1&&P1<=1))return msg('Enter the suction gauge reading P₁ in bar (−1 to 1).');
+ if(!(P2>=0&&P2<=60))return msg('Enter the delivery gauge reading P₂ in psi (0 to 60).');
+ if(!(Wi>0))return msg('Enter the wattmeter reading in W.');
+ if(!(T>10&&T<60))return msg('Enter the water temperature in °C.');
+ S.rows.push({valve:S.valve,N,V,t1:V>0?t1:NaN,t2:V>0&&t2>0?t2:NaN,R:R>=0?R:NaN,W:W>=0?W:NaN,P1,P2,Wi,T});save();renderTable();
+ msg('Run '+S.rows.length+' added.');F.slice(1,9).forEach(i=>$(i).value='');$('fN').value=N;$('fT').value=T});
+$('undo').addEventListener('click',()=>{S.rows.pop();save();renderTable()});
+let clrArm=false;$('clr').addEventListener('click',()=>{if(!clrArm){clrArm=true;$('clr').textContent='Tap again to clear';setTimeout(()=>{clrArm=false;$('clr').textContent='Clear all'},3000);return}
+ S.rows=[];save();renderTable();clrArm=false;$('clr').textContent='Clear all'});
+$('copy').addEventListener('click',async()=>{const csv=['run,valve_pct,speed_rps,volume_L,time1_s,time2_s,rotameter_m3h,vnotch_Lmin,P1_bar,P2_psi,Wi_W,temp_C',...S.rows.map((r,k)=>[k+1,r.valve,r.N,r.V,r.t1,r.t2,r.R,r.W,r.P1,r.P2,r.Wi,r.T].map(x=>Number.isFinite(x)||typeof x=='number'&&!isNaN(x)?x:'').join(','))].join('\n');
+ try{await navigator.clipboard.writeText(csv);$('recmsg').textContent='Table copied. Paste it into Excel or your report.'}catch(e){$('recmsg').textContent='Copy was blocked by the browser. Select the table and copy it by hand.'}});
+// example data: follows the manual's procedure at 60, 70 and 80 rps
+function knobFor(Nt,v){let k=Nt;for(let i=0;i<30;i++){const Q=opQ(Nt,v);k=Nt/(1-0.05*shaftW(Q,Nt)/400)}return k}
+function valveForP2(Nt,P2t,T){let lo=1,hi=100;for(let i=0;i<30;i++){const m=(lo+hi)/2,p=gaugesTrue(opQ(Nt,m),Nt,T).P2;if(p>P2t)lo=m;else hi=m}return Math.round((lo+hi)/2)}
+$('ex').addEventListener('click',()=>{const r=(x,s)=>Math.round(x/s)*s;let T=+L.T.toFixed(1);
+ [60,70,80].forEach(Nt=>{const pS=gaugesTrue(0,Nt,T).P2,pO=gaugesTrue(opQ(Nt,100),Nt,T).P2,dp=pS-pO;
+  [0,.1,.18,.26,.34,.42,.5,.62,.75,.88,1].forEach(f=>{const v=f==0?0:f==1?100:valveForP2(Nt,pS-f*dp,T),Q=opQ(Nt,v)*(1+gauss()*0.004),N=Nt+gauss()*0.15,gt=gaugesTrue(Q,N,T);
+   const V=Q<=0?0:Q<0.35?5:Q<0.7?10:20,tt=()=>+(V/Q+gauss()*0.2).toFixed(2);
+   S.rows.push({valve:v,N:r(N,.1),V,t1:V?tt():NaN,t2:V?tt():NaN,R:Q>0?+Math.max(0,r(FP.kr*Q*3.6+gauss()*.03,.05)).toFixed(2):0,W:Q>0?Math.max(0,Math.round(Q*60*FP.kw+gauss()*1.5)):0,
+    P1:+r(gt.P1+FP.z1+gauss()*.004,.01).toFixed(2),P2:+r(gt.P2+FP.z2+gauss()*.25,.5).toFixed(1),Wi:Math.round(shaftW(Q,N)/FP.ecm*(1+gauss()*.006)),T,ex:1})});
+  T=+(T+0.4).toFixed(1)});
+ save();renderTable();$('recmsg').textContent='Example runs at 60, 70 and 80 rps added from this rig with typical reading error. Mark them as examples in any report.'});
+
+// ---------- analysis ----------
+const SPEEDS=[60,70,80],SC={60:'var(--water)',70:'var(--acc)',80:'#d98200'};
+function calc(r){const ts=[r.t1,r.t2].filter(t=>t>0),t=ts.length?ts.reduce((a,b)=>a+b)/ts.length:NaN,Q=r.V>0?r.V/t:0;
+ const rho=rhoT(r.T),dP=(r.P2*PSI/1e5+0.076-r.P1),Hm=dP*1e5/(rho*G),Wh=dP*1e5*Q/1000,Wsh=ETA_CM*r.Wi,eta=Wh/Wsh;
+ const v1=Q/1000/AS,npsh=((1+r.P1)*1e5-pvT(r.T))/(rho*G)+v1*v1/(2*G);
+ const grp=SPEEDS.find(s=>Math.abs(r.N-s)<=3)||null;
+ return{Q,t,dP,Hm,Wh,Wsh,eta,npsh,grp,rho,Qr:r.R/3.6,Qw:r.W/60,N:r.N}}
+function lsq(pts,cols){// least squares y = sum c_i f_i(x)
+ const n=cols.length,A=Array.from({length:n},()=>Array(n+1).fill(0));
+ pts.forEach(([x,y])=>{const f=cols.map(c=>c(x));for(let i=0;i<n;i++){for(let j=0;j<n;j++)A[i][j]+=f[i]*f[j];A[i][n]+=f[i]*y}});
+ for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(A[k][i])>Math.abs(A[p][i]))p=k;[A[i],A[p]]=[A[p],A[i]];if(Math.abs(A[i][i])<1e-12)return null;
+  for(let k=0;k<n;k++)if(k!=i){const m=A[k][i]/A[i][i];for(let j=i;j<=n;j++)A[k][j]-=m*A[i][j]}}
+ return A.map((r,i)=>r[n]/r[i])}
+const quad=pts=>{const c=pts.length>=3?lsq(pts,[x=>1,x=>x,x=>x*x]):null;return c&&(x=>c[0]+c[1]*x+c[2]*x*x)};
+function groups(C){const o={};SPEEDS.forEach(s=>{const g=C.filter(c=>c.grp==s);if(g.length)o[s]={rows:g,N:g.reduce((a,c)=>a+c.N,0)/g.length,
+ Hf:quad(g.map(c=>[c.Q,c.Hm])),etaC:(()=>{const p=g.filter(c=>c.Q>0).map(c=>[c.Q,c.eta]);return p.length>=3?lsq(p,[x=>x,x=>x*x]):null})(),
+ P1f:(()=>{const p=g.map(c=>[c.Q,c.r.P1]);return p.length>=2?lsq(p,[x=>1,x=>x*x]):null})(),Qmax:Math.max(...g.map(c=>c.Q))}});return o}
+function bepOf(gr){if(!gr||!gr.etaC)return null;const[a,b]=gr.etaC;let Q,e;if(b<0){Q=-a/(2*b);e=-a*a/(4*b)}if(!(b<0)||Q>gr.Qmax*1.1||Q<0){const best=gr.rows.filter(c=>c.Q>0).sort((x,y)=>y.eta-x.eta)[0];Q=best.Q;e=best.eta}
+ return{Q,eta:e,H:gr.Hf?gr.Hf(Q):NaN}}
+let LAST=null;
+function renderAnalysis(){
+ const R=S.rows.map((r,k)=>({k,r,...calc(r)}));$('empty').style.display=R.length?'none':'block';$('ana').style.display=R.length?'block':'none';if(!R.length)return;
+ const cur=$('crun').value;$('crun').innerHTML=R.map(c=>`<option value="${c.k}">Run ${c.k+1} (${fx(c.r.N,1)} rps, ${c.r.valve} %)</option>`).join('');if(cur&&R.some(c=>c.k==cur))$('crun').value=cur;
+ const Gs=groups(R);
+ $('runsum').innerHTML='<div class="kv">'+SPEEDS.map(s=>`<span>${s} rps</span><b>${Gs[s]?Gs[s].rows.length+' runs, '+Gs[s].rows.filter(c=>c.Q>0).length+' with flow':'none yet'}</b>`).join('')+(R.some(c=>!c.grp)?`<span>Other speeds</span><b>${R.filter(c=>!c.grp).length} runs (not used)</b>`:'')+'</div>';
+ $('ct').innerHTML='<thead><tr><th>Run</th><th>N</th><th>Q (L/s)</th><th>Q rot</th><th>Q notch</th><th>ΔP (bar)</th><th>Hₘ (m)</th><th>Wₕ (W)</th><th>W_SH (W)</th><th>ηₒ</th><th>NPSHₐ (m)</th></tr></thead><tbody>'+
+  R.map(c=>`<tr><td>${c.k+1}</td><td>${fx(c.N,1)}</td><td>${fx(c.Q,4)}</td><td>${fx(c.Qr,3)}</td><td>${fx(c.Qw,3)}</td><td>${fx(c.dP,3)}</td><td>${fx(c.Hm,2)}</td><td>${fx(c.Wh,1)}</td><td>${fx(c.Wsh,1)}</td><td>${fx(c.eta*100,1)} %</td><td>${fx(c.npsh,2)}</td></tr>`).join('')+'</tbody>';
+ // question helpers
+ const have=SPEEDS.filter(s=>Gs[s]&&Gs[s].rows.filter(c=>c.Q>0).length>=3);let html='';
+ if(have.length>=2){const lo=Gs[have[0]],hi=Gs[have[have.length-1]],b=bepOf(lo),bh=bepOf(hi),k=hi.N/lo.N;
+  if(b&&bh){const Qp=b.Q*k,Hp=b.H*k*k,ea=hi.etaC[0]*Qp+hi.etaC[1]*Qp*Qp;
+   html+=`<p><b>Question 1.</b> Best efficiency at ${have[0]} rps (fit η = aQ + bQ²): Q = ${fx(b.Q,3)} L/s, Hₘ = ${fx(b.H,2)} m, ηₘ = ${fx(b.eta*100,1)} %. Scaled to ${have[have.length-1]} rps (N ratio ${fx(k,3)}): Q = ${fx(Qp,3)} L/s, Hₘ = ${fx(Hp,2)} m. Efficiency the ${have[have.length-1]} rps data give at that Q: ${fx(ea*100,1)} %; maximum measured at that speed: ${fx(bh.eta*100,1)} % at ${fx(bh.Q,3)} L/s.</p>`}}
+ if(Gs[70]&&Gs[70].P1f){const b=bepOf(Gs[70]);if(b){const c=Gs[70],T=c.rows.reduce((a,x)=>a+x.r.T,0)/c.rows.length,P1=c.P1f[0]+c.P1f[1]*b.Q*b.Q,v=b.Q/1000/AS,rho=rhoT(T);
+  html+=`<p><b>Question 3.</b> At 70 rps best efficiency (Q = ${fx(b.Q,3)} L/s), P₁ from your fit is ${fx(P1,3)} bar g, suction velocity ${fx(v,2)} m/s, P<sub>v</sub> = ${fx(pvT(T),0)} Pa at ${fx(T,1)} °C, so NPSHₐ = ${fx(((1+P1)*1e5-pvT(T))/(rho*G)+v*v/(2*G),2)} m.</p>`}}
+ $('bep').innerHTML=html||'<p class="mute">Record at least three flowing runs at two speeds to see the question checks.</p>';
+ LAST={R,Gs};drawPlots()}
+function nice(v){const p=10**Math.floor(Math.log10(v||1)),m=[1,1.2,1.5,2,2.5,3,4,5,6,8,10].find(m=>m*p>=v);return m*p}
+function frameAx(svg,o){const W=svg.clientWidth||500,H=svg.clientHeight||300,m={l:52,r:o.rAx?o.rAx*52+12:16,t:14,b:46};svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+ const X=x=>m.l+x/o.xm*(W-m.l-m.r),Y=(y,ym)=>H-m.b-y/ym*(H-m.t-m.b);
+ for(let i=0;i<=5;i++){const yy=H-m.b-i/5*(H-m.t-m.b);el('line',{x1:m.l,x2:W-m.r,y1:yy,y2:yy,stroke:'var(--line)'},svg);
+  el('text',{x:m.l-8,y:yy+4,'font-size':12,'text-anchor':'end',fill:o.yc||'var(--mute)'},svg).textContent=+(o.ym*i/5).toPrecision(3);
+  (o.right||[]).forEach((ax,j)=>el('text',{x:W-m.r+8+j*52,y:yy+4,'font-size':12,fill:ax.c},svg).textContent=+(ax.m*i/5).toPrecision(3))}
+ const xs=nice(o.xm/5);for(let x=0;x<=o.xm+1e-9;x+=xs)el('text',{x:X(x),y:H-m.b+18,'font-size':12,'text-anchor':'middle',fill:'var(--mute)'},svg).textContent=+x.toFixed(2);
+ el('line',{x1:m.l,x2:W-m.r,y1:H-m.b,y2:H-m.b,stroke:'var(--mute)'},svg);
+ el('text',{x:(m.l+W-m.r)/2,y:H-6,'font-size':13,'text-anchor':'middle',fill:'var(--mute)'},svg).textContent=o.xl;
+ el('text',{x:13,y:(m.t+H-m.b)/2,'font-size':13,'text-anchor':'middle',fill:o.yc||'var(--mute)',transform:`rotate(-90 13 ${(m.t+H-m.b)/2})`},svg).textContent=o.yl;
+ return{X,Y}}
+function curve(svg,f,x0,x1,X,Y,ym,c,dash){let d='';for(let i=0;i<=40;i++){const x=x0+(x1-x0)*i/40,y=f(x);if(Number.isFinite(y)&&y>=0)d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(y,ym).toFixed(1)}if(d)el('path',{d,fill:'none',stroke:c,'stroke-width':2,'stroke-dasharray':dash||''},svg)}
+function dots(svg,pts,X,Y,ym,c,shape){pts.forEach(([x,y])=>{if(!Number.isFinite(x)||!Number.isFinite(y))return;shape=='sq'?el('rect',{x:X(x)-4,y:Y(y,ym)-4,width:8,height:8,fill:c},svg):shape=='tri'?el('path',{d:`M${X(x)} ${Y(y,ym)-5} l5 9 h-10 Z`,fill:c},svg):el('circle',{cx:X(x),cy:Y(y,ym),r:4.5,fill:c},svg)})}
+const legend=(id,items)=>$(id).innerHTML=items.map(([n,c,dash])=>`<span><i style="background:${c}${dash?';border-radius:2px;height:3px;vertical-align:3px;width:16px':''}"></i>${n}</span>`).join('');
+function drawPlots(){if(!LAST||!$('v-analysis').classList.contains('on'))return;const{R,Gs}=LAST;
+ const qm=nice(Math.max(.2,...R.map(c=>c.Q))*1.05),hm=nice(Math.max(1,...R.map(c=>c.Hm))*1.05);
+ {const svg=$('p1'),{X,Y}=frameAx(svg,{xm:qm,ym:hm,xl:'Q (L/s)',yl:'Hₘ (m)'});
+  SPEEDS.forEach(s=>{const g=Gs[s];if(!g)return;if(g.Hf)curve(svg,g.Hf,0,g.Qmax,X,Y,hm,SC[s]);dots(svg,g.rows.map(c=>[c.Q,c.Hm]),X,Y,hm,SC[s])});
+  legend('lg1',SPEEDS.filter(s=>Gs[s]).map(s=>[s+' rps',SC[s]]))}
+ const sp=Gs[S.spSel]?S.spSel:SPEEDS.find(s=>Gs[s]);
+ $('spbtns').innerHTML=SPEEDS.map(s=>`<button data-sp="${s}" class="${s==sp?'on':''}" ${Gs[s]?'':'disabled'} style="min-height:38px;padding:4px 12px">${s} rps</button>`).join('');
+ if(sp){const g=Gs[sp],hm2=nice(Math.max(1,...g.rows.map(c=>c.Hm))*1.05),wm=nice(Math.max(1,...g.rows.map(c=>c.Wh))*1.1),em=nice(Math.max(.05,...g.rows.map(c=>c.eta))*1.1)*100,qm2=nice(Math.max(.2,g.Qmax)*1.05);
+  const svg=$('p2'),c1='var(--water)',c2='var(--acc)',c3='#d98200',{X,Y}=frameAx(svg,{xm:qm2,ym:hm2,xl:'Q (L/s)',yl:'Hₘ (m)',yc:c1,rAx:2,right:[{m:wm,c:c2},{m:em,c:c3}]});
+  if(g.Hf)curve(svg,g.Hf,0,g.Qmax,X,Y,hm2,c1);
+  if(g.etaC)curve(svg,x=>100*(g.etaC[0]*x+g.etaC[1]*x*x),0,g.Qmax,X,Y,em,c3);
+  dots(svg,g.rows.map(c=>[c.Q,c.Hm]),X,Y,hm2,c1);dots(svg,g.rows.map(c=>[c.Q,c.Wh]),X,Y,wm,c2,'sq');dots(svg,g.rows.map(c=>[c.Q,c.eta*100]),X,Y,em,c3,'tri');
+  legend('lg2',[['Hₘ (m)',c1],['Wₕ (W)',c2],['ηₒ (%)',c3]])}
+ {const svg=$('p3'),g=Gs[70];if(g&&g.Hf){const fam=[[.85,'#6b7a99','6 4'],[1,SC[70],''],[1.15,'#0b7a43','6 4']],xm=nice(g.Qmax*1.15**3*1.02),ym=nice(g.Hf(0)*1.15**2*1.05);
+   const{X,Y}=frameAx(svg,{xm,ym,xl:'Q (L/s)',yl:'Hₘ (m)'});fam.forEach(([k,c,d])=>curve(svg,Q=>k*k*g.Hf(Q/k**3),0,g.Qmax*k**3,X,Y,ym,c,d));dots(svg,g.rows.map(c=>[c.Q,c.Hm]),X,Y,ym,SC[70]);
+   legend('lg3',[['0.85D',fam[0][1],1],['D (your 70 rps fit)',SC[70]],['1.15D',fam[2][1],1]])}
+  else{svg.innerHTML='';$('lg3').innerHTML='<span class="mute">Needs at least three runs at 70 rps.</span>'}}}
+$('spbtns').addEventListener('click',e=>{const b=e.target.closest('button[data-sp]');if(b){S.spSel=+b.dataset.sp;save();drawPlots()}});
+const plotRO=new ResizeObserver(()=>drawPlots());plotRO.observe($('p1'));
+$('chk').addEventListener('click',()=>{const k=+$('crun').value,r=S.rows[k];if(!r)return;const a=calc(r);
+ const items=[['Q','cq',a.Q,.02],['Hₘ','ch',a.Hm,.02],['Wₕ','cw',a.Wh,.02],['ηₒ','ce',a.eta*100,.03]];
+ $('chkout').innerHTML=items.map(([n,id,t,tol])=>{const v=num($(id).value);if(!Number.isFinite(v))return `<p style="margin:4px 0">${n}: <span class="mute">not entered</span></p>`;
+  const e=t==0?Math.abs(v):Math.abs(v-t)/Math.abs(t);return `<p style="margin:4px 0">${n}: ${(t==0?e<1e-3:e<=tol)?'<span class="ok">correct</span>':`<span class="bad">off by ${t==0?fx(v,3):fx(e*100,1)+' %'}</span>`}</p>`}).join('')});
+
+// ---------- quizzes ----------
+const QZ={pre:[
+ ['The pump speed is raised from 60 rps to 80 rps. By the affinity laws, the flow at a corresponding point is multiplied by:',['1.33','1.78','2.37','0.75'],0,'Q ∝ N, so Q₂/Q₁ = 80/60 = 1.33.'],
+ ['For the same change, 60 to 80 rps, the head at a corresponding point is multiplied by:',['1.33','1.78','2.37','1.15'],1,'H ∝ N², so (80/60)² = 1.78.'],
+ ['And the shaft power at a corresponding point is multiplied by:',['1.33','1.78','2.37','3.16'],2,'W ∝ N³, so (80/60)³ = 2.37.'],
+ ['With the bench regulating valve fully closed, a running centrifugal pump gives:',['Zero head and maximum flow','Maximum (shut-off) head, zero flow and its lowest power draw','Zero head and zero power','A pressure that rises until the pipe bursts'],1,'At shut-off the impeller still churns the liquid, so it holds its highest head with no flow. Power is lowest but not zero. It should not run like this for long, as the trapped water heats up.'],
+ ['Why must 0.076 bar be added to the measured pressure rise?',['To convert gauge to absolute pressure','The delivery gauge sits 0.780 m above the pump centre-line, and ρg × 0.78 m ≈ 0.076 bar','To allow for friction in the rotameter','To correct for the temperature of the water'],1,'The gauge reads lower than the pressure at the pump outlet by the hydrostatic head of the 0.78 m water column: 997 × 9.784 × 0.78 ≈ 7.6 kPa = 0.076 bar.'],
+ ['P₁ = −0.10 bar and P₂ = 20 psi (1.379 bar). After the 0.076 bar correction, the manometric head is about:',['14.1 m','15.9 m','13.2 m','21.4 m'],1,'ΔP = 1.379 + 0.076 − (−0.10) = 1.555 bar. Hₘ = 155 500 / (997 × 9.784) ≈ 15.9 m. Note the minus sign on a suction gauge reading below atmospheric.'],
+ ['ΔP = 1.5 bar and Q = 0.8 L/s. The hydraulic power is:',['1.2 W','12 W','120 W','1 200 W'],2,'Wₕ = ΔP · Q = 1.5 × 10⁵ Pa × 0.8 × 10⁻³ m³/s = 120 W.'],
+ ['The wattmeter reads 300 W and Wₕ = 100 W. With η_cm = 0.85, the overall pump efficiency is:',['28 %','33 %','39 %','85 %'],2,'W_SH = 0.85 × 300 = 255 W, so ηₒ = 100 / 255 = 0.39.'],
+ ['After you open the regulating valve further, the speed display drops below the test speed. Why, and what do you do?',['The display is faulty; ignore it','The motor slows (slips) under the higher load; trim the speed control back to the test speed before reading','The pump is cavitating; close the valve','Speed does not matter for this test'],1,'An induction motor slows as its load rises. The characteristics are for constant speed, so restore the speed after every valve change.'],
+ ['Cavitation in a centrifugal pump happens when:',['The delivery pressure is too high','The pressure at the impeller eye falls to the vapour pressure of the liquid','The flow rate is zero','The motor is overloaded'],1,'Vapour bubbles form where the pressure is lowest, at the impeller eye, then collapse violently further on. That is why NPSH available must exceed NPSH required.']],
+post:[
+ ['At constant speed, as the flow rate rises, the manometric head:',['Rises steadily','Falls, slowly at first and then more steeply','Stays constant','Falls to zero at once'],1,'A centrifugal pump curve is nearly flat near shut-off and falls more steeply at high flow, roughly H = a + bQ − cQ².'],
+ ['Over the range you tested, hydraulic power Wₕ against Q:',['Is zero at shut-off and rises, levelling off at the highest flows','Is highest at shut-off','Is constant','Falls steadily'],0,'Wₕ = ρgHₘQ is zero at Q = 0 and rises, but as Hₘ falls the curve flattens and would turn down near the maximum flow.'],
+ ['Your peak overall efficiency is probably about 35 to 40 %. The main reason it is this low is:',['The wattmeter is wrong','Small pumps have large relative losses: leakage past the impeller, disc friction and hydraulic losses, and η_cm is only an assumed value','Water is compressible','The flow is laminar'],1,'Small bench pumps are seldom above 40 to 50 % efficient. Using an assumed η_cm = 0.85 also hides how the motor efficiency changes with load.'],
+ ['When you scale the best efficiency point from the lowest to the highest speed with the affinity laws, the efficiency your data give there is close to, but not exactly, the low-speed maximum. Why?',['The affinity laws are only exact for perfect similarity; Reynolds-number effects, fixed mechanical losses and reading error shift the efficiency slightly','The affinity laws do not apply to centrifugal pumps','Speed was not changed','Efficiency is always the same at every flow'],0,'The laws assume dynamic similarity. In a real pump, friction and leakage do not scale exactly with N, so efficiency usually rises a little with speed.'],
+ ['For a geometrically similar pump with a 1.15D impeller at the same speed, the flow and head at corresponding points change by:',['Q × 1.15, H × 1.15','Q × 1.52, H × 1.32','Q × 1.32, H × 1.52','Q × 2.01, H × 1.75'],1,'Q ∝ D³ = 1.15³ = 1.52 and H ∝ D² = 1.15² = 1.32. (For a trimmed impeller in the same casing, Q ∝ D is often used instead.)'],
+ ['As Q increases at a fixed speed, the NPSH available at the pump inlet:',['Increases','Decreases, because the suction pressure falls with rising velocity and losses','Stays the same','Becomes negative at once'],1,'P₁ falls roughly with Q², and the gain in velocity head is smaller than the pressure fall, so NPSHₐ drops while NPSH required rises. Cavitation risk is greatest at high flow.'],
+ ['Which of your three flow measurements is the least precise?',['Timed volume in the measuring tank','Rotameter','V-notch scale on the weir channel','They are all equally precise'],2,'The V-notch scale is a crude indication: Q ∝ h^2.5, the scale is coarse and the level lags and ripples. The timed volume is the reference.'],
+ ['Why does the procedure put 60 to 70 % of the readings in the first half of the Δp range?',['Because the pump is unstable at high flow','Near shut-off the head changes little with flow, so the first half of Δp covers most of the flow range; this spreads the readings more evenly in Q','To save time','The rotameter only reads at low flow'],1,'The H-Q curve is flat at low flow, so equal steps in pressure would bunch the points at high flow and leave a gap at low flow.'],
+ ['To reduce the error in the timed flow rate, you should:',['Collect a larger volume and repeat the timing','Use the smallest volume possible','Time with the ball valve open','Read the sight glass from above'],0,'Reaction-time error is a fixed fraction of a second, so a longer collection time and a repeat timing make it relatively smaller.']]};
+function renderQuiz(w){const box=$('q-'+w),A=S.quiz[w];
+ box.innerHTML=QZ[w].map((q,i)=>{const a=A[i];return `<div class="q"><h3>${i+1}. ${q[0]}</h3><ol>${q[1].map((o,j)=>`<li><button data-q="${i}" data-o="${j}" ${a!=null?'disabled':''} class="${a!=null&&j==q[2]?'right':''} ${a==j&&j!=q[2]?'wrong':''}">${o}</button></li>`).join('')}</ol>${a!=null?`<p class="why"><b class="${a==q[2]?'ok':'bad'}">${a==q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`}).join('');
+ const done=Object.keys(A).length,sc=QZ[w].filter((q,i)=>A[i]==q[2]).length;
+ $('s-'+w).textContent=sc+' / '+done;$('d-'+w).textContent=done<QZ[w].length?(QZ[w].length-done)+' of '+QZ[w].length+' questions left.':'Finished: '+Math.round(sc/QZ[w].length*100)+' %.'}
+['pre','post'].forEach(w=>{$('q-'+w).addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b||b.disabled)return;S.quiz[w][b.dataset.q]=+b.dataset.o;save();renderQuiz(w);const A=S.quiz[w];if(window.CHE&&Object.keys(A).length==QZ[w].length)CHE.score(LAB,w,QZ[w].filter((q,i)=>A[i]==q[2]).length,QZ[w].length)});
+ $('r-'+w).addEventListener('click',()=>{S.quiz[w]={};save();renderQuiz(w)})});
+
+// ---------- routing ----------
+const VIEWS=['brief','prelab','rig','analysis','postlab'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'brief';
+ VIEWS.forEach(n=>$('v-'+n).classList.toggle('on',n==v));
+ document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')=='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(v=='analysis')renderAnalysis()}
+addEventListener('hashchange',route);
+
+// ---------- boot ----------
+function start(d){const s=(d&&d.rows)?d:load();
+ if(s){S={...S,...s,quiz:{pre:{},post:{},...(s.quiz||{})}}}
+ newRig(S.seed||1+Math.floor(Math.random()*9999));
+ setKnob(S.knob);setValve(S.valve);$('pwr').textContent=S.on?'Running':'Stopped';$('pwr').classList.toggle('on',S.on);
+ L.N=S.on?slipN(S.knob,0,S.knob):0;L.Q=opQ(L.N,S.valve);L.Qc=L.Q;L.nd=L.N;
+ zpick(0);renderTable();renderQuiz('pre');renderQuiz('post');route();save();
+ $('fT').placeholder='e.g. 27.3';
+ requestAnimationFrame(frame)}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

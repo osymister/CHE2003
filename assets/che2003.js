@@ -11,7 +11,7 @@
 
   const DEFAULTS = {
     course: 'CHE2003 Unit Operation Laboratory 1', term: '', passMark: 70,
-    gating: { u1: true, u2: true, u3f: true, u3m: true, u4: true },
+    gating: { u1: true, u2: true, u3f: true, u3m: true, u3l: true, u3p: true, u4: true },
     showCheckValues: false, submitMark: null, scoreUrl: ''
   };
   const S = Object.assign({}, DEFAULTS, window.CHE_SETTINGS || {});
@@ -33,6 +33,10 @@
       path: 'labs/flow-measurement/', pre: '#prelab', lock: '#v-rig,#v-analysis,#v-postlab' },
     u3m: { unit: 3, title: 'Marcet boiler', sub: 'Lab 2 saturation pressure and temperature of steam',
       path: 'labs/marcet-boiler/', pre: '#prelab', lock: '#experiment,#results,#postlab' },
+    u3l: { unit: 3, title: 'Laminar and turbulent pipe flow', sub: 'Exercise 8 friction loss in a 3 mm smooth pipe, transition and critical Reynolds number',
+      path: 'labs/pipe-friction/', pre: '#prelab', lock: '#v-rig,#v-analysis,#v-postlab' },
+    u3p: { unit: 3, title: 'Centrifugal pump characteristics', sub: 'Exercise 9 head, hydraulic power and efficiency at 60, 70 and 80 rps on a hydraulic bench, with affinity laws and NPSH',
+      path: 'labs/centrifugal-pump/', pre: '#prelab', lock: '#v-rig,#v-analysis,#v-postlab' },
     u4: { unit: 4, title: 'Mixing scale-up and power', sub: 'Lab 1 scale-up, Lab 2 flow patterns and power consumption, with tracer mixing time',
       path: 'labs/unit4-liquid-mixing/', pre: '#prelab', lock: '#rigband,section[data-v="scaleup"],section[data-v="power"],section[data-v="postlab"]' }
   };

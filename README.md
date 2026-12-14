@@ -8,6 +8,8 @@ Virtual unit operations labs for CHE2003 Unit Operation Laboratory 1 (BEng Chemi
 | 2 Mechanical separation | Sedimentation, dead-end and crossflow filtration, particle equivalent diameter | `labs/unit2-mechanical-separation/` |
 | 3 Flow and pressure measurement | Flow measuring apparatus: Venturi, orifice, rotameter, enlargement and bend | `labs/flow-measurement/` |
 | 3 Flow and pressure measurement | Marcet boiler | `labs/marcet-boiler/` |
+| 3 Flow and pressure measurement | Laminar and turbulent pipe flow (Exercise 8) | `labs/pipe-friction/` |
+| 3 Flow and pressure measurement | Centrifugal pump characteristics (Exercise 9) | `labs/centrifugal-pump/` |
 | 4 Liquid mixing | Scale-up, flow patterns and power, mixing time | `labs/unit4-liquid-mixing/` |
 
 ## How it works

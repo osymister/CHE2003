@@ -55,7 +55,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
  <div class="wrap">
   <p class="k" id="course">CHE2003 Unit Operation Laboratory 1</p>
   <h1>Virtual unit operations labs</h1>
-  <p class="lede">Five simulated rigs covering the four units of the course. Each lab opens once you pass its pre-lab quiz. Your data, quiz scores and progress are saved in this browser.</p>
+  <p class="lede"><span id="nlabs">Five</span> simulated rigs covering the four units of the course. Each lab opens once you pass its pre-lab quiz. Your data, quiz scores and progress are saved in this browser.</p>
   <p class="lede" style="margin-top:10px"><a href="guide/students/" style="color:#fff;font-weight:600">Read the student guide →</a></p>
  </div>
 </header>
@@ -83,6 +83,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 const $=s=>document.querySelector(s),E=CHE.esc,S=CHE.settings;
 $('#course').textContent=S.course+(S.term?' · '+S.term:'');
 document.querySelectorAll('.pm').forEach(e=>e.textContent=S.passMark);document.querySelectorAll('.sm').forEach(e=>e.textContent=S.submitMark??S.passMark);
+{const w=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'],n=CHE.LAB_IDS.length;$('#nlabs').textContent=w[n]||n}
 
 function who(){const st=CHE.student(),box=$('#who');
  if(!st){box.innerHTML=`<div class="id"><b>Sign in to start</b><small>Your name and student ID are attached to your quiz scores.</small></div>
