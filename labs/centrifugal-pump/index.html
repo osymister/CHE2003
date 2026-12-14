@@ -114,15 +114,15 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <p>To determine the total head against discharge characteristic, the hydraulic power and the efficiency of a centrifugal pump running at constant speed. You will test the pump at 60, 70 and 80 revolutions per second (rps) on a hydraulic bench, then use the affinity laws and the net positive suction head (NPSH) to interpret the results.</p>
   <h3>Theory</h3>
   <p>A centrifugal pump turns shaft work into a rise in the energy of the liquid. Applying the mechanical energy balance across the pump, the head it delivers is the rise in pressure head plus the rise in velocity and elevation heads. On this bench the suction and delivery pipes are close in size and the gauges are read relative to the pump centre-line, so the <b>manometric head</b> is taken from the pressure rise alone:</p>
-  <div class="eq">H<sub>m</sub> = (P<sub>2</sub> − P<sub>1</sub>) / ρ g = ΔP / ρ g</div>
+  <div class="eq">H<sub>m</sub> = (p<sub>2</sub> − p<sub>1</sub>) / ρ g = Δp / ρ g</div>
   <p>The power given to the water (hydraulic power) and the overall efficiency are:</p>
-  <div class="eq">W<sub>h</sub> = ρ g H<sub>m</sub> Q = ΔP · Q</div>
-  <div class="eq">W<sub>SH</sub> = η<sub>cm</sub> W<sub>i</sub>,  η<sub>o</sub> = W<sub>h</sub> / W<sub>SH</sub></div>
-  <p>Here W<sub>i</sub> is the electrical power measured by the wattmeter and η<sub>cm</sub> = 0.85 is the combined electrical-conversion and mechanical efficiency of the close-coupled motor. As the flow rises at fixed speed, the head falls, the power drawn rises, and the efficiency passes through a maximum, the <b>best efficiency point</b> (BEP).</p>
+  <div class="eq">P<sub>h</sub> = ρ g H<sub>m</sub> Q = Δp · Q</div>
+  <div class="eq">P<sub>SH</sub> = η<sub>cm</sub> P<sub>i</sub>,  η<sub>o</sub> = P<sub>h</sub> / P<sub>SH</sub></div>
+  <p>Here P<sub>i</sub> is the electrical power measured by the wattmeter and η<sub>cm</sub> = 0.85 is the combined electrical-conversion and mechanical efficiency of the close-coupled motor. As the flow rises at fixed speed, the head falls, the power drawn rises, and the efficiency passes through a maximum, the <b>best efficiency point</b> (BEP).</p>
   <p>For one pump at different speeds N, or for geometrically similar pumps of impeller diameter D, the <b>affinity laws</b> relate corresponding points of equal efficiency:</p>
-  <div class="eq">Q ∝ N D³,  H ∝ N² D²,  W ∝ N³ D⁵</div>
+  <div class="eq">Q ∝ N D³,  H ∝ N² D²,  P ∝ N³ D⁵</div>
   <p>A pump cavitates when the pressure at the impeller eye falls to the vapour pressure of the liquid. The margin above vapour pressure at the pump inlet is the <b>net positive suction head available</b>:</p>
-  <div class="eq">NPSH<sub>A</sub> = (P<sub>1,abs</sub> − P<sub>v</sub>) / ρ g + v<sub>1</sub>² / 2g</div>
+  <div class="eq">NPSH<sub>A</sub> = (p<sub>1,abs</sub> − p<sub>v</sub>) / ρ g + u<sub>1</sub>² / 2g</div>
   <p>It must exceed the NPSH the pump requires, which rises with flow and speed.</p>
 
   <h3>Procedure</h3>
@@ -130,7 +130,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <ol>
    <li>Check that the wattmeter is connected to the pump under test, that the pump inlet valve is fully open, and that the sump (reservoir) tank is filled to within 20 to 50 mm of the top. Place the stilling basket in the left-hand end of the weir channel and connect the bench supply hose to it.</li>
    <li>Make sure the bench regulating valve is closed. Set the speed control knob to about mid-range and switch on.</li>
-   <li>Set the pump speed to <b>60 rps</b> on the P6102 speed display with the regulating valve fully closed. Record the suction pressure P<sub>1</sub>, the delivery pressure P<sub>2</sub>, the power input and the speed. This is the shut-off (no-flow) reading.</li>
+   <li>Set the pump speed to <b>60 rps</b> on the P6102 speed display with the regulating valve fully closed. Record the suction pressure p<sub>1</sub>, the delivery pressure p<sub>2</sub>, the power input and the speed. This is the shut-off (no-flow) reading.</li>
    <li>Open the regulating valve gradually to fully open, correct the speed back to 60 rps, and read the pressures again. The difference between the two delivery readings is the range Δp you will cover.</li>
    <li>Partly re-open the valve so that the delivery pressure is about 10 % of Δp below the shut-off value. Correct the speed, then record every reading, including the flow rate by timing a volume in the measuring tank (close the ball valve, time the rise, then open it again) and by the rotameter and V-notch.</li>
    <li>The motor slows as the load rises. After every valve change, trim the speed control so the display reads the test speed again.</li>
@@ -146,7 +146,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <li>Bench regulating valve and in-line rotameter (m³/h)</li>
     <li>Weir channel with V-notch scale (L/min) and stilling basket</li>
     <li>Stepped volumetric tank: 10 L tower, 35 L upper portion, sight glass, ball dump valve</li>
-    <li>Suction gauge P<sub>1</sub> (bar), delivery gauge P<sub>2</sub> (psi), wattmeter, thermometer, stopwatch</li>
+    <li>Suction gauge p<sub>1</sub> (bar), delivery gauge p<sub>2</sub> (psi), wattmeter, thermometer, stopwatch</li>
    </ul>
    <table style="margin-top:10px">
     <tr><td>Delivery gauge above pump centre-line</td><td>0.780 m</td></tr>
@@ -160,7 +160,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <div class="card soft" style="border:0">
    <h3>Properties of water</h3>
    <div class="scroll"><table>
-    <thead><tr><th>T (°C)</th><th>ρ (kg/m³)</th><th>μ (10⁻³ Pa s)</th><th>ν (10⁻⁶ m²/s)</th><th>P<sub>v</sub> (Pa)</th></tr></thead>
+    <thead><tr><th>T (°C)</th><th>ρ (kg/m³)</th><th>μ (10⁻³ Pa s)</th><th>ν (10⁻⁶ m²/s)</th><th>p<sub>v</sub> (Pa)</th></tr></thead>
     <tbody id="props"></tbody>
    </table></div>
    <p class="note">From the lab manual. Interpolate linearly for your measured temperature.</p>
@@ -168,11 +168,11 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <div class="card soft" style="border:0">
    <h3>Treatment of results</h3>
    <ol style="margin:0;padding-left:20px">
-    <li>Add 0.076 bar to the measured pressure rise, then find H<sub>m</sub> = ΔP / ρg.</li>
-    <li>Find W<sub>h</sub> = ΔP · Q.</li>
-    <li>Find W<sub>SH</sub> = 0.85 W<sub>i</sub> and η<sub>o</sub> = W<sub>h</sub> / W<sub>SH</sub>. Comment on η<sub>o</sub>.</li>
+    <li>Add 0.076 bar to the measured pressure rise, then find H<sub>m</sub> = Δp / ρg.</li>
+    <li>Find P<sub>h</sub> = Δp · Q.</li>
+    <li>Find P<sub>SH</sub> = 0.85 P<sub>i</sub> and η<sub>o</sub> = P<sub>h</sub> / P<sub>SH</sub>. Comment on η<sub>o</sub>.</li>
     <li>Plot H<sub>m</sub> against Q for all three speeds on one set of axes.</li>
-    <li>For each speed, plot H<sub>m</sub>, W<sub>h</sub> and η<sub>o</sub> against Q on one base with three vertical scales.</li>
+    <li>For each speed, plot H<sub>m</sub>, P<sub>h</sub> and η<sub>o</sub> against Q on one base with three vertical scales.</li>
     <li>Answer the three questions on the Analysis tab (affinity laws, impeller diameter, NPSH).</li>
    </ol>
   </div>
@@ -279,9 +279,9 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <div><label for="ft2">Time 2 (s)</label><input id="ft2" inputmode="decimal"></div>
     <div><label for="fR">Rotameter (m³/h)</label><input id="fR" inputmode="decimal"></div>
     <div><label for="fW">V-notch (L/min)</label><input id="fW" inputmode="decimal"></div>
-    <div><label for="fP1">P₁ (bar)</label><input id="fP1" inputmode="decimal"></div>
-    <div><label for="fP2">P₂ (psi)</label><input id="fP2" inputmode="decimal"></div>
-    <div><label for="fWi">Power Wᵢ (W)</label><input id="fWi" inputmode="decimal"></div>
+    <div><label for="fP1">p₁ (bar)</label><input id="fP1" inputmode="decimal"></div>
+    <div><label for="fP2">p₂ (psi)</label><input id="fP2" inputmode="decimal"></div>
+    <div><label for="fWi">Power Pᵢ (W)</label><input id="fWi" inputmode="decimal"></div>
     <div><label for="fT">Temp (°C)</label><input id="fT" inputmode="decimal"></div>
     <div style="align-self:end"><button class="pri" style="width:100%">Add</button></div>
    </form>
@@ -331,12 +331,12 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <div class="grid2">
    <div>
     <h2>Check your working</h2>
-    <p class="mute">Work each run by hand first, then check it here against your own recorded data. Q, H<sub>m</sub> and W<sub>h</sub> must be within 2 %, η<sub>o</sub> within 3 %. Use the timed volume for Q.</p>
+    <p class="mute">Work each run by hand first, then check it here against your own recorded data. Q, H<sub>m</sub> and P<sub>h</sub> must be within 2 %, η<sub>o</sub> within 3 %. Use the timed volume for Q.</p>
     <div class="fields" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">
      <div><label for="crun">Run</label><select id="crun"></select></div>
      <div><label for="cq">Q (L/s)</label><input id="cq" inputmode="decimal"></div>
      <div><label for="ch">Hₘ (m)</label><input id="ch" inputmode="decimal"></div>
-     <div><label for="cw">Wₕ (W)</label><input id="cw" inputmode="decimal"></div>
+     <div><label for="cw">Pₕ (W)</label><input id="cw" inputmode="decimal"></div>
      <div><label for="ce">ηₒ (%)</label><input id="ce" inputmode="decimal"></div>
      <div style="align-self:end"><button id="chk" class="pri" style="width:100%">Check</button></div>
     </div>
@@ -354,7 +354,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <h3>(e) Head, hydraulic power and efficiency</h3>
     <div class="row" id="spbtns" style="gap:6px;margin-bottom:6px"></div>
     <svg class="plot" id="p2"></svg><div class="legend" id="lg2"></div>
-    <p class="note">Left scale H<sub>m</sub>; right scales W<sub>h</sub> and η<sub>o</sub>. Your report should use three vertical scales like this.</p>
+    <p class="note">Left scale H<sub>m</sub>; right scales P<sub>h</sub> and η<sub>o</sub>. Your report should use three vertical scales like this.</p>
    </div>
   </div>
   <h2 style="margin-top:30px">Questions</h2>
@@ -426,8 +426,8 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e
 function newRig(seed){S.seed=seed;FP=rigFrom(seed);L.T=FP.T0;$('rigid').textContent=String(seed).padStart(4,'0')}
 
 // ---------- static drawing ----------
-const GA={g1:{cx:330,cy:440,r:32,min:-1,max:1,minor:0.02,mid:0.1,lab:0.2,d:1,unit:'bar',title:'P₁ suction'},
-          g2:{cx:160,cy:410,r:32,min:0,max:60,minor:1,mid:5,lab:10,d:0,unit:'psi',title:'P₂ delivery'}};
+const GA={g1:{cx:330,cy:440,r:32,min:-1,max:1,minor:0.02,mid:0.1,lab:0.2,d:1,unit:'bar',title:'p₁ suction'},
+          g2:{cx:160,cy:410,r:32,min:0,max:60,minor:1,mid:5,lab:10,d:0,unit:'psi',title:'p₂ delivery'}};
 const gAng=(g,v)=>(-135+270*(v-g.min)/(g.max-g.min))*Math.PI/180;
 const gPt=(g,a,R)=>[g.cx+R*Math.sin(a),g.cy-R*Math.cos(a)];
 for(const id in GA){const g=GA[id],grp=$(id);
@@ -450,7 +450,7 @@ const tY=V=>V<=10?460-V*9:370-(V-10)*6;
  for(let i=1;i<=70;i++){const V=10+i*0.5,y=tY(V),isL=i%10==0,isM=i%2==0;el('line',{x1:928,x2:isL?936:isM?933:931,y1:y,y2:y,stroke:'var(--ink)','stroke-width':isL?.5:.25},sc);if(isL)el('text',{x:937.5,y:y+1.5,'font-size':4.2,fill:'var(--ink)'},sc).textContent=V.toFixed(0)}}
 
 // ---------- close-up viewer ----------
-const ZI=[{n:'P₁ gauge',note:'Suction gauge, bar. Read where the needle crosses the scale.'},{n:'P₂ gauge',note:'Delivery gauge, psi.'},{n:'Rotameter',note:'Read at the top edge of the float, m³/h.'},{n:'V-notch',note:'Channel level against the V-notch scale, L/min.'},{n:'Tank',note:'Sight glass, litres. 0.2 L steps below 10 L, 0.5 L above.'}];
+const ZI=[{n:'p₁ gauge',note:'Suction gauge, bar. Read where the needle crosses the scale.'},{n:'p₂ gauge',note:'Delivery gauge, psi.'},{n:'Rotameter',note:'Read at the top edge of the float, m³/h.'},{n:'V-notch',note:'Channel level against the V-notch scale, L/min.'},{n:'Tank',note:'Sight glass, litres. 0.2 L steps below 10 L, 0.5 L above.'}];
 $('zbtns').innerHTML=ZI.map((z,i)=>`<button data-z="${i}" style="min-height:40px;padding:6px 10px">${z.n}</button>`).join('');
 $('zbtns').addEventListener('click',e=>{const b=e.target.closest('button[data-z]');if(b)zpick(+b.dataset.z)});
 function zpick(i){L.zsel=i;L.zc=null;[...$('zbtns').children].forEach((b,k)=>b.classList.toggle('on',k==i));$('zoomnote').textContent=ZI[i].note}
@@ -510,15 +510,15 @@ const num=v=>{const s=String(v).trim();if(!s)return NaN;const x=parseFloat(s.rep
 const F=['fN','fV','ft1','ft2','fR','fW','fP1','fP2','fWi','fT'];
 function renderTable(){
  if(!S.rows.length){$('dt').innerHTML='<tbody><tr><td class="mute">No readings yet.</td></tr></tbody>';return}
- $('dt').innerHTML=`<thead><tr><th>Run</th><th>Valve</th><th>N (rps)</th><th>V (L)</th><th>t₁ (s)</th><th>t₂ (s)</th><th>Rot (m³/h)</th><th>V-notch (L/min)</th><th>P₁ (bar)</th><th>P₂ (psi)</th><th>Wᵢ (W)</th><th>T (°C)</th></tr></thead><tbody>`+
+ $('dt').innerHTML=`<thead><tr><th>Run</th><th>Valve</th><th>N (rps)</th><th>V (L)</th><th>t₁ (s)</th><th>t₂ (s)</th><th>Rot (m³/h)</th><th>V-notch (L/min)</th><th>p₁ (bar)</th><th>p₂ (psi)</th><th>Pᵢ (W)</th><th>T (°C)</th></tr></thead><tbody>`+
  S.rows.map((r,k)=>`<tr><td>${k+1}${r.ex?' <span class="tag">example</span>':''}${r.V>0?'':' <span class="tag">shut-off</span>'}</td><td>${r.valve} %</td><td>${fx(r.N,1)}</td><td>${fx(r.V,1)}</td><td>${fx(r.t1,2)}</td><td>${fx(r.t2,2)}</td><td>${fx(r.R,2)}</td><td>${fx(r.W,0)}</td><td>${fx(r.P1,2)}</td><td>${fx(r.P2,1)}</td><td>${fx(r.Wi,0)}</td><td>${fx(r.T,1)}</td></tr>`).join('')+'</tbody>'}
 $('rec').addEventListener('submit',e=>{e.preventDefault();
  const [N,V,t1,t2,R,W,P1,P2,Wi,T]=F.map(i=>num($(i).value)),msg=t=>$('recmsg').textContent=t;
  if(!(N>0&&N<120))return msg('Enter the pump speed from the P6102 display, in rps.');
  if(!(V>=0&&V<=45))return msg('Enter the volume collected in litres (0 for a shut-off reading).');
  if(V>0&&!(t1>0))return msg('Enter at least one timing for the volume collected.');
- if(!(P1>=-1&&P1<=1))return msg('Enter the suction gauge reading P₁ in bar (−1 to 1).');
- if(!(P2>=0&&P2<=60))return msg('Enter the delivery gauge reading P₂ in psi (0 to 60).');
+ if(!(P1>=-1&&P1<=1))return msg('Enter the suction gauge reading p₁ in bar (−1 to 1).');
+ if(!(P2>=0&&P2<=60))return msg('Enter the delivery gauge reading p₂ in psi (0 to 60).');
  if(!(Wi>0))return msg('Enter the wattmeter reading in W.');
  if(!(T>10&&T<60))return msg('Enter the water temperature in °C.');
  S.rows.push({valve:S.valve,N,V,t1:V>0?t1:NaN,t2:V>0&&t2>0?t2:NaN,R:R>=0?R:NaN,W:W>=0?W:NaN,P1,P2,Wi,T});save();renderTable();
@@ -565,7 +565,7 @@ function renderAnalysis(){
  const cur=$('crun').value;$('crun').innerHTML=R.map(c=>`<option value="${c.k}">Run ${c.k+1} (${fx(c.r.N,1)} rps, ${c.r.valve} %)</option>`).join('');if(cur&&R.some(c=>c.k==cur))$('crun').value=cur;
  const Gs=groups(R);
  $('runsum').innerHTML='<div class="kv">'+SPEEDS.map(s=>`<span>${s} rps</span><b>${Gs[s]?Gs[s].rows.length+' runs, '+Gs[s].rows.filter(c=>c.Q>0).length+' with flow':'none yet'}</b>`).join('')+(R.some(c=>!c.grp)?`<span>Other speeds</span><b>${R.filter(c=>!c.grp).length} runs (not used)</b>`:'')+'</div>';
- $('ct').innerHTML='<thead><tr><th>Run</th><th>N</th><th>Q (L/s)</th><th>Q rot</th><th>Q notch</th><th>ΔP (bar)</th><th>Hₘ (m)</th><th>Wₕ (W)</th><th>W_SH (W)</th><th>ηₒ</th><th>NPSHₐ (m)</th></tr></thead><tbody>'+
+ $('ct').innerHTML='<thead><tr><th>Run</th><th>N</th><th>Q (L/s)</th><th>Q rot</th><th>Q notch</th><th>Δp (bar)</th><th>Hₘ (m)</th><th>Pₕ (W)</th><th>P_SH (W)</th><th>ηₒ</th><th>NPSHₐ (m)</th></tr></thead><tbody>'+
   R.map(c=>`<tr><td>${c.k+1}</td><td>${fx(c.N,1)}</td><td>${fx(c.Q,4)}</td><td>${fx(c.Qr,3)}</td><td>${fx(c.Qw,3)}</td><td>${fx(c.dP,3)}</td><td>${fx(c.Hm,2)}</td><td>${fx(c.Wh,1)}</td><td>${fx(c.Wsh,1)}</td><td>${fx(c.eta*100,1)} %</td><td>${fx(c.npsh,2)}</td></tr>`).join('')+'</tbody>';
  // question helpers
  const have=SPEEDS.filter(s=>Gs[s]&&Gs[s].rows.filter(c=>c.Q>0).length>=3);let html='';
@@ -573,7 +573,7 @@ function renderAnalysis(){
   if(b&&bh){const Qp=b.Q*k,Hp=b.H*k*k,ea=hi.etaC[0]*Qp+hi.etaC[1]*Qp*Qp;
    html+=`<p><b>Question 1.</b> Best efficiency at ${have[0]} rps (fit η = aQ + bQ²): Q = ${fx(b.Q,3)} L/s, Hₘ = ${fx(b.H,2)} m, ηₘ = ${fx(b.eta*100,1)} %. Scaled to ${have[have.length-1]} rps (N ratio ${fx(k,3)}): Q = ${fx(Qp,3)} L/s, Hₘ = ${fx(Hp,2)} m. Efficiency the ${have[have.length-1]} rps data give at that Q: ${fx(ea*100,1)} %; maximum measured at that speed: ${fx(bh.eta*100,1)} % at ${fx(bh.Q,3)} L/s.</p>`}}
  if(Gs[70]&&Gs[70].P1f){const b=bepOf(Gs[70]);if(b){const c=Gs[70],T=c.rows.reduce((a,x)=>a+x.r.T,0)/c.rows.length,P1=c.P1f[0]+c.P1f[1]*b.Q*b.Q,v=b.Q/1000/AS,rho=rhoT(T);
-  html+=`<p><b>Question 3.</b> At 70 rps best efficiency (Q = ${fx(b.Q,3)} L/s), P₁ from your fit is ${fx(P1,3)} bar g, suction velocity ${fx(v,2)} m/s, P<sub>v</sub> = ${fx(pvT(T),0)} Pa at ${fx(T,1)} °C, so NPSHₐ = ${fx(((1+P1)*1e5-pvT(T))/(rho*G)+v*v/(2*G),2)} m.</p>`}}
+  html+=`<p><b>Question 3.</b> At 70 rps best efficiency (Q = ${fx(b.Q,3)} L/s), p₁ from your fit is ${fx(P1,3)} bar g, suction velocity ${fx(v,2)} m/s, p<sub>v</sub> = ${fx(pvT(T),0)} Pa at ${fx(T,1)} °C, so NPSHₐ = ${fx(((1+P1)*1e5-pvT(T))/(rho*G)+v*v/(2*G),2)} m.</p>`}}
  $('bep').innerHTML=html||'<p class="mute">Record at least three flowing runs at two speeds to see the question checks.</p>';
  LAST={R,Gs};drawPlots()}
 function nice(v){const p=10**Math.floor(Math.log10(v||1)),m=[1,1.2,1.5,2,2.5,3,4,5,6,8,10].find(m=>m*p>=v);return m*p}
@@ -602,7 +602,7 @@ function drawPlots(){if(!LAST||!$('v-analysis').classList.contains('on'))return;
   if(g.Hf)curve(svg,g.Hf,0,g.Qmax,X,Y,hm2,c1);
   if(g.etaC)curve(svg,x=>100*(g.etaC[0]*x+g.etaC[1]*x*x),0,g.Qmax,X,Y,em,c3);
   dots(svg,g.rows.map(c=>[c.Q,c.Hm]),X,Y,hm2,c1);dots(svg,g.rows.map(c=>[c.Q,c.Wh]),X,Y,wm,c2,'sq');dots(svg,g.rows.map(c=>[c.Q,c.eta*100]),X,Y,em,c3,'tri');
-  legend('lg2',[['Hₘ (m)',c1],['Wₕ (W)',c2],['ηₒ (%)',c3]])}
+  legend('lg2',[['Hₘ (m)',c1],['Pₕ (W)',c2],['ηₒ (%)',c3]])}
  {const svg=$('p3'),g=Gs[70];if(g&&g.Hf){const fam=[[.85,'#6b7a99','6 4'],[1,SC[70],''],[1.15,'#0b7a43','6 4']],xm=nice(g.Qmax*1.15**3*1.02),ym=nice(g.Hf(0)*1.15**2*1.05);
    const{X,Y}=frameAx(svg,{xm,ym,xl:'Q (L/s)',yl:'Hₘ (m)'});fam.forEach(([k,c,d])=>curve(svg,Q=>k*k*g.Hf(Q/k**3),0,g.Qmax*k**3,X,Y,ym,c,d));dots(svg,g.rows.map(c=>[c.Q,c.Hm]),X,Y,ym,SC[70]);
    legend('lg3',[['0.85D',fam[0][1],1],['D (your 70 rps fit)',SC[70]],['1.15D',fam[2][1],1]])}
@@ -610,7 +610,7 @@ function drawPlots(){if(!LAST||!$('v-analysis').classList.contains('on'))return;
 $('spbtns').addEventListener('click',e=>{const b=e.target.closest('button[data-sp]');if(b){S.spSel=+b.dataset.sp;save();drawPlots()}});
 const plotRO=new ResizeObserver(()=>drawPlots());plotRO.observe($('p1'));
 $('chk').addEventListener('click',()=>{const k=+$('crun').value,r=S.rows[k];if(!r)return;const a=calc(r);
- const items=[['Q','cq',a.Q,.02],['Hₘ','ch',a.Hm,.02],['Wₕ','cw',a.Wh,.02],['ηₒ','ce',a.eta*100,.03]];
+ const items=[['Q','cq',a.Q,.02],['Hₘ','ch',a.Hm,.02],['Pₕ','cw',a.Wh,.02],['ηₒ','ce',a.eta*100,.03]];
  $('chkout').innerHTML=items.map(([n,id,t,tol])=>{const v=num($(id).value);if(!Number.isFinite(v))return `<p style="margin:4px 0">${n}: <span class="mute">not entered</span></p>`;
   const e=t==0?Math.abs(v):Math.abs(v-t)/Math.abs(t);return `<p style="margin:4px 0">${n}: ${(t==0?e<1e-3:e<=tol)?'<span class="ok">correct</span>':`<span class="bad">off by ${t==0?fx(v,3):fx(e*100,1)+' %'}</span>`}</p>`}).join('')});
 
@@ -618,21 +618,21 @@ $('chk').addEventListener('click',()=>{const k=+$('crun').value,r=S.rows[k];if(!
 const QZ={pre:[
  ['The pump speed is raised from 60 rps to 80 rps. By the affinity laws, the flow at a corresponding point is multiplied by:',['1.33','1.78','2.37','0.75'],0,'Q ∝ N, so Q₂/Q₁ = 80/60 = 1.33.'],
  ['For the same change, 60 to 80 rps, the head at a corresponding point is multiplied by:',['1.33','1.78','2.37','1.15'],1,'H ∝ N², so (80/60)² = 1.78.'],
- ['And the shaft power at a corresponding point is multiplied by:',['1.33','1.78','2.37','3.16'],2,'W ∝ N³, so (80/60)³ = 2.37.'],
+ ['And the shaft power at a corresponding point is multiplied by:',['1.33','1.78','2.37','3.16'],2,'P ∝ N³, so (80/60)³ = 2.37.'],
  ['With the bench regulating valve fully closed, a running centrifugal pump gives:',['Zero head and maximum flow','Maximum (shut-off) head, zero flow and its lowest power draw','Zero head and zero power','A pressure that rises until the pipe bursts'],1,'At shut-off the impeller still churns the liquid, so it holds its highest head with no flow. Power is lowest but not zero. It should not run like this for long, as the trapped water heats up.'],
  ['Why must 0.076 bar be added to the measured pressure rise?',['To convert gauge to absolute pressure','The delivery gauge sits 0.780 m above the pump centre-line, and ρg × 0.78 m ≈ 0.076 bar','To allow for friction in the rotameter','To correct for the temperature of the water'],1,'The gauge reads lower than the pressure at the pump outlet by the hydrostatic head of the 0.78 m water column: 997 × 9.784 × 0.78 ≈ 7.6 kPa = 0.076 bar.'],
- ['P₁ = −0.10 bar and P₂ = 20 psi (1.379 bar). After the 0.076 bar correction, the manometric head is about:',['14.1 m','15.9 m','13.2 m','21.4 m'],1,'ΔP = 1.379 + 0.076 − (−0.10) = 1.555 bar. Hₘ = 155 500 / (997 × 9.784) ≈ 15.9 m. Note the minus sign on a suction gauge reading below atmospheric.'],
- ['ΔP = 1.5 bar and Q = 0.8 L/s. The hydraulic power is:',['1.2 W','12 W','120 W','1 200 W'],2,'Wₕ = ΔP · Q = 1.5 × 10⁵ Pa × 0.8 × 10⁻³ m³/s = 120 W.'],
- ['The wattmeter reads 300 W and Wₕ = 100 W. With η_cm = 0.85, the overall pump efficiency is:',['28 %','33 %','39 %','85 %'],2,'W_SH = 0.85 × 300 = 255 W, so ηₒ = 100 / 255 = 0.39.'],
+ ['p₁ = −0.10 bar and p₂ = 20 psi (1.379 bar). After the 0.076 bar correction, the manometric head is about:',['14.1 m','15.9 m','13.2 m','21.4 m'],1,'Δp = 1.379 + 0.076 − (−0.10) = 1.555 bar. Hₘ = 155 500 / (997 × 9.784) ≈ 15.9 m. Note the minus sign on a suction gauge reading below atmospheric.'],
+ ['Δp = 1.5 bar and Q = 0.8 L/s. The hydraulic power is:',['1.2 W','12 W','120 W','1 200 W'],2,'Pₕ = Δp · Q = 1.5 × 10⁵ Pa × 0.8 × 10⁻³ m³/s = 120 W.'],
+ ['The wattmeter reads 300 W and Pₕ = 100 W. With η_cm = 0.85, the overall pump efficiency is:',['28 %','33 %','39 %','85 %'],2,'P_SH = 0.85 × 300 = 255 W, so ηₒ = 100 / 255 = 0.39.'],
  ['After you open the regulating valve further, the speed display drops below the test speed. Why, and what do you do?',['The display is faulty; ignore it','The motor slows (slips) under the higher load; trim the speed control back to the test speed before reading','The pump is cavitating; close the valve','Speed does not matter for this test'],1,'An induction motor slows as its load rises. The characteristics are for constant speed, so restore the speed after every valve change.'],
  ['Cavitation in a centrifugal pump happens when:',['The delivery pressure is too high','The pressure at the impeller eye falls to the vapour pressure of the liquid','The flow rate is zero','The motor is overloaded'],1,'Vapour bubbles form where the pressure is lowest, at the impeller eye, then collapse violently further on. That is why NPSH available must exceed NPSH required.']],
 post:[
  ['At constant speed, as the flow rate rises, the manometric head:',['Rises steadily','Falls, slowly at first and then more steeply','Stays constant','Falls to zero at once'],1,'A centrifugal pump curve is nearly flat near shut-off and falls more steeply at high flow, roughly H = a + bQ − cQ².'],
- ['Over the range you tested, hydraulic power Wₕ against Q:',['Is zero at shut-off and rises, levelling off at the highest flows','Is highest at shut-off','Is constant','Falls steadily'],0,'Wₕ = ρgHₘQ is zero at Q = 0 and rises, but as Hₘ falls the curve flattens and would turn down near the maximum flow.'],
+ ['Over the range you tested, hydraulic power Pₕ against Q:',['Is zero at shut-off and rises, levelling off at the highest flows','Is highest at shut-off','Is constant','Falls steadily'],0,'Pₕ = ρgHₘQ is zero at Q = 0 and rises, but as Hₘ falls the curve flattens and would turn down near the maximum flow.'],
  ['Your peak overall efficiency is probably about 35 to 40 %. The main reason it is this low is:',['The wattmeter is wrong','Small pumps have large relative losses: leakage past the impeller, disc friction and hydraulic losses, and η_cm is only an assumed value','Water is compressible','The flow is laminar'],1,'Small bench pumps are seldom above 40 to 50 % efficient. Using an assumed η_cm = 0.85 also hides how the motor efficiency changes with load.'],
  ['When you scale the best efficiency point from the lowest to the highest speed with the affinity laws, the efficiency your data give there is close to, but not exactly, the low-speed maximum. Why?',['The affinity laws are only exact for perfect similarity; Reynolds-number effects, fixed mechanical losses and reading error shift the efficiency slightly','The affinity laws do not apply to centrifugal pumps','Speed was not changed','Efficiency is always the same at every flow'],0,'The laws assume dynamic similarity. In a real pump, friction and leakage do not scale exactly with N, so efficiency usually rises a little with speed.'],
  ['For a geometrically similar pump with a 1.15D impeller at the same speed, the flow and head at corresponding points change by:',['Q × 1.15, H × 1.15','Q × 1.52, H × 1.32','Q × 1.32, H × 1.52','Q × 2.01, H × 1.75'],1,'Q ∝ D³ = 1.15³ = 1.52 and H ∝ D² = 1.15² = 1.32. (For a trimmed impeller in the same casing, Q ∝ D is often used instead.)'],
- ['As Q increases at a fixed speed, the NPSH available at the pump inlet:',['Increases','Decreases, because the suction pressure falls with rising velocity and losses','Stays the same','Becomes negative at once'],1,'P₁ falls roughly with Q², and the gain in velocity head is smaller than the pressure fall, so NPSHₐ drops while NPSH required rises. Cavitation risk is greatest at high flow.'],
+ ['As Q increases at a fixed speed, the NPSH available at the pump inlet:',['Increases','Decreases, because the suction pressure falls with rising velocity and losses','Stays the same','Becomes negative at once'],1,'p₁ falls roughly with Q², and the gain in velocity head is smaller than the pressure fall, so NPSHₐ drops while NPSH required rises. Cavitation risk is greatest at high flow.'],
  ['Which of your three flow measurements is the least precise?',['Timed volume in the measuring tank','Rotameter','V-notch scale on the weir channel','They are all equally precise'],2,'The V-notch scale is a crude indication: Q ∝ h^2.5, the scale is coarse and the level lags and ripples. The timed volume is the reference.'],
  ['Why does the procedure put 60 to 70 % of the readings in the first half of the Δp range?',['Because the pump is unstable at high flow','Near shut-off the head changes little with flow, so the first half of Δp covers most of the flow range; this spreads the readings more evenly in Q','To save time','The rotameter only reads at low flow'],1,'The H-Q curve is flat at low flow, so equal steps in pressure would bunch the points at high flow and leave a gap at low flow.'],
  ['To reduce the error in the timed flow rate, you should:',['Collect a larger volume and repeat the timing','Use the smallest volume possible','Time with the ball valve open','Read the sight glass from above'],0,'Reaction-time error is a fixed fraction of a second, so a longer collection time and a repeat timing make it relatively smaller.']]};

@@ -159,10 +159,10 @@ footer{color:var(--mute);font-size:14px}
     <label class="f"><span>K, consistency (Pa·sⁿ)</span><input id="s-K" type="number" step="any" min="1e-5"></label>
     <label class="f"><span>n, flow index</span><input id="s-n" type="number" step="0.01" min="0.2" max="2"></label>
     <label class="f"><span>Density ρ (kg/m³)</span><input id="s-r" type="number" step="1" min="500"></label>
-    <label class="f"><span>Gap h (mm)</span><input id="s-h" type="number" step="0.5" min="1" max="50" value="10"></label>
+    <label class="f"><span>Gap B (mm)</span><input id="s-h" type="number" step="0.5" min="1" max="50" value="10"></label>
     <label class="f"><span>Top plate speed U (m/s)</span><input id="s-U" type="number" step="0.01" min="0" max="1" value="0.05"></label>
     <label class="f"><span>Pressure gradient −dp/dx (Pa/m)</span><input id="s-G" type="number" step="10" min="0" max="50000" value="0"></label>
-    <label class="f full"><span>Probe height y/h = <output id="s-yo">0.50</output></span><input id="s-y" type="range" min="0.05" max="0.95" step="0.05" value="0.5"></label>
+    <label class="f full"><span>Probe height y/B = <output id="s-yo">0.50</output></span><input id="s-y" type="range" min="0.05" max="0.95" step="0.05" value="0.5"></label>
     <label class="f"><span>Playback</span><select id="s-sp"><option value="0.25">Slow</option><option value="1" selected>Normal</option><option value="4">Fast</option></select></label>
    </div>
    <div class="row" style="margin-top:12px"><button class="go" id="s-run">Start</button><button id="s-reset">Reset</button><button id="s-rec">Record reading</button></div>
@@ -174,10 +174,10 @@ footer{color:var(--mute);font-size:14px}
  <div class="row" style="margin-top:8px"><button data-copy="sim">Copy data</button><button data-dl="sim">Download CSV</button><button data-clr="sim">Clear table</button></div>
  <details open><summary>Exercises and what goes in your report</summary>
   <ol>
-   <li><b>Newton's law.</b> Choose Glycerol, set −dp/dx = 0 and run to steady state at five plate speeds from 0.01 to 0.2 m/s. Record the top-wall shear stress each time. Plot τ<sub>w</sub> against U/h and get μ from the slope. Compare with the input value.</li>
-   <li><b>Momentum diffusion.</b> With water and then glycerol, start from rest, pause at several times and record the probe velocity at y/h = 0.5. Repeat for gaps of 5 and 10 mm. Plot u/U against t·ν/h² and show the curves collapse. Explain the role of kinematic viscosity ν = μ/ρ as a momentum diffusivity.</li>
+   <li><b>Newton's law.</b> Choose Glycerol, set −dp/dx = 0 and run to steady state at five plate speeds from 0.01 to 0.2 m/s. Record the top-wall shear stress each time. Plot τ<sub>w</sub> against U/B and get μ from the slope. Compare with the input value.</li>
+   <li><b>Momentum diffusion.</b> With water and then glycerol, start from rest, pause at several times and record the probe velocity at y/B = 0.5. Repeat for gaps of 5 and 10 mm. Plot u/U against t·ν/B² and show the curves collapse. Explain the role of kinematic viscosity ν = μ/ρ as a momentum diffusivity.</li>
    <li><b>Generalized Newtonian fluid.</b> Set U = 0 and use 1% CMC. Run to steady state at four or more pressure gradients and record the flow rate q. Plot log q against log(−dp/dx); the slope is 1/n. Compare the profile shape with glycerol and explain the flattening.</li>
-   <li>Discuss where Newton's law of viscosity fails and how τ = η(γ̇)γ̇ generalizes it.</li>
+   <li>Discuss where Newton's law of viscosity fails and how τ = μ<sub>a</sub>(γ̇)γ̇ generalizes it.</li>
   </ol>
  </details>
 </div></section>
@@ -221,8 +221,8 @@ footer{color:var(--mute);font-size:14px}
   <ol>
    <li>Pick a ball that takes 5 to 60 s to fall between the marks. Do at least three drops per condition.</li>
    <li>Measure viscosity for at least four glycerol concentrations at 25 °C, then for one concentration at four temperatures.</li>
-   <li>For each condition: mean time, terminal velocity v = 0.200 m / t, then Stokes' law μ = d²g(ρ<sub>s</sub> − ρ)/(18v).</li>
-   <li>Apply the Faxén wall correction: μ = μ<sub>Stokes</sub> · (1 − 2.104λ + 2.09λ³ − 0.95λ⁵), with λ = d/D and D = 40 mm.</li>
+   <li>For each condition: mean time, terminal velocity u<sub>t</sub> = 0.200 m / t, then Stokes' law μ = d²g(ρ<sub>p</sub> − ρ)/(18u<sub>t</sub>).</li>
+   <li>Apply the Faxén wall correction: μ = μ<sub>Stokes</sub> · (1 − 2.104β + 2.09β³ − 0.95β⁵), with β = d/D and D = 40 mm.</li>
    <li>Check the particle Reynolds number Re = ρvd/μ is below about 0.5. Discuss any runs where it is not.</li>
    <li>Plot μ against glycerol %, and ln μ against 1/T. Report an activation energy from the slope.</li>
    <li>Give uncertainty from your repeat timings and the ±0.1 °C temperature reading.</li>
@@ -258,8 +258,8 @@ footer{color:var(--mute);font-size:14px}
  <details open><summary>Procedure and what goes in your report</summary>
   <ol>
    <li>For each sample at 25 °C, record torque over the full speed range. Skip readings that are over range or below 0.25 mN·m.</li>
-   <li>Convert each reading: shear stress at the bob τ = T/(2πR<sub>i</sub>²L); angular speed Ω = 2π·rpm/60; shear rate at the bob (Newtonian, narrow gap) γ̇ = 2ΩR<sub>o</sub>²/(R<sub>o</sub>² − R<sub>i</sub>²).</li>
-   <li>Plot the flow curves τ against γ̇ and apparent viscosity η = τ/γ̇ against γ̇, on log scales.</li>
+   <li>Convert each reading: shear stress at the bob τ = Γ/(2πR<sub>i</sub>²L); angular speed Ω = 2π·rpm/60; shear rate at the bob (Newtonian, narrow gap) γ̇ = 2ΩR<sub>o</sub>²/(R<sub>o</sub>² − R<sub>i</sub>²).</li>
+   <li>Plot the flow curves τ against γ̇ and apparent viscosity μ<sub>a</sub> = τ/γ̇ against γ̇, on log scales.</li>
    <li>Classify each sample: Newtonian, shear-thinning, shear-thickening, Bingham or Herschel-Bulkley. Fit the model and report τ<sub>y</sub>, K and n.</li>
    <li>Repeat one non-Newtonian sample at three temperatures and show how K changes.</li>
    <li>Discuss the error in the narrow-gap shear rate for non-Newtonian samples, and how the Krieger correction would change it.</li>
@@ -320,7 +320,7 @@ function plot(svg,o){const W=svg.clientWidth;if(!W)return;const H=svg.clientHeig
 
 /* ---------- tables, copy, csv ---------- */
 const COLS={
- sim:[['t','Time t (s)'],['fl','Fluid'],['h','Gap h (mm)'],['U','U (m/s)'],['G','−dp/dx (Pa/m)'],['yh','Probe y/h'],['u','Probe u (m/s)'],['tb','τ bottom wall (Pa)'],['tt','τ top wall (Pa)'],['q','Flow q per width (m²/s)']],
+ sim:[['t','Time t (s)'],['fl','Fluid'],['h','Gap B (mm)'],['U','U (m/s)'],['G','−dp/dx (Pa/m)'],['yh','Probe y/B'],['u','Probe u (m/s)'],['tb','τ bottom wall (Pa)'],['tt','τ top wall (Pa)'],['q','Flow q per width (m²/s)']],
  visc:[['i','Drop'],['w','Glycerol (mass %)'],['Ts','Bath set (°C)'],['T','Thermometer (°C)'],['rho','Fluid density (kg/m³)'],['ball','Ball'],['d','d nominal (mm)'],['rs','Ball density (kg/m³)'],['t','Time A to B (s)'],['how','Timing']],
  rheo:[['i','Reading'],['s','Sample'],['Ts','Set (°C)'],['T','Sample (°C)'],['rpm','Speed (rpm)'],['tq','Torque (mN·m)'],['fl','Flag']]};
 function table(k){const c=COLS[k],rows=st[k];$('#'+k[0]+'-tab').innerHTML=`<thead><tr>${c.map(x=>`<th>${x[1]}</th>`).join('')}</tr></thead><tbody>`+
@@ -356,7 +356,7 @@ function wall(){const p=sim.p,u=sim.u,dy=p.h/(N-1),gm=0.02*gcOf(p);const gb=(-3*
 function probe(){const yh=+$('#s-y').value,x=yh*(N-1),j=Math.min(N-2,Math.floor(x)),f=x-j;return sim.u[j]*(1-f)+sim.u[j+1]*f}
 function readS(){const p=sim.p,w=wall(),tc=tcOf(p);
  $('#s-read').innerHTML=[['Time t',fmt(sim.t,3)+' s'],['t / t<sub>c</sub>',fmt(sim.t/tc,3)],['Probe u',fmt(probe(),4)+' m/s'],['Top wall τ',fmt(w.tt,4)+' Pa'],['Bottom wall τ',fmt(w.tb,4)+' Pa'],['Flow q',fmt(w.q,4)+' m²/s']]
-  .map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')+`<p class="note" style="grid-column:1/-1;margin:0">t<sub>c</sub> = ρh²/η = ${fmt(tc,3)} s is the momentum diffusion time. ${sim.steady?'<b>Steady state reached.</b>':''}</p>`}
+  .map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')+`<p class="note" style="grid-column:1/-1;margin:0">t<sub>c</sub> = ρB²/μ<sub>a</sub> = ${fmt(tc,3)} s is the momentum diffusion time. ${sim.steady?'<b>Steady state reached.</b>':''}</p>`}
 function drawS(){const p=sim.p,h=p.h*1000,ys=[...Array(N)].map((_,j)=>j/(N-1)*h),xm=Math.max(p.U+uPmax(p),1e-9)*1000*1.1;
  const ser=sim.ghost.map(g=>({p:[...g].map((u,j)=>[u*1000,ys[j]]),c:'var(--data)',line:1,w:1.5,op:0.35}));
  if(p.G===0)ser.push({p:[[0,0],[p.U*1000,h]],c:'var(--ink)',line:1,dash:1,w:1.5});
@@ -484,19 +484,19 @@ $('#x-b').onclick=()=>{const ty=+$('#x-ty').value||0,K=+$('#x-K').value,n=+$('#x
 /* ================= QUIZZES ================= */
 const QZ={pre:[
  ["A ball falls at terminal velocity when",["its weight equals buoyancy plus drag", "drag is zero", "buoyancy equals its weight", "it reaches the bottom of the tube"],0,"At terminal velocity there is no net force: weight = buoyancy + drag (equation 1)."],
- ["Stokes' law gives the viscosity as",["μ = 18v/(d²gρ<sub>s</sub>)", "μ = d²g(ρ<sub>s</sub> − ρ)/(18v)", "μ = d g ρ v/18", "μ = ρvd"],1,"Substituting F<sub>D</sub> = 3πμdv into the force balance gives equation (2)."],
+ ["Stokes' law gives the viscosity as",["μ = 18u<sub>t</sub>/(d²gρ<sub>p</sub>)", "μ = d²g(ρ<sub>p</sub> − ρ)/(18u<sub>t</sub>)", "μ = d g ρ uₜ/18", "μ = ρvd"],1,"Substituting F<sub>D</sub> = 3πμdv into the force balance gives equation (2)."],
  ["Stokes' law is valid only when the particle Reynolds number is",["between 1 and 1000", "above 2000", "below about 0.5", "exactly 1"],2,"Stokes' law assumes creeping flow (equation 3). At higher Re<sub>p</sub> inertia adds drag."],
  ["If Re<sub>p</sub> is too large, the viscosity calculated from Stokes' law is",["too low, so use a bigger ball", "unaffected", "negative", "too high, so use a smaller or lighter ball"],3,"Extra inertial drag slows the ball, and equation (2) interprets the slower fall as a higher viscosity."],
  ["The Faxén wall correction is needed because",["the tube walls slow the ball, so the raw viscosity is too high", "the walls speed the ball up", "the walls change the liquid density", "the ball rotates"],0,"Equation (4) multiplies μ<sub>Stokes</sub> by a factor below 1, larger for larger d/D."],
  ["Fall times should be between 5 and 60 s because",["Stokes' law fails above 5 s", "short times give a large timing error, and very long ones waste time", "the bath cannot hold temperature for 60 s", "the ball dissolves"],1,"A ±0.1 s reaction error is 2 % of 5 s but only 0.2 % of 50 s."],
- ["The ball must already be at terminal velocity when it passes mark A because",["Stokes' law only applies to accelerating balls", "the stopwatch starts automatically", "v = L/t assumes a constant speed between the marks", "the wall correction needs it"],2,"If the ball is still accelerating, the measured mean speed is too low and μ too high."],
- ["According to equation (5), a plot that should give a straight line is",["μ against T in °C", "μ against 1/T in °C", "ln μ against T", "ln μ against 1/T, with T in kelvin"],3,"μ = A exp(E<sub>a</sub>/RT), so ln μ = ln A + (E<sub>a</sub>/R)(1/T)."]],
+ ["The ball must already be at terminal velocity when it passes mark A because",["Stokes' law only applies to accelerating balls", "the stopwatch starts automatically", "uₜ = L/t assumes a constant speed between the marks", "the wall correction needs it"],2,"If the ball is still accelerating, the measured mean speed is too low and μ too high."],
+ ["According to equation (5), a plot that should give a straight line is",["μ against T in °C", "μ against 1/T in °C", "ln μ against T", "ln μ against 1/T, with T in kelvin"],3,"μ = μ<sub>0</sub> exp(E<sub>a</sub>/RT), so ln μ = ln μ<sub>0</sub> + (E<sub>a</sub>/R)(1/T)."]],
 post:[
- ["A 3.175 mm steel ball (7850 kg/m³) falls 200 mm in 7.80 s through a liquid of 1260 kg/m³. Ignoring the wall, μ is about",["0.71 Pa·s", "1.41 Pa·s", "2.82 Pa·s", "0.141 Pa·s"],1,"v = 0.200/7.80 = 0.0256 m/s; μ = (0.003175)² × 9.81 × 6590 / (18 × 0.0256) ≈ 1.41 Pa·s."],
+ ["A 3.175 mm steel ball (7850 kg/m³) falls 200 mm in 7.80 s through a liquid of 1260 kg/m³. Ignoring the wall, μ is about",["0.71 Pa·s", "1.41 Pa·s", "2.82 Pa·s", "0.141 Pa·s"],1,"uₜ = 0.200/7.80 = 0.0256 m/s; μ = (0.003175)² × 9.81 × 6590 / (18 × 0.0256) ≈ 1.41 Pa·s."],
  ["For the same run, Re<sub>p</sub> is about",["7, so Stokes' law fails", "700", "0.07, so Stokes' law holds", "0.0007"],2,"Re<sub>p</sub> = 1260 × 0.0256 × 0.003175 / 1.41 ≈ 0.073."],
  ["Stokes' law gives 1.00 Pa·s with d/D = 0.10. After the Faxén correction the viscosity is about",["1.26 Pa·s", "1.00 Pa·s", "0.90 Pa·s", "0.79 Pa·s"],3,"Factor = 1 − 0.2104 + 0.00209 − 0.0000095 ≈ 0.792."],
  ["Your ln μ against 1/T plot has a slope of 6000 K. The activation energy for viscous flow is about",["50 kJ/mol", "6.0 kJ/mol", "722 J/mol", "0.72 kJ/mol"],0,"E<sub>a</sub> = slope × R = 6000 × 8.314 ≈ 49.9 kJ/mol."],
- ["Your repeat drops at one condition differ by ±0.3 s on a 6 s fall time. The uncertainty this gives in μ is about",["±0.5 %", "±5 %", "±50 %", "±0.05 %"],1,"μ ∝ t (v = L/t), so a 5 % spread in t gives about 5 % in μ."],
+ ["Your repeat drops at one condition differ by ±0.3 s on a 6 s fall time. The uncertainty this gives in μ is about",["±0.5 %", "±5 %", "±50 %", "±0.05 %"],1,"μ ∝ t (uₜ = L/t), so a 5 % spread in t gives about 5 % in μ."],
  ["As the glycerol content of the mixture rises, the viscosity",["falls steeply", "stays about constant", "rises very steeply", "rises in proportion to mass fraction"],2,"Glycerol is about 1400 times more viscous than water at 20 °C, and mixture viscosity rises steeply with glycerol content."]]};
 function quiz(k){const qs=QZ[k],ans=st.quiz[k],g=st.graded[k];let sc=0;
  const h=qs.map((q,i)=>{const ord=order(k,i,q[1].length),a=ans[i];if(g&&a===q[2])sc++;

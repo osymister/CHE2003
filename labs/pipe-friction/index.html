@@ -117,12 +117,12 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <p>To investigate the friction loss for laminar and turbulent flow of water through a straight pipe with smooth walls, find the critical Reynolds number, and test Poiseuille's equation and the Blasius relation against your own data.</p>
   <h3>Theory</h3>
   <p>The parameter that decides whether flow is laminar or turbulent is the Reynolds number:</p>
-  <div class="eq">Re = ρVD / μ = VD / ν,  V = Q / A</div>
-  <p>where D is the pipe diameter, V the mean velocity, μ the absolute viscosity and ν = μ/ρ the kinematic viscosity. With increasing flow, the Re at which laminar flow breaks down depends on how carefully disturbances in the supply are removed. With decreasing flow, the change from turbulent back to laminar is much less sensitive to disturbances and happens at about Re = 2000.</p>
+  <div class="eq">Re = ρuD / μ = uD / ν,  u = Q / A</div>
+  <p>where D is the pipe diameter, u the mean velocity, μ the absolute viscosity and ν = μ/ρ the kinematic viscosity. With increasing flow, the Re at which laminar flow breaks down depends on how carefully disturbances in the supply are removed. With decreasing flow, the change from turbulent back to laminar is much less sensitive to disturbances and happens at about Re = 2000.</p>
   <p>In laminar flow the head loss is proportional to velocity. Poiseuille's equation gives the hydraulic gradient:</p>
-  <div class="eq">i = h<sub>f</sub> / L = 32 ν V / (g D²)   (1)</div>
-  <p>In turbulent flow h<sub>f</sub> is proportional to Vⁿ, with n about 1.75 for smooth pipes and 2.0 for very rough pipes or high Re. The Darcy equation, written with the Fanning friction factor f used in this manual, is:</p>
-  <div class="eq">h<sub>f</sub> = 4 f L V² / (2 g D)   (2),   i = 4 f V² / (2 g D)   (3)</div>
+  <div class="eq">i = h<sub>f</sub> / L = 32 ν u / (g D²)   (1)</div>
+  <p>In turbulent flow h<sub>f</sub> is proportional to uⁿ, with n about 1.75 for smooth pipes and 2.0 for very rough pipes or high Re. The Darcy equation, written with the Fanning friction factor f used in this manual, is:</p>
+  <div class="eq">h<sub>f</sub> = 4 f L u² / (2 g D)   (2),   i = 4 f u² / (2 g D)   (3)</div>
   <p>Equating (1) and (3) for laminar flow gives <b>f = 16 / Re</b> (4). In turbulent flow f has to be found by experiment; it falls slowly as Re rises. Two correlations for smooth pipes:</p>
   <div class="eq">Blasius: f = 0.079 / Re<sup>¼</sup>, for Re = 5×10³ to 10⁵   (5)</div>
   <div class="eq">Nikuradse–Kármán: 1/√(4f) = 2 log<sub>10</sub>(Re √(4f)) − 0.8, for Re = 5×10⁴ to 10⁷   (6)</div>
@@ -164,7 +164,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <div class="card soft" style="border:0">
    <h3>Properties of water</h3>
    <div class="scroll"><table>
-    <thead><tr><th>θ (°C)</th><th>ρ (kg/m³)</th><th>μ (mPa s)</th><th>ν (10⁻⁶ m²/s)</th></tr></thead>
+    <thead><tr><th>T (°C)</th><th>ρ (kg/m³)</th><th>μ (mPa s)</th><th>ν (10⁻⁶ m²/s)</th></tr></thead>
     <tbody id="props"></tbody>
    </table></div>
    <p class="note">Interpolate linearly for your recorded temperature.</p>
@@ -172,9 +172,9 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <div class="card soft" style="border:0">
    <h3>Your report should include</h3>
    <ul>
-    <li>Two tables of readings and results: Qty, t, h₁, h₂, θ, V, log V, i, log i, f, log f, Re, log Re</li>
-    <li>i against V for Part A: transition point, critical Re, laminar slope against 32ν/(gD²)</li>
-    <li>log i against log V for both parts: the two slopes and the critical Re from their intersection</li>
+    <li>Two tables of readings and results: Qty, t, h₁, h₂, θ, u, log u, i, log i, f, log f, Re, log Re</li>
+    <li>i against u for Part A: transition point, critical Re, laminar slope against 32ν/(gD²)</li>
+    <li>log i against log u for both parts: the two slopes and the critical Re from their intersection</li>
     <li>log f against log Re with the lines f = 16/Re and f = 0.079/Re<sup>¼</sup></li>
     <li>Whether Poiseuille's equation is verified, and your main sources of error</li>
    </ul>
@@ -272,7 +272,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <div><label for="tim">t (s)</label><input id="tim" inputmode="decimal"></div>
     <div><label for="h1">h₁ (mm)</label><input id="h1" inputmode="decimal"></div>
     <div><label for="h2">h₂ (mm)</label><input id="h2" inputmode="decimal"></div>
-    <div><label for="tc">θ (°C)</label><input id="tc" inputmode="decimal"></div>
+    <div><label for="tc">T (°C)</label><input id="tc" inputmode="decimal"></div>
     <div style="align-self:end"><button class="pri" style="width:100%">Add</button></div>
    </form>
    <p id="recmsg" class="note" role="status"></p>
@@ -320,10 +320,10 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <div class="grid2">
    <div>
     <h2>Check your working</h2>
-    <p class="mute">Work each run by hand first using D = 3.0 mm, L = 524 mm and g = 9.784 m/s², then check it here. V, i and f must be within 2 %, Re within 3 %.</p>
+    <p class="mute">Work each run by hand first using D = 3.0 mm, L = 524 mm and g = 9.784 m/s², then check it here. u, i and f must be within 2 %, Re within 3 %.</p>
     <div class="fields" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">
      <div><label for="crun">Run</label><select id="crun"></select></div>
-     <div><label for="cv">V (m/s)</label><input id="cv" inputmode="decimal"></div>
+     <div><label for="cv">u (m/s)</label><input id="cv" inputmode="decimal"></div>
      <div><label for="ci">i</label><input id="ci" inputmode="decimal"></div>
      <div><label for="cf">f</label><input id="cf" inputmode="decimal"></div>
      <div><label for="cre">Re</label><input id="cre" inputmode="decimal"></div>
@@ -333,13 +333,13 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
    </div>
    <div class="card soft" style="border:0">
     <h3>Reading the graphs</h3>
-    <p class="note" style="margin-top:0">The laminar points should lie on a straight line through the origin of the i–V graph, and on a line of slope 1 on the log i–log V graph. The turbulent points form a steeper line of slope 1.75 to 2. The manual takes the crossing of the two lines as the transition. Also note the V at which your points leave the laminar line, and compare the two critical Re values in your discussion.</p>
+    <p class="note" style="margin-top:0">The laminar points should lie on a straight line through the origin of the i–u graph, and on a line of slope 1 on the log i–log u graph. The turbulent points form a steeper line of slope 1.75 to 2. The manual takes the crossing of the two lines as the transition. Also note the u at which your points leave the laminar line, and compare the two critical Re values in your discussion.</p>
     <p class="note">Points in the transition zone scatter because the flow switches between laminar and turbulent while you read.</p>
    </div>
   </div>
   <div class="cols3" style="margin-top:26px">
-   <div><h3>Hydraulic gradient i against V, Part A</h3><svg class="plot" id="p1"></svg><p class="legend"><span><i style="background:var(--water)"></i>Part A runs</span><span><i class="l" style="background:var(--ink)"></i>Poiseuille, 32νV/(gD²)</span></p></div>
-   <div><h3>log i against log V</h3><svg class="plot" id="p2"></svg><p class="legend"><span><i style="background:var(--water)"></i>Part A</span><span><i style="background:var(--acc)"></i>Part B</span></p></div>
+   <div><h3>Hydraulic gradient i against u, Part A</h3><svg class="plot" id="p1"></svg><p class="legend"><span><i style="background:var(--water)"></i>Part A runs</span><span><i class="l" style="background:var(--ink)"></i>Poiseuille, 32νu/(gD²)</span></p></div>
+   <div><h3>log i against log u</h3><svg class="plot" id="p2"></svg><p class="legend"><span><i style="background:var(--water)"></i>Part A</span><span><i style="background:var(--acc)"></i>Part B</span></p></div>
    <div><h3>log f against log Re</h3><svg class="plot" id="p3"></svg><p class="legend"><span><i style="background:var(--water)"></i>Part A</span><span><i style="background:var(--acc)"></i>Part B</span><span><i class="l" style="background:var(--ink)"></i>f = 16/Re</span><span><i class="l" style="background:var(--mute)"></i>Blasius</span></p></div>
   </div>
   <details class="card" style="margin-top:22px">
@@ -533,7 +533,7 @@ $('newrig').addEventListener('click',()=>{newRig(1+Math.floor(Math.random()*9999
 const num=v=>{const x=parseFloat(String(v).replace(',','.'));return Number.isFinite(x)?x:NaN};
 function renderTable(){
  if(!S.rows.length){$('dt').innerHTML='<tbody><tr><td class="mute">No readings yet.</td></tr></tbody>';return}
- $('dt').innerHTML=`<thead><tr><th>Run</th><th>Part</th><th>Valve</th><th>Qty (mL)</th><th>t (s)</th><th>h₁ (mm)</th><th>h₂ (mm)</th><th>θ (°C)</th></tr></thead><tbody>`+
+ $('dt').innerHTML=`<thead><tr><th>Run</th><th>Part</th><th>Valve</th><th>Qty (mL)</th><th>t (s)</th><th>h₁ (mm)</th><th>h₂ (mm)</th><th>T (°C)</th></tr></thead><tbody>`+
  S.rows.map((r,k)=>`<tr><td>${k+1}${r.ex?' <span class="tag">example</span>':''}</td><td>${r.su}${r.su=='B'?' <span class="tag">Hg</span>':''}</td><td>${r.valve} %</td><td>${fx(r.q,0)}</td><td>${fx(r.t,2)}</td><td>${fx(r.h1,0)}</td><td>${fx(r.h2,0)}</td><td>${fx(r.T,1)}</td></tr>`).join('')+'</tbody>'}
 $('rec').addEventListener('submit',e=>{e.preventDefault();
  const q=num($('qty').value),t=num($('tim').value),h1=num($('h1').value),h2=num($('h2').value),T=num($('tc').value);
@@ -569,7 +569,7 @@ function renderAnalysis(){
  $('empty0').style.display=R.length?'none':'block';$('ana').style.display=R.length?'block':'none';if(!R.length)return;
  const C=R.map(o=>({k:o.k,su:o.r.su,...calc(o.r)}));
  const cur=$('crun').value;$('crun').innerHTML=R.map(o=>`<option value="${o.k}">Run ${o.k+1} (Part ${o.r.su})</option>`).join('');if(cur&&R.some(o=>o.k==cur))$('crun').value=cur;
- $('ct').innerHTML='<thead><tr><th>Run</th><th>Part</th><th>Q (mL/s)</th><th>V (m/s)</th><th>log V</th><th>h<sub>f</sub> (mm water)</th><th>i</th><th>log i</th><th>f</th><th>log f</th><th>Re</th><th>log Re</th></tr></thead><tbody>'+
+ $('ct').innerHTML='<thead><tr><th>Run</th><th>Part</th><th>Q (mL/s)</th><th>u (m/s)</th><th>log u</th><th>h<sub>f</sub> (mm water)</th><th>i</th><th>log i</th><th>f</th><th>log f</th><th>Re</th><th>log Re</th></tr></thead><tbody>'+
   C.map(c=>`<tr><td>${c.k+1}</td><td>${c.su}</td><td>${fx(c.Q*1e6,3)}</td><td>${fx(c.V,3)}</td><td>${fx(c.lV,3)}</td><td>${fx(c.hf*1000,0)}</td><td>${fx(c.i,4)}</td><td>${fx(c.li,3)}</td><td>${fx(c.f,5)}</td><td>${fx(c.lf,3)}</td><td>${fx(c.Re,0)}</td><td>${fx(c.lRe,3)}</td></tr>`).join('')+'</tbody>';
  const lam=C.filter(c=>c.Re<1800),tur=C.filter(c=>c.Re>3500),fl=lsq(lam.map(c=>[c.lV,c.li])),ft=lsq(tur.map(c=>[c.lV,c.li]));
  const lamA=lam.filter(c=>c.su=='A'),kA=lamA.length?lamA.reduce((a,c)=>a+c.V*c.i,0)/lamA.reduce((a,c)=>a+c.V*c.V,0):NaN;
@@ -579,8 +579,8 @@ function renderAnalysis(){
  const srt=C.filter(c=>c.su=='A').sort((x,y)=>x.Re-y.Re);let lastL=null,firstT=null;
  for(const c of srt){if(Math.abs(c.f*c.Re/16-1)<=0.1){if(!firstT)lastL=c}else if(lastL&&!firstT&&c.Re>lastL.Re)firstT=c}
  $('sumv').innerHTML=`<p>Laminar runs (Re below 1800): ${lam.length}. Turbulent runs (Re above 3500): ${tur.length}.</p>
-  <p>Slope of i against V through the origin, laminar Part A runs: <b>${fx(kA,4)} s/m</b>. Poiseuille 32ν/(gD²) at the mean ν: <b>${fx(kth,4)} s/m</b>${Number.isFinite(kA)?` (${fx((kA/kth-1)*100,1)} %)`:''}.</p>
-  <p>log i against log V: laminar slope <b>${fl?fx(fl.m,2):'–'}</b>, turbulent slope <b>${ft?fx(ft.m,2):'–'}</b>. Critical Re from the intersection: <b>${fx(crit,0)}</b>.</p>
+  <p>Slope of i against u through the origin, laminar Part A runs: <b>${fx(kA,4)} s/m</b>. Poiseuille 32ν/(gD²) at the mean ν: <b>${fx(kth,4)} s/m</b>${Number.isFinite(kA)?` (${fx((kA/kth-1)*100,1)} %)`:''}.</p>
+  <p>log i against log u: laminar slope <b>${fl?fx(fl.m,2):'–'}</b>, turbulent slope <b>${ft?fx(ft.m,2):'–'}</b>. Critical Re from the intersection: <b>${fx(crit,0)}</b>.</p>
   <p>Your Part A points follow f = 16/Re up to Re ≈ <b>${lastL?fx(lastL.Re,0):'–'}</b>${firstT?` and leave it by Re ≈ <b>${fx(firstT.Re,0)}</b>`:''}. Extrapolated laminar and Blasius lines cross at Re ≈ 1190 in theory (16/Re = 0.079/Re<sup>¼</sup>), so the crossing of the fitted lines sits below the Re where laminar flow actually breaks down.</p>`;
  LAST={C,fl,ft,kA,kth};drawPlots()}
 function ticks(a,b,n){const st=10**Math.floor(Math.log10((b-a)/n)),m=[1,2,5,10].find(m=>(b-a)/(st*m)<=n)*st;const out=[];for(let v=Math.ceil(a/m)*m;v<=b+1e-12;v+=m)out.push(+v.toPrecision(10));return out}
@@ -603,31 +603,31 @@ function plot(svg,sets,xl,yl,o={}){
   (s.pts||[]).forEach(p=>{if(Number.isFinite(p[0])&&Number.isFinite(p[1]))el('circle',{cx:X(p[0]),cy:Y(p[1]),r:4.5,fill:s.c,'fill-opacity':.85},gp)})})}
 function drawPlots(){if(!LAST||!$('v-analysis').classList.contains('on'))return;const{C,fl,ft,kth}=LAST,A=C.filter(c=>c.su=='A'),B=C.filter(c=>c.su=='B');
  const vmax=Math.max(...A.map(c=>c.V),0.1);
- plot($('p1'),[{c:'var(--ink)',line:[[0,0],[vmax*1.1,kth*vmax*1.1]],dash:'2 0'},{c:'var(--water)',pts:A.map(c=>[c.V,c.i])}],'V (m/s)','i = hf / L',{x0:0,y0:0});
+ plot($('p1'),[{c:'var(--ink)',line:[[0,0],[vmax*1.1,kth*vmax*1.1]],dash:'2 0'},{c:'var(--water)',pts:A.map(c=>[c.V,c.i])}],'u (m/s)','i = hf / L',{x0:0,y0:0});
  const lv=C.map(c=>c.lV),a=Math.min(...lv),b=Math.max(...lv);
  plot($('p2'),[{c:'var(--water)',pts:A.map(c=>[c.lV,c.li])},{c:'var(--acc)',pts:B.map(c=>[c.lV,c.li])},
-  ...(fl?[{c:'var(--ink)',line:[[a-1,fl.m*(a-1)+fl.b],[b+1,fl.m*(b+1)+fl.b]]}]:[]),...(ft?[{c:'var(--mute)',line:[[a-1,ft.m*(a-1)+ft.b],[b+1,ft.m*(b+1)+ft.b]]}]:[])],'log V','log i');
+  ...(fl?[{c:'var(--ink)',line:[[a-1,fl.m*(a-1)+fl.b],[b+1,fl.m*(b+1)+fl.b]]}]:[]),...(ft?[{c:'var(--mute)',line:[[a-1,ft.m*(a-1)+ft.b],[b+1,ft.m*(b+1)+ft.b]]}]:[])],'log u','log i');
  plot($('p3'),[{c:'var(--ink)',line:[[2,Math.log10(16)-2],[Math.log10(4000),Math.log10(16)-Math.log10(4000)]],dash:'2 0'},{c:'var(--mute)',line:[[Math.log10(2000),Math.log10(0.079)-0.25*Math.log10(2000)],[5,Math.log10(0.079)-1.25]],dash:'2 0'},
   {c:'var(--water)',pts:A.map(c=>[c.lRe,c.lf])},{c:'var(--acc)',pts:B.map(c=>[c.lRe,c.lf])}],'log Re','log f')}
 const plotRO=new ResizeObserver(()=>drawPlots());plotRO.observe($('p1'));
 $('chk').addEventListener('click',()=>{const k=+$('crun').value,r=S.rows[k];if(!r)return;const a=calc(r);
- const items=[['V','cv',a.V,0.02],['i','ci',a.i,0.02],['f','cf',a.f,0.02],['Re','cre',a.Re,0.03]];
+ const items=[['u','cv',a.V,0.02],['i','ci',a.i,0.02],['f','cf',a.f,0.02],['Re','cre',a.Re,0.03]];
  $('chkout').innerHTML=items.map(([n,id,t,tol])=>{const v=num($(id).value);if(!Number.isFinite(v))return `<p style="margin:4px 0">${n}: <span class="mute">not entered</span></p>`;
   const e=Math.abs(v-t)/Math.abs(t);return `<p style="margin:4px 0">${n}: ${e<=tol?'<span class="ok">correct</span>':`<span class="bad">off by ${fx(e*100,1)} %</span>`}</p>`}).join('')});
 
 // ---------- quizzes ----------
 const QZ={pre:[
  ['Water with ν = 0.85 × 10⁻⁶ m²/s flows at 0.5 m/s through the 3.0 mm test pipe. The Reynolds number and regime are:',['Re ≈ 176, laminar','Re ≈ 1 760, laminar','Re ≈ 17 600, turbulent','Re ≈ 5 900, turbulent'],1,'Re = VD/ν = 0.5 × 0.003 / 0.85×10⁻⁶ ≈ 1 760, below about 2 000, so laminar.'],
- ['In fully developed laminar flow, the head loss h<sub>f</sub> is proportional to:',['V','V^1.75','V²','√V'],0,'Poiseuille: i = 32νV/(gD²), so h<sub>f</sub> ∝ V. On a log i–log V plot the laminar slope is 1.'],
- ['With the Darcy equation written as h<sub>f</sub> = 4fLV²/(2gD), the laminar friction factor is:',['f = 64/Re','f = 16/Re','f = 0.079/Re^¼','f = 32/Re'],1,'Equating 32νV/(gD²) with 4fV²/(2gD) gives f = 8ν/(VD) × 2 = 16/Re. The Darcy factor λ = 4f is 64/Re.'],
+ ['In fully developed laminar flow, the head loss h<sub>f</sub> is proportional to:',['u','u^1.75','u²','√u'],0,'Poiseuille: i = 32νu/(gD²), so h<sub>f</sub> ∝ u. On a log i–log u plot the laminar slope is 1.'],
+ ['With the Darcy equation written as h<sub>f</sub> = 4fLV²/(2gD), the laminar friction factor is:',['f = 64/Re','f = 16/Re','f = 0.079/Re^¼','f = 32/Re'],1,'Equating 32νu/(gD²) with 4fV²/(2gD) gives f = 8ν/(VD) × 2 = 16/Re. The Darcy factor λ = 4f is 64/Re.'],
  ['Why are the pressure tappings about 45 diameters from the inlet and 40 from the outlet?',['To make the manometer lines shorter','So entrance and exit effects die out and the flow between the tappings is fully developed','To raise the Reynolds number','So the needle valve does not affect the flow rate'],1,'Near the inlet the velocity profile is still developing and the loss per metre is higher. Placing tappings away from both ends measures only fully developed pipe friction.'],
  ['On the water–mercury U-tube, 1 mm of mercury differential equals 12.6 mm of water, not 13.6 mm, because:',['Mercury expands with temperature','Both limbs have water above the mercury, so the effective density difference is (13.6 − 1)','The scale is in inches','The pipe is horizontal'],1,'The manometer balances mercury against water: Δp = (ρ<sub>Hg</sub> − ρ<sub>w</sub>) g Δh<sub>Hg</sub>, so Δh<sub>water</sub> = (13.6 − 1) Δh<sub>Hg</sub> = 12.6 Δh<sub>Hg</sub>.'],
  ['Before taking readings, both limbs of the manometer read differently with no flow. You should:',['Record the difference and carry on','Bleed the air from the tubes again until the limbs agree','Open the needle valve fully','Switch to the mercury manometer'],1,'With no flow there is no friction loss, so a difference means trapped air. Air bubbles give false and sluggish readings, so bleed again.'],
  ['The procedure starts at full flow and closes the needle valve in stages. Why reduce the flow rather than increase it?',['It saves water','The change from turbulent to laminar on falling flow happens reliably near Re ≈ 2000, while on rising flow it depends on disturbances','The pump cannot start against a closed valve','The temperature stays constant'],1,'On rising flow laminar flow can persist to much higher Re if the supply is quiet. On falling flow the transition is reproducible at about Re = 2000.'],
- ['150 mL is collected in 30 s from the 3.0 mm pipe. The mean velocity is about:',['0.071 m/s','0.21 m/s','0.71 m/s','7.1 m/s'],2,'Q = 150×10⁻⁶ / 30 = 5.0×10⁻⁶ m³/s. A = π(0.003)²/4 = 7.07×10⁻⁶ m². V = Q/A ≈ 0.71 m/s.']],
+ ['150 mL is collected in 30 s from the 3.0 mm pipe. The mean velocity is about:',['0.071 m/s','0.21 m/s','0.71 m/s','7.1 m/s'],2,'Q = 150×10⁻⁶ / 30 = 5.0×10⁻⁶ m³/s. A = π(0.003)²/4 = 7.07×10⁻⁶ m². u = Q/A ≈ 0.71 m/s.']],
 post:[
- ['On your log i–log V graph the turbulent points have a slope of about 1.75. This tells you:',['The pipe is very rough','h<sub>f</sub> ∝ V^1.75, as expected for a smooth pipe in the Blasius range','The flow is laminar','The manometer was misread'],1,'Smooth pipes give n ≈ 1.75 (Blasius). Very rough pipes or very high Re approach n = 2.'],
- ['Your laminar i/V slope is 5 % above the Poiseuille value 32ν/(gD²). The most likely single cause is:',['g is not 9.81','The real bore is slightly less than 3.0 mm','The flow was turbulent','The cylinder was too large'],1,'For a measured Q, i ∝ Q/D⁴ in laminar flow, so a bore just 1.3 % below 3.0 mm raises the slope by about 5 %. Bore tolerance matters a lot in a 3 mm tube.'],
+ ['On your log i–log u graph the turbulent points have a slope of about 1.75. This tells you:',['The pipe is very rough','h<sub>f</sub> ∝ u^1.75, as expected for a smooth pipe in the Blasius range','The flow is laminar','The manometer was misread'],1,'Smooth pipes give n ≈ 1.75 (Blasius). Very rough pipes or very high Re approach n = 2.'],
+ ['Your laminar i/u slope is 5 % above the Poiseuille value 32ν/(gD²). The most likely single cause is:',['g is not 9.81','The real bore is slightly less than 3.0 mm','The flow was turbulent','The cylinder was too large'],1,'For a measured Q, i ∝ Q/D⁴ in laminar flow, so a bore just 1.3 % below 3.0 mm raises the slope by about 5 %. Bore tolerance matters a lot in a 3 mm tube.'],
  ['Near the transition the manometer kept jumping between two levels. The reason is:',['Air in the lines','The flow switches between laminar and turbulent (intermittent puffs), and turbulent flow has a higher loss','The pump was cavitating','The thermometer was wrong'],1,'In the transition zone turbulent puffs come and go. Each puff raises the friction loss, so the differential flickers. Average over time, and expect scatter there.'],
  ['Your critical Re from the intersection of the two lines is about 2 100. A classmate who increased the flow found 3 200. This is because:',['One of you made an error','Laminar flow can persist above Re 2000 on rising flow in a quiet system; the lower critical Re is found on falling flow','The pipe changed diameter','Mercury was used'],1,'The upper critical Re depends on disturbances and can be much higher. The lower critical Re, about 2000, is the reliable one, which is why the procedure reduces the flow.'],
  ['A Part B run reads h₁ + h₂ = 300 mm of mercury. The friction head loss is:',['300 mm water','3.78 m water','4.08 m water','23.8 mm water'],1,'h<sub>f</sub> = 300 × 12.6 = 3 780 mm = 3.78 m of water. The water manometer (±250 mm) could never show this, which is why it is isolated in Part B.'],

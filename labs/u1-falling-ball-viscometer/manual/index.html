@@ -23,21 +23,21 @@
 <p>To measure the viscosity of glycerol–water mixtures with a falling-ball viscometer, and to find how viscosity depends on composition and temperature.</p>
 
 <h2>Theory</h2>
-<p>A sphere released in a liquid accelerates until the forces on it balance. It then falls at a constant <b>terminal velocity</b>, <i>v</i>. At terminal velocity the weight of the sphere equals the buoyancy force plus the drag force:</p>
-<div class="eq"><span class="frac"><span>π<i>d</i>³</span><span>6</span></span> ρ<sub>s</sub> <i>g</i> = <span class="frac"><span>π<i>d</i>³</span><span>6</span></span> ρ <i>g</i> + <i>F</i><sub>D</sub> <span class="n">(1)</span></div>
-<p>where <i>d</i> is the sphere diameter, ρ<sub>s</sub> the density of the sphere and ρ the density of the liquid. When the flow around the sphere is very slow (creeping flow), the drag is given by <b>Stokes' law</b>, <i>F</i><sub>D</sub> = 3πμ<i>dv</i>. Substituting in (1) gives the viscosity:</p>
-<div class="eq">μ = <span class="frac"><span><i>d</i>² <i>g</i> (ρ<sub>s</sub> − ρ)</span><span>18 <i>v</i></span></span> <span class="n">(2)</span></div>
-<p>The terminal velocity is found by timing the ball between two marks a known distance <i>L</i> apart, <i>v</i> = <i>L</i>/<i>t</i>.</p>
+<p>A sphere released in a liquid accelerates until the forces on it balance. It then falls at a constant <b>terminal velocity</b>, <i>u</i><sub>t</sub>. At terminal velocity the weight of the sphere equals the buoyancy force plus the drag force:</p>
+<div class="eq"><span class="frac"><span>π<i>d</i>³</span><span>6</span></span> ρ<sub>p</sub> <i>g</i> = <span class="frac"><span>π<i>d</i>³</span><span>6</span></span> ρ <i>g</i> + <i>F</i><sub>D</sub> <span class="n">(1)</span></div>
+<p>where <i>d</i> is the sphere diameter, ρ<sub>p</sub> the density of the sphere and ρ the density of the liquid. When the flow around the sphere is very slow (creeping flow), the drag is given by <b>Stokes' law</b>, <i>F</i><sub>D</sub> = 3πμ<i>dv</i>. Substituting in (1) gives the viscosity:</p>
+<div class="eq">μ = <span class="frac"><span><i>d</i>² <i>g</i> (ρ<sub>p</sub> − ρ)</span><span>18 <i>u</i><sub>t</sub></span></span> <span class="n">(2)</span></div>
+<p>The terminal velocity is found by timing the ball between two marks a known distance <i>L</i> apart, <i>u</i><sub>t</sub> = <i>L</i>/<i>t</i>.</p>
 <h3>Validity of Stokes' law</h3>
 <p>Stokes' law holds only when the <b>particle Reynolds number</b> is small:</p>
-<div class="eq">Re<sub>p</sub> = <span class="frac"><span>ρ <i>v d</i></span><span>μ</span></span> &lt; about 0.5 <span class="n">(3)</span></div>
+<div class="eq">Re<sub>p</sub> = <span class="frac"><span>ρ <i>u</i><sub>t</sub> <i>d</i></span><span>μ</span></span> &lt; about 0.5 <span class="n">(3)</span></div>
 <p>At higher Re<sub>p</sub> inertia adds to the drag, the ball falls more slowly than equation (2) assumes and the calculated viscosity is too high. Choose a smaller or lighter ball if Re<sub>p</sub> is too large.</p>
 <h3>Wall correction</h3>
-<p>Equation (2) assumes the liquid extends to infinity. In a tube of diameter <i>D</i> the walls slow the ball, so the raw (Stokes) viscosity is too high. The <b>Faxén correction</b> is applied, with λ = <i>d</i>/<i>D</i>:</p>
-<div class="eq">μ = μ<sub>Stokes</sub> (1 − 2.104λ + 2.09λ³ − 0.95λ⁵) <span class="n">(4)</span></div>
+<p>Equation (2) assumes the liquid extends to infinity. In a tube of diameter <i>D</i> the walls slow the ball, so the raw (Stokes) viscosity is too high. The <b>Faxén correction</b> is applied, with β = <i>d</i>/<i>D</i>:</p>
+<div class="eq">μ = μ<sub>Stokes</sub> (1 − 2.104β + 2.09β³ − 0.95β⁵) <span class="n">(4)</span></div>
 <h3>Effect of temperature</h3>
 <p>The viscosity of a liquid falls steeply as temperature rises. Over a moderate range it follows an Arrhenius (Andrade) form</p>
-<div class="eq">μ = <i>A</i> exp(<i>E</i><sub>a</sub> / <i>RT</i>) <span class="n">(5)</span></div>
+<div class="eq">μ = μ<sub>0</sub> exp(<i>E</i><sub>a</sub> / <i>RT</i>) <span class="n">(5)</span></div>
 <p>so a plot of ln μ against 1/<i>T</i> (with <i>T</i> in kelvin) is a straight line of slope <i>E</i><sub>a</sub>/<i>R</i>, where <i>E</i><sub>a</sub> is the activation energy for viscous flow and <i>R</i> = 8.314 J/(mol·K). Glycerol is about 1400 times more viscous than water at 20 °C, and the viscosity of a glycerol–water mixture rises very steeply with glycerol content.</p>
 
 <h2>Apparatus</h2>
@@ -56,7 +56,7 @@
 
 <h2>Treatment of Results</h2>
 <ol class="alpha">
- <li data-l="a">For each condition find the mean fall time and the terminal velocity <i>v</i> = 0.200 m / <i>t</i>.</li>
+ <li data-l="a">For each condition find the mean fall time and the terminal velocity <i>u</i><sub>t</sub> = 0.200 m / <i>t</i>.</li>
  <li data-l="b">Calculate μ<sub>Stokes</sub> from equation (2), using <i>g</i> = 9.81 m/s², then apply the wall correction (4) with <i>D</i> = 40 mm.</li>
  <li data-l="c">Check that Re<sub>p</sub> (equation 3) is below about 0.5. Discuss any runs where it is not.</li>
  <li data-l="d">Plot μ against glycerol mass %, and ln μ against 1/<i>T</i>. Report <i>E</i><sub>a</sub> from the slope.</li>

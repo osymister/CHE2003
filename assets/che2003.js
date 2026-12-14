@@ -275,6 +275,14 @@
 .che-tbar .sp{flex:1 1 auto}.che-tbar small{flex-basis:100%;color:#6b5a2e}.che-tbar a{color:#0f2133;font-weight:600}.che-tbar b{font-variant-numeric:tabular-nums}
 .che-tbar button{font:600 13px system-ui,sans-serif;border-radius:6px;padding:6px 12px;border:1px solid #0f2133;background:#0f2133;color:#fff;cursor:pointer}.che-tbar.low{background:#fde8e4;border-color:#d9826f}
 .che-bar b[data-che-clock]{font-variant-numeric:tabular-nums}
+.che-drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);z-index:950;background:#fff;color:#122;box-shadow:-12px 0 40px rgba(10,30,50,.25);overflow:auto;padding:0 18px 24px;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;box-sizing:border-box}
+.che-drawer .hd{position:sticky;top:0;background:#fff;display:flex;align-items:center;padding:14px 0 8px;font-size:17px;border-bottom:1px solid #dde4ea}.che-drawer .sp{flex:1}
+.che-drawer .hd button{border:1px solid #c7d2dc;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:15px;color:#122}
+.che-drawer p{color:#445;margin:10px 0}.che-drawer a{color:#0f4c81}.che-drawer input{width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #9fb0c0;border-radius:6px;font:14px system-ui,sans-serif;margin-bottom:8px}
+.che-nom{width:100%;max-width:100%;border-collapse:collapse;font-size:14px;table-layout:auto}.che-nom td,.che-nom th{white-space:normal!important;word-break:normal;overflow-wrap:anywhere}.che-nom th,.che-nom td{text-align:left;padding:5px 8px;border-bottom:1px solid #e3e8ee;vertical-align:top}.che-nom th{background:#f2f5f8;font-weight:600}
+.che-nom th:first-child{white-space:nowrap!important}.che-nom td:first-child{white-space:nowrap!important;font-family:"Times New Roman",Georgia,serif;font-size:15px}.che-nom td:last-child{white-space:nowrap!important}
+#che-nom{margin-top:28px}.che-nomnote{font-size:13px;color:#556}
+@media print{.che-drawer{display:none!important}.che-nomnote{display:none}}
 .che-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1001;background:#0f2133;color:#fff;padding:12px 18px;border-radius:10px;max-width:min(560px,92vw);font:15px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 `;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -327,13 +335,14 @@
     if (!bar) { bar = document.createElement('div'); bar.className = 'che-bar'; document.body.prepend(bar); }
     const st = DB.student, pre = rec(LAB, 'pre'), post = rec(LAB, 'post'), L = LABS[LAB];
     const pill = (lbl, r, passCheck) => r ? `<span class="pill ${passCheck ? (pct(r) >= S.passMark ? 'ok' : 'no') : ''}">${lbl} ${r.best} / ${r.total} (${Math.round(pct(r))} %)</span>` : `<span class="pill">${lbl} not taken</span>`;
-    bar.innerHTML = `<div class="in"><a href="${BASE}">← All labs</a>${MANUAL ? `<a href="../">← Back to the lab</a>` : `<a href="manual/" class="che-man${manualRead(LAB) ? '' : ' new'}">📘 Lab manual</a>`}<span>Unit ${L.unit} · Exercise ${exNo(LAB)} · ${esc(L.title)}</span><a href="${BASE}guide/students/" style="font-weight:500">Help</a><span class="sp"></span>
+    bar.innerHTML = `<div class="in"><a href="${BASE}">← All labs</a>${MANUAL ? `<a href="../">← Back to the lab</a>` : `<a href="manual/" class="che-man${manualRead(LAB) ? '' : ' new'}">📘 Lab manual</a>`}<span>Unit ${L.unit} · Exercise ${exNo(LAB)} · ${esc(L.title)}</span><button type="button" data-sym title="Symbols and units used in this exercise">Symbols</button><a href="${BASE}guide/students/" style="font-weight:500">Help</a><span class="sp"></span>
       ${isInstructor() ? '<span class="pill ok">Instructor preview: locks off</span>' : ''}${avail(LAB).close ? `<span class="pill">Closes ${esc(fmtWhen(avail(LAB).close))}</span>` : ''}
       ${['pre', 'post'].filter(k => tState(k) === 'run').map(k => `<span class="pill no">⏱ ${k === 'pre' ? 'Pre-lab' : 'Post-lab'} quiz <b data-che-clock="${k}">${fmtDur(tLeft(k))}</b> left</span>`).join('')}
       ${pill('Pre-lab', pre, true)}${pill('Post-lab', post, false)}
       ${st ? `<span>${esc(st.name)} · ${esc(st.id)}</span><button type="button" data-who>Change</button>` : ''}${st && storeOn() ? `<button type="button" data-sub${['ready', 'improved'].includes(subState(LAB, 'pre')) || ['ready', 'improved'].includes(subState(LAB, 'post')) ? ' style="background:#2e7d55;border-color:#3e9b6a"' : ''}>Submit to instructor</button>` : ''}</div>`;
     const sb = bar.querySelector('[data-sub]'); if (sb) sb.onclick = showSubmit;
     const w = bar.querySelector('[data-who]'); if (w) w.onclick = () => ensureStudent(true);
+    bar.querySelector('[data-sym]').onclick = () => document.querySelector('.che-drawer') ? document.querySelector('.che-drawer').remove() : showSymbols();
   }
 
   function lockOne(el, html) { lockEls(el, !!html, html); }
@@ -443,6 +452,108 @@
     document.head.appendChild(st);
   }
 
+
+  /* ---------- nomenclature: one symbol, one meaning, across every manual, rig and quiz ----------
+     [symbol (HTML), meaning, SI unit, labs it appears in ('*' = all)] */
+  const NOMEN = [
+    ['<i>A</i>', 'Cross-sectional or membrane area', 'm²', 'u2a u2b u3f u3l'],
+    ['<i>B</i>', 'Gap between the parallel plates', 'm', 'u1a'],
+    ['<i>c</i>', 'Concentration of solids (mass per volume of liquid or filtrate)', 'kg/m³', 'u2a u2b'],
+    ['<i>C</i>', 'Impeller clearance above the tank base', 'm', 'u4a u4b'],
+    ['<i>C</i><sub>d</sub>', 'Coefficient of discharge', '–', 'u3f'],
+    ['<i>C</i><sub>D</sub>', 'Drag coefficient', '–', 'u2c'],
+    ['<i>d</i>', 'Particle or ball diameter', 'm', 'u1b u2a u2c'],
+    ['<i>d</i><sub>v</sub>, <i>d</i><sub>St</sub>', 'Volume-equivalent and Stokes diameters', 'm', 'u2c'],
+    ['<i>D</i>', 'Diameter of a pipe, tube or impeller', 'm', 'u1b u3f u3l u3p u4a u4b'],
+    ['<i>D</i><sub>t</sub>', 'Tank diameter', 'm', 'u4a u4b'],
+    ['<i>E</i>(<i>t</i>)', 'Residence-time distribution', 's⁻¹', 'u2a'],
+    ['<i>E</i><sub>a</sub>', 'Activation energy for viscous flow', 'J/mol', 'u1b'],
+    ['<i>f</i>', 'Fanning friction factor', '–', 'u3l'],
+    ['<i>F</i><sub>D</sub>', 'Drag force', 'N', 'u1b u2c'],
+    ['<i>g</i>', 'Acceleration due to gravity (9.81, unless the exercise gives a local value)', 'm/s²', '*'],
+    ['<i>G</i>', 'Solids flux, <i>c u</i>', 'kg m⁻² s⁻¹', 'u2a'],
+    ['<i>h</i>', 'Height, depth or head of liquid (manometer and tapping readings)', 'm', 'u2a u3f u3l u3p'],
+    ['<i>h</i><sub>f</sub>, <i>h</i><sub>e</sub>, <i>h</i><sub>b</sub>', 'Head loss: friction, enlargement, bend', 'm', 'u3f u3l'],
+    ['<i>h</i><sub>fg</sub>', 'Latent heat (enthalpy) of vaporisation', 'J/kg', 'u3m'],
+    ['<i>H</i>', 'Liquid height in a tank or settling cylinder', 'm', 'u2a u4a u4b'],
+    ['<i>H</i><sub>m</sub>', 'Manometric (total) head of a pump', 'm', 'u3p'],
+    ['<i>i</i>', 'Hydraulic gradient, <i>h</i><sub>f</sub>/<i>L</i>', '–', 'u3l'],
+    ['<i>J</i>, <i>J</i><sub>w</sub>', 'Permeate flux; clean-water flux', 'm³ m⁻² s⁻¹', 'u2b'],
+    ['<i>K</i>', 'Consistency index (power-law fluid)', 'Pa·sⁿ', 'u1a u1c'],
+    ['<i>K</i><sub>e</sub>, <i>K</i><sub>b</sub>', 'Loss coefficients: enlargement, bend', '–', 'u3f'],
+    ['<i>K</i><sub>p</sub>', 'Laminar power constant, Np·Re', '–', 'u4a u4b'],
+    ['<i>L</i>', 'Length (test section, bob, distance between timing marks)', 'm', 'u1b u1c u3l'],
+    ['<i>m</i>', 'Mass', 'kg', 'u2c u3f'],
+    ['<i>n</i>', 'Power-law exponent (flow behaviour index; slope of log <i>h</i><sub>f</sub> against log <i>u</i>)', '–', 'u1a u1c u3l'],
+    ['<i>N</i>', 'Rotational speed', 'rev/s', 'u3p u4a u4b'],
+    ['<i>N</i><sub>s</sub>', 'Equivalent number of tanks in series', '–', 'u2a'],
+    ['Np', 'Power number, <i>P</i>/(ρ<i>N</i>³<i>D</i>⁵)', '–', 'u4a u4b'],
+    ['NPSH<sub>A</sub>', 'Net positive suction head available', 'm', 'u3p'],
+    ['<i>p</i>', 'Pressure (subscripts: abs, gauge, atm; 1 suction, 2 delivery)', 'Pa', 'u1a u3m u3p'],
+    ['<i>p</i><sub>v</sub>', 'Vapour pressure', 'Pa', 'u3p'],
+    ['Δ<i>p</i>', 'Pressure difference (transmembrane pressure in Exercise 2.2)', 'Pa', 'u2b u3p'],
+    ['<i>P</i>', 'Power (<i>P</i><sub>h</sub> hydraulic, <i>P</i><sub>SH</sub> shaft, <i>P</i><sub>i</sub> electrical input)', 'W', 'u3p u4a u4b'],
+    ['<i>q</i>', 'Flow rate per unit width', 'm²/s', 'u1a'],
+    ['<i>Q</i>', 'Volumetric flow rate', 'm³/s', 'u2a u3f u3l u3p'],
+    ['<i>R</i>', 'Universal gas constant, 8.314', 'J mol⁻¹ K⁻¹', 'u1b'],
+    ['<i>R</i><sub>i</sub>, <i>R</i><sub>o</sub>', 'Bob and cup radii', 'm', 'u1c'],
+    ['<i>R</i><sub>m</sub>, <i>R</i><sub>c</sub>', 'Membrane and cake resistances', 'm⁻¹', 'u2b'],
+    ['Re', 'Reynolds number: ρ<i>uD</i>/μ in a pipe, ρ<i>ND</i>²/μ for an impeller', '–', 'u3f u3l u3p u4a u4b'],
+    ['Re<sub>p</sub>', 'Particle Reynolds number, ρ<i>u</i><sub>t</sub><i>d</i>/μ', '–', 'u1b u2c'],
+    ['<i>s</i>', 'Cake compressibility', '–', 'u2b'],
+    ['<i>t</i>', 'Time', 's', '*'],
+    ['<i>t</i><sub>h</sub>', 'Hydraulic (nominal) residence time, <i>V</i>/<i>Q</i>', 's', 'u2a'],
+    ['<i>t</i><sub>m</sub>', 'Mean residence time from the tracer curve', 's', 'u2a'],
+    ['<i>T</i>', 'Temperature (K in equations, °C in tables)', 'K', 'u1b u2a u2b u2c u3l u3m u3p u4a u4b'],
+    ['<i>u</i>', 'Velocity (mean velocity in a pipe, or local velocity)', 'm/s', 'u1a u2a u3f u3l u3p'],
+    ['<i>u</i><sub>t</sub>', 'Terminal settling velocity', 'm/s', 'u1b u2a u2c'],
+    ['<i>u</i><sub>0</sub>', 'Overflow rate (surface loading), <i>Q</i>/<i>A</i>', 'm/s', 'u2a'],
+    ['<i>U</i>', 'Speed of the moving plate', 'm/s', 'u1a'],
+    ['<i>v</i>, <i>v</i><sub>f</sub>, <i>v</i><sub>g</sub>', 'Specific volume (of liquid, of vapour)', 'm³/kg', 'u3m'],
+    ['<i>V</i>', 'Volume', 'm³', 'u2a u2b u4a'],
+    ['<i>y</i>', 'Distance from the fixed plate', 'm', 'u1a'],
+    ['α', 'Specific cake resistance', 'm/kg', 'u2b'],
+    ['β', 'Ball-to-tube diameter ratio, <i>d</i>/<i>D</i>', '–', 'u1b'],
+    ['γ̇', 'Shear rate', 's⁻¹', 'u1a u1c'],
+    ['Γ', 'Torque (Γ<sub>dry</sub>: bearing friction torque)', 'N·m', 'u1c u4a u4b'],
+    ['η', 'Efficiency (settling efficiency; pump η<sub>o</sub> overall, η<sub>cm</sub> motor)', '–', 'u2a u3p'],
+    ['θ<sub>95</sub>', 'Mixing time to 95 % uniformity', 's', 'u4a u4b'],
+    ['λ', 'Darcy friction factor, 4<i>f</i>', '–', 'u3l'],
+    ['μ', 'Dynamic viscosity', 'Pa·s', '*'],
+    ['μ<sub>a</sub>', 'Apparent viscosity, τ/γ̇', 'Pa·s', 'u1a u1c'],
+    ['μ<sub>0</sub>', 'Pre-exponential factor in μ = μ<sub>0</sub> exp(<i>E</i><sub>a</sub>/<i>RT</i>)', 'Pa·s', 'u1b'],
+    ['ν', 'Kinematic viscosity, μ/ρ', 'm²/s', 'u1a u3l u3p'],
+    ['ρ', 'Density of the liquid', 'kg/m³', '*'],
+    ['ρ<sub>p</sub>', 'Density of the particle or ball', 'kg/m³', 'u1b u2a u2c'],
+    ['σ²', 'Variance of the residence-time distribution', 's²', 'u2a'],
+    ['τ', 'Shear stress (τ<sub>w</sub> at the wall, τ<sub>y</sub> yield stress)', 'Pa', 'u1a u1c'],
+    ['ψ', 'Sphericity', '–', 'u2c'],
+    ['Ω', 'Angular speed', 'rad/s', 'u1c']
+  ];
+  const nomenFor = lab => NOMEN.filter(r => r[3] === '*' || r[3].split(' ').includes(lab));
+  const nomenTable = rows => `<table class="che-nom"><thead><tr><th>Symbol</th><th>Meaning</th><th>SI unit</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>`;
+  function showSymbols(all) {
+    document.querySelectorAll('.che-drawer').forEach(d => d.remove());
+    const rows = all || !LAB ? NOMEN : nomenFor(LAB), d = document.createElement('aside');
+    d.className = 'che-drawer'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Nomenclature');
+    d.innerHTML = `<div class="hd"><b>Nomenclature</b><span class="sp"></span><button type="button" data-x aria-label="Close">✕</button></div>
+      <p>${LAB && !all ? `Symbols used in this exercise. <a href="#" data-all>Show every symbol in the course</a>` : `Every symbol used in the CHE2003 virtual labs. ${LAB ? '<a href="#" data-lab>Only this exercise</a>' : ''}`}. The same symbol means the same thing in every manual, rig and quiz.</p>
+      <input type="search" placeholder="Search symbols" aria-label="Search symbols">${nomenTable(rows)}`;
+    document.body.appendChild(d);
+    d.querySelector('[data-x]').onclick = () => d.remove();
+    const a = d.querySelector('[data-all]'); if (a) a.onclick = e => { e.preventDefault(); showSymbols(true); };
+    const b = d.querySelector('[data-lab]'); if (b) b.onclick = e => { e.preventDefault(); showSymbols(false); };
+    const q = d.querySelector('input'); q.oninput = () => { const v = q.value.trim().toLowerCase(); d.querySelectorAll('tbody tr').forEach(tr => tr.hidden = !!v && !tr.textContent.toLowerCase().includes(v)); };
+    document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { d.remove(); document.removeEventListener('keydown', k); } });
+  }
+  /* manual pages: the exercise's symbols, printed before the "I have read this manual" box */
+  function renderNomenclature() {
+    const box = document.getElementById('che-manual-confirm'); if (!box || document.getElementById('che-nom')) return;
+    const sec = document.createElement('section'); sec.id = 'che-nom';
+    sec.innerHTML = `<h2>Nomenclature</h2>${nomenTable(nomenFor(LAB))}<p class="che-nomnote">The same symbols are used in every CHE2003 virtual lab. Open <b>Symbols</b> in the top bar at any time, including during a quiz.</p>`;
+    box.parentNode.insertBefore(sec, box);
+  }
+
   /* ---------- Previous / Next at the bottom of every lab page ----------
      The steps are the page's own tabs (manual, pre-lab, rig, ..., post-lab), in order. */
   function steps() {
@@ -485,7 +596,7 @@
   }
 
   window.CHE = { settings: S, site: SITE, hubOn, signIn, checkClass, refreshClass, classInfo: () => (DB.cls && DB.student && DB.cls.code === DB.student.cls ? DB.cls : null), LABS, UNITS, LAB_IDS, exNo, avail, fmtWhen, manualRead, student, setStudent, signOut, score, rec, pct, prePassed, isLocked, isInstructor,
-    storeOn, outbox, flush, submit, quizMinutes: k => Math.round(tLimit(k) / 60000), fmtDur, subState, subMark, showSubmit, ensureStudent, toast, esc, BASE,
+    storeOn, outbox, flush, submit, showSymbols, NOMEN, quizMinutes: k => Math.round(tLimit(k) / 60000), fmtDur, subState, subMark, showSubmit, ensureStudent, toast, esc, BASE,
     showCheckValues: () => !!S.showCheckValues || isInstructor(), all: () => DB };
 
   /* installable app: offline copies of every page (see sw.js) */
@@ -496,7 +607,7 @@
   if (LAB) {
     injectCSS();
     const boot = () => { renderBar(); renderSteps(); window.addEventListener('hashchange', () => setTimeout(renderSteps, 0)); const b = blocked(); document.addEventListener('che:class', afterClass); refreshClass();
-      if (b) { blockedNow = true; blockPage(b); flush(false); return; } applyLocks(); syncLabId(); ensureStudent(); flush(false); if (MANUAL) { renderManualEnd(); document.addEventListener('che:student', renderManualEnd); }
+      if (b) { blockedNow = true; blockPage(b); flush(false); return; } applyLocks(); syncLabId(); ensureStudent(); flush(false); if (MANUAL) { renderNomenclature(); renderManualEnd(); document.addEventListener('che:student', renderManualEnd); }
       /* labs redraw parts of locked sections; keep new content inert while locked */
       timerCSS(); setTimeout(tick, 0); /* runs after the lab's own script; a quiz whose time ran out while away is marked now */
       setInterval(() => { tick(); if (MANUAL || blockedNow) return; if ([...document.querySelectorAll(lockSel())].some(el => el.classList.contains('che-locked') && el.querySelector(':scope>:not(.che-lock):not([inert])'))) applyLocks(); }, 1000); };

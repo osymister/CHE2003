@@ -28,7 +28,7 @@
 
 <h2>Theory</h2>
 <h3>Venturi and orifice meters</h3>
-<p>Between the inlet (area <i>A</i><sub>1</sub>) and the throat or orifice (area <i>A</i><sub>2</sub>), continuity gives <i>V</i><sub>2</sub>/<i>V</i><sub>1</sub> = <i>A</i><sub>1</sub>/<i>A</i><sub>2</sub>, so the velocity rises and the static head falls. Applying Bernoulli's equation between the two sections and allowing for losses with a coefficient of discharge <i>C</i><sub>d</sub>:</p>
+<p>Between the inlet (area <i>A</i><sub>1</sub>) and the throat or orifice (area <i>A</i><sub>2</sub>), continuity gives <i>u</i><sub>2</sub>/<i>u</i><sub>1</sub> = <i>A</i><sub>1</sub>/<i>A</i><sub>2</sub>, so the velocity rises and the static head falls. Applying Bernoulli's equation between the two sections and allowing for losses with a coefficient of discharge <i>C</i><sub>d</sub>:</p>
 <div class="eq"><i>Q</i> = <i>C</i><sub>d</sub> <i>A</i><sub>2</sub> <span style="font-size:1.2em">√</span><span style="border-top:1px solid">2<i>g</i>Δ<i>h</i> / (1 − (<i>A</i><sub>2</sub>/<i>A</i><sub>1</sub>)²)</span>, &nbsp; Δ<i>h</i> = <i>h</i><sub>1</sub> − <i>h</i><sub>2</sub> <span class="n">(1)</span></div>
 <p>The flow is therefore proportional to the <b>square root</b> of the manometer differential: doubling the flow quadruples Δ<i>h</i>. It follows that a fractional error in Δ<i>h</i> gives only half that fractional error in <i>Q</i>. A manometer differential Δ<i>h</i> of water corresponds to a pressure difference Δ<i>p</i> = ρ<i>g</i>Δ<i>h</i>.</p>
 <p>A plot of the actual <i>Q</i> against √Δ<i>h</i> is a straight line through the origin, with slope <i>C</i><sub>d</sub><i>A</i><sub>2</sub>√(2<i>g</i>/(1 − (<i>A</i><sub>2</sub>/<i>A</i><sub>1</sub>)²)), from which <i>C</i><sub>d</sub> is found. The actual flow is measured with the weigh tank, <i>Q</i> = <i>m</i>/(ρ<i>t</i>). <i>C</i><sub>d</sub> cannot physically exceed 1; a value above 1 points to an error in reading Δ<i>h</i> or in timing.</p>
@@ -36,10 +36,10 @@
 <h3>Rotameter</h3>
 <p>The rotameter is a vertical tapered tube in which a cone-shaped float rises until the annular gap around it is wide enough to pass the flow. The pressure difference across the float then balances its weight, and this pressure difference is nearly constant (a <b>variable-area</b> meter). Because the annular area grows almost in proportion to float height in a linearly tapered tube, the calibration of flow against float position is close to a straight line.</p>
 <h3>Losses in fittings</h3>
-<p>Head losses are written as multiples of the inlet velocity head, where <i>V</i><sub>1</sub> is the velocity in the 25.4 mm inlet:</p>
-<div class="eq"><i>h</i><sub>e</sub> = <i>K</i><sub>e</sub> <i>V</i><sub>1</sub>²/2<i>g</i>, &nbsp;&nbsp; <i>h</i><sub>b</sub> = <i>K</i><sub>b</sub> <i>V</i><sub>1</sub>²/2<i>g</i> <span class="n">(2)</span></div>
-<p>In turbulent flow losses scale with the velocity head, so the loss coefficient <i>K</i> stays nearly constant with flow. Where the cross-section changes the manometer difference is not the head loss. Across the gradual enlargement the velocity falls, so the static head rises (<i>h</i><sub>4</sub> &gt; <i>h</i><sub>3</sub>) even though energy is lost: apply Bernoulli to find the ideal rise (<i>V</i><sub>3</sub>² − <i>V</i><sub>4</sub>²)/2<i>g</i>, and take the head loss as the ideal rise minus the measured rise.</p>
-<p>The flow regime is described by Re = <i>V</i><sub>1</sub><i>D</i><sub>1</sub>/ν. Flow in this apparatus is turbulent (Re well above 4000) except at the very lowest flows.</p>
+<p>Head losses are written as multiples of the inlet velocity head, where <i>u</i><sub>1</sub> is the velocity in the 25.4 mm inlet:</p>
+<div class="eq"><i>h</i><sub>e</sub> = <i>K</i><sub>e</sub> <i>u</i><sub>1</sub>²/2<i>g</i>, &nbsp;&nbsp; <i>h</i><sub>b</sub> = <i>K</i><sub>b</sub> <i>u</i><sub>1</sub>²/2<i>g</i> <span class="n">(2)</span></div>
+<p>In turbulent flow losses scale with the velocity head, so the loss coefficient <i>K</i> stays nearly constant with flow. Where the cross-section changes the manometer difference is not the head loss. Across the gradual enlargement the velocity falls, so the static head rises (<i>h</i><sub>4</sub> &gt; <i>h</i><sub>3</sub>) even though energy is lost: apply Bernoulli to find the ideal rise (<i>u</i><sub>3</sub>² − <i>u</i><sub>4</sub>²)/2<i>g</i>, and take the head loss as the ideal rise minus the measured rise.</p>
+<p>The flow regime is described by Re = <i>u</i><sub>1</sub><i>D</i><sub>1</sub>/ν. Flow in this apparatus is turbulent (Re well above 4000) except at the very lowest flows.</p>
 
 <h2>Apparatus</h2>
 <p>Flow measuring apparatus (TecQuipment H10) on a hydraulic bench (H1) with weigh tank.</p>

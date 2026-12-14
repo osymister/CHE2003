@@ -129,7 +129,7 @@ footer{border-top:1px solid var(--line)}
 </div>
 </div>
 <div class="ctl">
-<div id="tankrow"><label>Tank</label><div class="seg" id="tankseg"><button type="button" data-t="A" aria-pressed="true">Tank A, T = 0.20 m</button><button type="button" data-t="B" aria-pressed="false">Tank B, T = 0.45 m</button></div></div>
+<div id="tankrow"><label>Tank</label><div class="seg" id="tankseg"><button type="button" data-t="A" aria-pressed="true">Tank A, D<sub>t</sub> = 0.20 m</button><button type="button" data-t="B" aria-pressed="false">Tank B, D<sub>t</sub> = 0.45 m</button></div></div>
 <div><label for="imp">Impeller</label><select id="imp"></select></div>
 <div id="baffrow"><label>Baffles</label><div class="seg" id="baffseg"><button type="button" data-b="1" aria-pressed="true">4 baffles fitted</button><button type="button" data-b="0" aria-pressed="false">Unbaffled</button></div></div>
 <div><label for="fl">Test fluid</label><select id="fl"></select></div>
@@ -206,7 +206,7 @@ footer{border-top:1px solid var(--line)}
 </div>
 <div class="card">
 <h3>Reduce the data</h3>
-<p style="margin:0">P = 2πN(τ − τ<sub>dry</sub>), Np = P/(ρN³D⁵), Re = ρND²/μ, with N in rev/s. Plot Np against Re on log–log axes and compare with the published curves in Coulson and Richardson Vol. 1A.</p>
+<p style="margin:0">P = 2πN(Γ − Γ<sub>dry</sub>), Np = P/(ρN³D⁵), Re = ρND²/μ, with N in rev/s. Plot Np against Re on log–log axes and compare with the published curves in Coulson and Richardson Vol. 1A.</p>
 </div>
 </div>
 </template>
@@ -250,7 +250,7 @@ footer{border-top:1px solid var(--line)}
 </ol></div>
 <div class="card"><h3>Error analysis</h3>
 <ol class="steps">
-<li>Propagate uncertainty in τ, N and D into Np.</li>
+<li>Propagate uncertainty in Γ, N and D into Np.</li>
 <li>Comment on friction torque at low speed and on run-to-run scatter in θ<sub>95</sub>.</li>
 <li>Note that the lab fluid batch may differ from handbook properties.</li>
 </ol></div>
@@ -262,10 +262,10 @@ footer{border-top:1px solid var(--line)}
 <ul>
 <li>Power number: Np = K<sub>p</sub>/Re + Np<sub>T</sub>(1 − e<sup>−Re/Re*</sup>), with Rushton Np<sub>T</sub> = 5.0, K<sub>p</sub> = 70; 45° pitched-blade Np<sub>T</sub> = 1.27, K<sub>p</sub> = 50; marine propeller Np<sub>T</sub> = 0.35, K<sub>p</sub> = 40. This is a smooth fit to the usual curves, not an exact reproduction.</li>
 <li>Unbaffled tanks: above Re = 300, Np falls as (300/Re)<sup>0.25</sup> (floor 0.2 Np). Vortex depth is estimated from tip speed; when it reaches the impeller, power falls by 30 % and noise rises.</li>
-<li>Mixing time: Grenville correlation. Turbulent Nθ<sub>95</sub> = 5.2 Np<sup>−1/3</sup>(T/D)²; transitional Nθ<sub>95</sub> = 33 500 Np<sup>−2/3</sup>Re<sup>−1</sup>(T/D)², switching at Re = 6370 Np<sup>−1/3</sup>. It is extrapolated below Re = 200. Unbaffled turbulent mixing time is multiplied by 3 (an assumption).</li>
+<li>Mixing time: Grenville correlation. Turbulent Nθ<sub>95</sub> = 5.2 Np<sup>−1/3</sup>(D<sub>t</sub>/D)²; transitional Nθ<sub>95</sub> = 33 500 Np<sup>−2/3</sup>Re<sup>−1</sup>(D<sub>t</sub>/D)², switching at Re = 6370 Np<sup>−1/3</sup>. It is extrapolated below Re = 200. Unbaffled turbulent mixing time is multiplied by 3 (an assumption).</li>
 <li>Noise: speed ±0.4 %; torque ±1.5 % plus ±0.0015 N·m; bearing friction 0.008, 0.012 and 0.025 N·m for Tanks A, lab tank and B (±8 %); θ<sub>95</sub> varies ±8 % run to run; probe noise ±0.6 % of the step.</li>
 <li>Each browser gets its own fluid batch, with viscosity within about ±3 % of handbook values, so students' answers differ slightly.</li>
-<li>Geometry: H = T, D = T/3, C = T/3, baffle width T/10, all tanks.</li>
+<li>Geometry: H = D<sub>t</sub>, D = D<sub>t</sub>/3, C = D<sub>t</sub>/3, baffle width D<sub>t</sub>/10, all tanks.</li>
 </ul>
 </div>
 </details>
@@ -326,7 +326,7 @@ function syncCtl(){const st=cur();if(view==='scaleup')st.baff=1;const t=TK[st.ta
  for(const b of document.querySelectorAll('#tankseg button'))b.setAttribute('aria-pressed',b.dataset.t===st.tank);
  for(const b of document.querySelectorAll('#baffseg button'))b.setAttribute('aria-pressed',b.dataset.b==String(st.baff));
  $('#nr').max=$('#nn').max=t.max;$('#nr').value=$('#nn').value=st.N;$('#maxn').textContent=`Motor limit for ${t.n}: ${t.max} rpm.`;
- const g=geom(st.tank);$('#geo').innerHTML=[['Diameter T',g.T],['Liquid height H',g.H],['Impeller D',g.D],['Clearance C',g.C],['Baffle width',st.baff?g.B:null]].map(([a,b])=>`<dt>${a}</dt><dd>${b==null?'none':f3(b,4)+' m'}</dd>`).join('');
+ const g=geom(st.tank);$('#geo').innerHTML=[['Diameter Dₜ',g.T],['Liquid height H',g.H],['Impeller D',g.D],['Clearance C',g.C],['Baffle width',st.baff?g.B:null]].map(([a,b])=>`<dt>${a}</dt><dd>${b==null?'none':f3(b,4)+' m'}</dd>`).join('');
  const f=FL[st.fl];$('#prop').innerHTML=`<dt>Density ρ</dt><dd>${f.rho} kg/m³</dd><dt>Viscosity μ</dt><dd>${sig(f.mu,3)} Pa·s</dd>`;
  for(const id of ['#imp','#fl','#nr','#nn','#bRead','#bMix','#bDry'])$(id).disabled=busy;
  for(const b of document.querySelectorAll('.seg button'))b.disabled=busy;
@@ -462,7 +462,7 @@ function draw(st,dt){const c=cx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,
  drawImp(c,st.imp,xm,yi,R,g.D*s);
  // labels
  c.fillStyle='#c9d3ee';c.font='13px "Red Hat Text",sans-serif';c.textAlign='left';
- c.textAlign='center';c.fillText(`${TK[st.tank].n}, T = ${g.T.toFixed(2)} m`,xm,yb+20);
+ c.textAlign='center';c.fillText(`${TK[st.tank].n}, Dₜ = ${g.T.toFixed(2)} m`,xm,yb+20);
  c.textAlign='left';c.fillText(`${IMP[st.imp].ax?'Axial':'Radial'} flow${!st.baff&&Re>300?', swirling':''}`,14,22);c.fillText(`Drawn to scale (${Tmax===0.45?'Tank B':'0.30 m'} frame)`,14,40);
  if(Re<100){c.textAlign='center';c.fillStyle='#ffd0dd';c.fillText('Laminar: flow confined near the impeller',xm,ys+18)}}
 function drawImp(c,type,x,y,R,D){const blades=type==='rt'?6:type==='pbt'?4:3;const arr=[];for(let k=0;k<blades;k++){const a=ang+k*2*PI/blades;arr.push({a,z:Math.sin(a)})}arr.sort((p,q)=>p.z-q.z);

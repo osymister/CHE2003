@@ -24,23 +24,23 @@
 
 <h2>Theory</h2>
 <p>A centrifugal pump turns shaft work into a rise in the energy of the liquid. Applying the mechanical energy balance across the pump, the head it delivers is the rise in pressure head plus the rise in velocity and elevation heads. On this bench the suction and delivery pipes are close in size and the gauges are referred to the pump centre-line, so the <b>manometric head</b> is taken from the pressure rise alone:</p>
-<div class="eq"><i>H</i><sub>m</sub> = <span class="frac"><span><i>P</i><sub>2</sub> − <i>P</i><sub>1</sub></span><span>ρ<i>g</i></span></span> = <span class="frac"><span>Δ<i>P</i></span><span>ρ<i>g</i></span></span> <span class="n">(1)</span></div>
-<p>The delivery gauge sits 0.780 m above the pump centre-line, so it reads ρ<i>g</i> × 0.78 m ≈ <b>0.076 bar</b> less than the pressure at the centre-line. This is added to the measured pressure rise. A suction gauge reading below atmospheric is negative and must be subtracted with its sign: for <i>P</i><sub>1</sub> = −0.10 bar and <i>P</i><sub>2</sub> = 1.379 bar, Δ<i>P</i> = 1.379 + 0.076 + 0.10 = 1.555 bar.</p>
+<div class="eq"><i>H</i><sub>m</sub> = <span class="frac"><span><i>p</i><sub>2</sub> − <i>p</i><sub>1</sub></span><span>ρ<i>g</i></span></span> = <span class="frac"><span>Δ<i>p</i></span><span>ρ<i>g</i></span></span> <span class="n">(1)</span></div>
+<p>The delivery gauge sits 0.780 m above the pump centre-line, so it reads ρ<i>g</i> × 0.78 m ≈ <b>0.076 bar</b> less than the pressure at the centre-line. This is added to the measured pressure rise. A suction gauge reading below atmospheric is negative and must be subtracted with its sign: for <i>p</i><sub>1</sub> = −0.10 bar and <i>p</i><sub>2</sub> = 1.379 bar, Δ<i>p</i> = 1.379 + 0.076 + 0.10 = 1.555 bar.</p>
 <p>The power given to the water (hydraulic power) and the overall efficiency are</p>
-<div class="eq"><i>W</i><sub>h</sub> = ρ<i>gH</i><sub>m</sub><i>Q</i> = Δ<i>P</i> · <i>Q</i> <span class="n">(2)</span></div>
-<div class="eq"><i>W</i><sub>SH</sub> = η<sub>cm</sub> <i>W</i><sub>i</sub>, &nbsp;&nbsp; η<sub>o</sub> = <span class="frac"><span><i>W</i><sub>h</sub></span><span><i>W</i><sub>SH</sub></span></span> <span class="n">(3)</span></div>
-<p>Here <i>W</i><sub>i</sub> is the electrical power measured by the wattmeter and η<sub>cm</sub> = 0.85 is the combined electrical-conversion and mechanical efficiency of the close-coupled motor (an assumed value).</p>
+<div class="eq"><i>P</i><sub>h</sub> = ρ<i>gH</i><sub>m</sub><i>Q</i> = Δ<i>p</i> · <i>Q</i> <span class="n">(2)</span></div>
+<div class="eq"><i>P</i><sub>SH</sub> = η<sub>cm</sub> <i>P</i><sub>i</sub>, &nbsp;&nbsp; η<sub>o</sub> = <span class="frac"><span><i>P</i><sub>h</sub></span><span><i>P</i><sub>SH</sub></span></span> <span class="n">(3)</span></div>
+<p>Here <i>P</i><sub>i</sub> is the electrical power measured by the wattmeter and η<sub>cm</sub> = 0.85 is the combined electrical-conversion and mechanical efficiency of the close-coupled motor (an assumed value).</p>
 <h3>Pump characteristic</h3>
 <p>With the regulating valve fully closed the pump gives its <b>shut-off head</b>: maximum head, zero flow and its lowest power draw, because the impeller only churns the liquid. As the flow rises at fixed speed the head falls, slowly at first and then more steeply (roughly <i>H</i> = <i>a</i> + <i>bQ</i> − <i>cQ</i>²). The hydraulic power is zero at shut-off and rises with <i>Q</i>, levelling off at the highest flows as <i>H</i><sub>m</sub> falls. The efficiency passes through a maximum, the <b>best efficiency point</b> (BEP). Small pumps have large relative losses (leakage past the impeller, disc friction, hydraulic losses), so peak overall efficiencies of 35 to 40 % are normal.</p>
 <p>Because the head changes little with flow near shut-off, the first half of the pressure range covers most of the flow range. Readings are therefore concentrated there (60 to 70 % of them) so that they are spread more evenly in <i>Q</i>.</p>
 <h3>Affinity laws</h3>
 <p>For one pump at different speeds <i>N</i>, or geometrically similar pumps of impeller diameter <i>D</i>, corresponding points of equal efficiency are related by</p>
-<div class="eq"><i>Q</i> ∝ <i>ND</i>³, &nbsp;&nbsp; <i>H</i> ∝ <i>N</i>²<i>D</i>², &nbsp;&nbsp; <i>W</i> ∝ <i>N</i>³<i>D</i>⁵ <span class="n">(4)</span></div>
+<div class="eq"><i>Q</i> ∝ <i>ND</i>³, &nbsp;&nbsp; <i>H</i> ∝ <i>N</i>²<i>D</i>², &nbsp;&nbsp; <i>P</i> ∝ <i>N</i>³<i>D</i>⁵ <span class="n">(4)</span></div>
 <p>For example, raising the speed from 60 to 80 rps multiplies flow by 1.33, head by 1.78 and power by 2.37. The laws are exact only for perfect similarity: Reynolds-number effects and fixed mechanical losses mean that real efficiencies change slightly with speed.</p>
 <h3>Cavitation and NPSH</h3>
 <p>A pump cavitates when the pressure at the impeller eye falls to the vapour pressure of the liquid. Vapour bubbles form there and collapse violently further along the blade, causing noise, loss of head and damage. The margin above vapour pressure at the pump inlet is the <b>net positive suction head available</b></p>
-<div class="eq">NPSH<sub>A</sub> = <span class="frac"><span><i>P</i><sub>1,abs</sub> − <i>P</i><sub>v</sub></span><span>ρ<i>g</i></span></span> + <span class="frac"><span><i>v</i><sub>1</sub>²</span><span>2<i>g</i></span></span> <span class="n">(5)</span></div>
-<p>As <i>Q</i> increases, <i>P</i><sub>1</sub> falls (roughly with <i>Q</i>²) faster than the velocity head rises, so NPSH<sub>A</sub> decreases. It must exceed the NPSH the pump requires, which rises with flow and speed.</p>
+<div class="eq">NPSH<sub>A</sub> = <span class="frac"><span><i>p</i><sub>1,abs</sub> − <i>p</i><sub>v</sub></span><span>ρ<i>g</i></span></span> + <span class="frac"><span><i>u</i><sub>1</sub>²</span><span>2<i>g</i></span></span> <span class="n">(5)</span></div>
+<p>As <i>Q</i> increases, <i>p</i><sub>1</sub> falls (roughly with <i>Q</i>²) faster than the velocity head rises, so NPSH<sub>A</sub> decreases. It must exceed the NPSH the pump requires, which rises with flow and speed.</p>
 
 <h2>Apparatus</h2>
 <div class="spec">
@@ -48,7 +48,7 @@
  <span>Flow control</span><span>bench regulating valve; in-line rotameter (m³/h)</span>
  <span>Weir channel</span><span>V-notch with scale (L/min) and stilling basket; a coarse indication only, since <i>Q</i> ∝ <i>h</i><sup>2.5</sup> and the level ripples</span>
  <span>Volumetric tank</span><span>stepped: 10 L tower, 35 L upper portion, sight glass, ball dump valve</span>
- <span>Instruments</span><span>suction gauge <i>P</i><sub>1</sub> (bar), delivery gauge <i>P</i><sub>2</sub> (psi; 1 psi = 0.068 948 bar), wattmeter, thermometer, stopwatch</span>
+ <span>Instruments</span><span>suction gauge <i>p</i><sub>1</sub> (bar), delivery gauge <i>p</i><sub>2</sub> (psi; 1 psi = 0.068 948 bar), wattmeter, thermometer, stopwatch</span>
  <span>Delivery gauge height</span><span>0.780 m above pump centre-line (+0.076 bar)</span>
  <span>Suction pipe bore</span><span>0.021 m</span>
  <span>Motor efficiency η<sub>cm</sub></span><span>0.85 (assumed)</span>
@@ -59,7 +59,7 @@
 <ol>
  <li>Check that the wattmeter is connected to the pump under test, that the pump inlet valve is fully open, and that the sump is filled to within 20 to 50 mm of the top. Place the stilling basket in the left-hand end of the weir channel and connect the bench supply hose to it.</li>
  <li>Make sure the bench regulating valve is closed. Set the speed control knob to about mid-range and switch on.</li>
- <li>Set the pump speed to <b>60 rps</b> with the regulating valve fully closed. Record <i>P</i><sub>1</sub>, <i>P</i><sub>2</sub>, the power input and the speed. This is the shut-off reading.</li>
+ <li>Set the pump speed to <b>60 rps</b> with the regulating valve fully closed. Record <i>p</i><sub>1</sub>, <i>p</i><sub>2</sub>, the power input and the speed. This is the shut-off reading.</li>
  <li>Open the regulating valve gradually to fully open, correct the speed back to 60 rps, and read the pressures again. The difference between the two delivery readings is the range Δ<i>p</i> you will cover.</li>
  <li>Partly re-open the valve so that the delivery pressure is about 10 % of Δ<i>p</i> below the shut-off value. Correct the speed, then record every reading, including the flow rate by timing a volume in the measuring tank (close the ball valve, time the rise, then open it again) and by the rotameter and V-notch. Collect a large volume: the reaction-time error is a fixed fraction of a second, so a longer timing reduces its relative effect.</li>
  <li>The motor slows (slips) as the load rises. After every valve change, trim the speed control so the display reads the test speed again before taking readings.</li>
@@ -70,15 +70,15 @@
 <h2>Treatment of Results</h2>
 <ol class="alpha">
  <li data-l="a">Add 0.076 bar to the measured pressure rise, then find <i>H</i><sub>m</sub> from equation (1).</li>
- <li data-l="b">Find <i>W</i><sub>h</sub> from equation (2).</li>
- <li data-l="c">Find <i>W</i><sub>SH</sub> and η<sub>o</sub> from equation (3), and comment on η<sub>o</sub>.</li>
+ <li data-l="b">Find <i>P</i><sub>h</sub> from equation (2).</li>
+ <li data-l="c">Find <i>P</i><sub>SH</sub> and η<sub>o</sub> from equation (3), and comment on η<sub>o</sub>.</li>
  <li data-l="d">Plot <i>H</i><sub>m</sub> against <i>Q</i> for all three speeds on one set of axes.</li>
- <li data-l="e">For each speed, plot <i>H</i><sub>m</sub>, <i>W</i><sub>h</sub> and η<sub>o</sub> against <i>Q</i> on one base with three vertical scales.</li>
+ <li data-l="e">For each speed, plot <i>H</i><sub>m</sub>, <i>P</i><sub>h</sub> and η<sub>o</sub> against <i>Q</i> on one base with three vertical scales.</li>
  <li data-l="f">Use the affinity laws to scale the best efficiency point between speeds, predict the effect of a larger impeller, and find NPSH<sub>A</sub> across the flow range.</li>
 </ol>
 
 <h2>Properties of Water</h2>
-<table><thead><tr><th>T (°C)</th><th>ρ (kg/m³)</th><th>μ (10⁻³ Pa·s)</th><th>ν (10⁻⁶ m²/s)</th><th><i>P</i><sub>v</sub> (Pa)</th></tr></thead><tbody>
+<table><thead><tr><th>T (°C)</th><th>ρ (kg/m³)</th><th>μ (10⁻³ Pa·s)</th><th>ν (10⁻⁶ m²/s)</th><th><i>p</i><sub>v</sub> (Pa)</th></tr></thead><tbody>
 <tr><td>0</td><td>999.9</td><td>1.792</td><td>1.792</td><td>588</td></tr>
 <tr><td>5</td><td>1000.0</td><td>1.519</td><td>1.519</td><td>882</td></tr>
 <tr><td>10</td><td>999.7</td><td>1.308</td><td>1.308</td><td>1176</td></tr>

@@ -159,10 +159,10 @@ footer{color:var(--mute);font-size:14px}
     <label class="f"><span>K, consistency (Pa·sⁿ)</span><input id="s-K" type="number" step="any" min="1e-5"></label>
     <label class="f"><span>n, flow index</span><input id="s-n" type="number" step="0.01" min="0.2" max="2"></label>
     <label class="f"><span>Density ρ (kg/m³)</span><input id="s-r" type="number" step="1" min="500"></label>
-    <label class="f"><span>Gap h (mm)</span><input id="s-h" type="number" step="0.5" min="1" max="50" value="10"></label>
+    <label class="f"><span>Gap B (mm)</span><input id="s-h" type="number" step="0.5" min="1" max="50" value="10"></label>
     <label class="f"><span>Top plate speed U (m/s)</span><input id="s-U" type="number" step="0.01" min="0" max="1" value="0.05"></label>
     <label class="f"><span>Pressure gradient −dp/dx (Pa/m)</span><input id="s-G" type="number" step="10" min="0" max="50000" value="0"></label>
-    <label class="f full"><span>Probe height y/h = <output id="s-yo">0.50</output></span><input id="s-y" type="range" min="0.05" max="0.95" step="0.05" value="0.5"></label>
+    <label class="f full"><span>Probe height y/B = <output id="s-yo">0.50</output></span><input id="s-y" type="range" min="0.05" max="0.95" step="0.05" value="0.5"></label>
     <label class="f"><span>Playback</span><select id="s-sp"><option value="0.25">Slow</option><option value="1" selected>Normal</option><option value="4">Fast</option></select></label>
    </div>
    <div class="row" style="margin-top:12px"><button class="go" id="s-run">Start</button><button id="s-reset">Reset</button><button id="s-rec">Record reading</button></div>
@@ -174,10 +174,10 @@ footer{color:var(--mute);font-size:14px}
  <div class="row" style="margin-top:8px"><button data-copy="sim">Copy data</button><button data-dl="sim">Download CSV</button><button data-clr="sim">Clear table</button></div>
  <details open><summary>Exercises and what goes in your report</summary>
   <ol>
-   <li><b>Newton's law.</b> Choose Glycerol, set −dp/dx = 0 and run to steady state at five plate speeds from 0.01 to 0.2 m/s. Record the top-wall shear stress each time. Plot τ<sub>w</sub> against U/h and get μ from the slope. Compare with the input value.</li>
-   <li><b>Momentum diffusion.</b> With water and then glycerol, start from rest, pause at several times and record the probe velocity at y/h = 0.5. Repeat for gaps of 5 and 10 mm. Plot u/U against t·ν/h² and show the curves collapse. Explain the role of kinematic viscosity ν = μ/ρ as a momentum diffusivity.</li>
+   <li><b>Newton's law.</b> Choose Glycerol, set −dp/dx = 0 and run to steady state at five plate speeds from 0.01 to 0.2 m/s. Record the top-wall shear stress each time. Plot τ<sub>w</sub> against U/B and get μ from the slope. Compare with the input value.</li>
+   <li><b>Momentum diffusion.</b> With water and then glycerol, start from rest, pause at several times and record the probe velocity at y/B = 0.5. Repeat for gaps of 5 and 10 mm. Plot u/U against t·ν/B² and show the curves collapse. Explain the role of kinematic viscosity ν = μ/ρ as a momentum diffusivity.</li>
    <li><b>Generalized Newtonian fluid.</b> Set U = 0 and use 1% CMC. Run to steady state at four or more pressure gradients and record the flow rate q. Plot log q against log(−dp/dx); the slope is 1/n. Compare the profile shape with glycerol and explain the flattening.</li>
-   <li>Discuss where Newton's law of viscosity fails and how τ = η(γ̇)γ̇ generalizes it.</li>
+   <li>Discuss where Newton's law of viscosity fails and how τ = μ<sub>a</sub>(γ̇)γ̇ generalizes it.</li>
   </ol>
  </details>
 </div></section>
@@ -221,8 +221,8 @@ footer{color:var(--mute);font-size:14px}
   <ol>
    <li>Pick a ball that takes 5 to 60 s to fall between the marks. Do at least three drops per condition.</li>
    <li>Measure viscosity for at least four glycerol concentrations at 25 °C, then for one concentration at four temperatures.</li>
-   <li>For each condition: mean time, terminal velocity v = 0.200 m / t, then Stokes' law μ = d²g(ρ<sub>s</sub> − ρ)/(18v).</li>
-   <li>Apply the Faxén wall correction: μ = μ<sub>Stokes</sub> · (1 − 2.104λ + 2.09λ³ − 0.95λ⁵), with λ = d/D and D = 40 mm.</li>
+   <li>For each condition: mean time, terminal velocity u<sub>t</sub> = 0.200 m / t, then Stokes' law μ = d²g(ρ<sub>p</sub> − ρ)/(18u<sub>t</sub>).</li>
+   <li>Apply the Faxén wall correction: μ = μ<sub>Stokes</sub> · (1 − 2.104β + 2.09β³ − 0.95β⁵), with β = d/D and D = 40 mm.</li>
    <li>Check the particle Reynolds number Re = ρvd/μ is below about 0.5. Discuss any runs where it is not.</li>
    <li>Plot μ against glycerol %, and ln μ against 1/T. Report an activation energy from the slope.</li>
    <li>Give uncertainty from your repeat timings and the ±0.1 °C temperature reading.</li>
@@ -258,8 +258,8 @@ footer{color:var(--mute);font-size:14px}
  <details open><summary>Procedure and what goes in your report</summary>
   <ol>
    <li>For each sample at 25 °C, record torque over the full speed range. Skip readings that are over range or below 0.25 mN·m.</li>
-   <li>Convert each reading: shear stress at the bob τ = T/(2πR<sub>i</sub>²L); angular speed Ω = 2π·rpm/60; shear rate at the bob (Newtonian, narrow gap) γ̇ = 2ΩR<sub>o</sub>²/(R<sub>o</sub>² − R<sub>i</sub>²).</li>
-   <li>Plot the flow curves τ against γ̇ and apparent viscosity η = τ/γ̇ against γ̇, on log scales.</li>
+   <li>Convert each reading: shear stress at the bob τ = Γ/(2πR<sub>i</sub>²L); angular speed Ω = 2π·rpm/60; shear rate at the bob (Newtonian, narrow gap) γ̇ = 2ΩR<sub>o</sub>²/(R<sub>o</sub>² − R<sub>i</sub>²).</li>
+   <li>Plot the flow curves τ against γ̇ and apparent viscosity μ<sub>a</sub> = τ/γ̇ against γ̇, on log scales.</li>
    <li>Classify each sample: Newtonian, shear-thinning, shear-thickening, Bingham or Herschel-Bulkley. Fit the model and report τ<sub>y</sub>, K and n.</li>
    <li>Repeat one non-Newtonian sample at three temperatures and show how K changes.</li>
    <li>Discuss the error in the narrow-gap shear rate for non-Newtonian samples, and how the Krieger correction would change it.</li>
@@ -320,7 +320,7 @@ function plot(svg,o){const W=svg.clientWidth;if(!W)return;const H=svg.clientHeig
 
 /* ---------- tables, copy, csv ---------- */
 const COLS={
- sim:[['t','Time t (s)'],['fl','Fluid'],['h','Gap h (mm)'],['U','U (m/s)'],['G','−dp/dx (Pa/m)'],['yh','Probe y/h'],['u','Probe u (m/s)'],['tb','τ bottom wall (Pa)'],['tt','τ top wall (Pa)'],['q','Flow q per width (m²/s)']],
+ sim:[['t','Time t (s)'],['fl','Fluid'],['h','Gap B (mm)'],['U','U (m/s)'],['G','−dp/dx (Pa/m)'],['yh','Probe y/B'],['u','Probe u (m/s)'],['tb','τ bottom wall (Pa)'],['tt','τ top wall (Pa)'],['q','Flow q per width (m²/s)']],
  visc:[['i','Drop'],['w','Glycerol (mass %)'],['Ts','Bath set (°C)'],['T','Thermometer (°C)'],['rho','Fluid density (kg/m³)'],['ball','Ball'],['d','d nominal (mm)'],['rs','Ball density (kg/m³)'],['t','Time A to B (s)'],['how','Timing']],
  rheo:[['i','Reading'],['s','Sample'],['Ts','Set (°C)'],['T','Sample (°C)'],['rpm','Speed (rpm)'],['tq','Torque (mN·m)'],['fl','Flag']]};
 function table(k){const c=COLS[k],rows=st[k];$('#'+k[0]+'-tab').innerHTML=`<thead><tr>${c.map(x=>`<th>${x[1]}</th>`).join('')}</tr></thead><tbody>`+
@@ -356,7 +356,7 @@ function wall(){const p=sim.p,u=sim.u,dy=p.h/(N-1),gm=0.02*gcOf(p);const gb=(-3*
 function probe(){const yh=+$('#s-y').value,x=yh*(N-1),j=Math.min(N-2,Math.floor(x)),f=x-j;return sim.u[j]*(1-f)+sim.u[j+1]*f}
 function readS(){const p=sim.p,w=wall(),tc=tcOf(p);
  $('#s-read').innerHTML=[['Time t',fmt(sim.t,3)+' s'],['t / t<sub>c</sub>',fmt(sim.t/tc,3)],['Probe u',fmt(probe(),4)+' m/s'],['Top wall τ',fmt(w.tt,4)+' Pa'],['Bottom wall τ',fmt(w.tb,4)+' Pa'],['Flow q',fmt(w.q,4)+' m²/s']]
-  .map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')+`<p class="note" style="grid-column:1/-1;margin:0">t<sub>c</sub> = ρh²/η = ${fmt(tc,3)} s is the momentum diffusion time. ${sim.steady?'<b>Steady state reached.</b>':''}</p>`}
+  .map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')+`<p class="note" style="grid-column:1/-1;margin:0">t<sub>c</sub> = ρB²/μ<sub>a</sub> = ${fmt(tc,3)} s is the momentum diffusion time. ${sim.steady?'<b>Steady state reached.</b>':''}</p>`}
 function drawS(){const p=sim.p,h=p.h*1000,ys=[...Array(N)].map((_,j)=>j/(N-1)*h),xm=Math.max(p.U+uPmax(p),1e-9)*1000*1.1;
  const ser=sim.ghost.map(g=>({p:[...g].map((u,j)=>[u*1000,ys[j]]),c:'var(--data)',line:1,w:1.5,op:0.35}));
  if(p.G===0)ser.push({p:[[0,0],[p.U*1000,h]],c:'var(--ink)',line:1,dash:1,w:1.5});
@@ -485,19 +485,19 @@ $('#x-b').onclick=()=>{const ty=+$('#x-ty').value||0,K=+$('#x-K').value,n=+$('#x
 const QZ={pre:[
  ["Newton's law of viscosity states that the shear stress τ<sub>yx</sub> is proportional to",["the velocity gradient du/dy", "the absolute velocity u", "the pressure gradient", "the fluid density"],0,"τ<sub>yx</sub> = −μ du/dy (equation 1). The constant of proportionality is the dynamic viscosity."],
  ["Kinematic viscosity ν = μ/ρ acts as",["a mass flow rate", "a momentum diffusivity, in m²/s", "a shear rate, in s⁻¹", "a pressure, in Pa"],1,"ν has units of m²/s and sets how fast momentum diffuses through the fluid, as in equation (2)."],
- ["In start-up flow between plates, the only time scale in the problem is",["h/U", "ν/h²", "h²/ν", "μ/ρ"],2,"Equation (2) contains only ν and the gap h, so time scales with h²/ν and u/U depends only on tν/h²."],
- ["If the gap between the plates is doubled, the time to reach steady flow becomes",["twice as long", "the same", "half as long", "four times longer"],3,"The time scale is h²/ν, so doubling h multiplies it by 4."],
- ["Glycerol (ν ≈ 1.1 × 10⁻³ m²/s) and water (ν ≈ 1.0 × 10⁻⁶ m²/s) are started from rest in the same gap. Which reaches steady Couette flow first?",["Glycerol", "Water", "Both together", "Neither ever reaches steady flow"],0,"Glycerol has about 1000 times the momentum diffusivity, so tν/h² reaches 0.5 about 1000 times sooner."],
- ["At steady state in plane Couette flow (no pressure gradient), the wall shear stress is",["μh/U", "μU/h", "U/(μh)", "μU²/h"],1,"The profile is linear, u = Uy/h, so τ<sub>w</sub> = μU/h (equation 3)."],
- ["A power-law fluid has a flow behaviour index n = 0.6. It is",["shear-thickening (dilatant)", "Newtonian", "shear-thinning (pseudoplastic)", "a Bingham plastic"],2,"For n &lt; 1 the apparent viscosity η = Kγ̇<sup>n−1</sup> falls as the shear rate rises."],
+ ["In start-up flow between plates, the only time scale in the problem is",["B/U", "ν/B²", "B²/ν", "μ/ρ"],2,"Equation (2) contains only ν and the gap B, so time scales with B²/ν and u/U depends only on tν/B²."],
+ ["If the gap between the plates is doubled, the time to reach steady flow becomes",["twice as long", "the same", "half as long", "four times longer"],3,"The time scale is B²/ν, so doubling B multiplies it by 4."],
+ ["Glycerol (ν ≈ 1.1 × 10⁻³ m²/s) and water (ν ≈ 1.0 × 10⁻⁶ m²/s) are started from rest in the same gap. Which reaches steady Couette flow first?",["Glycerol", "Water", "Both together", "Neither ever reaches steady flow"],0,"Glycerol has about 1000 times the momentum diffusivity, so tν/B² reaches 0.5 about 1000 times sooner."],
+ ["At steady state in plane Couette flow (no pressure gradient), the wall shear stress is",["μB/U", "μU/B", "U/(μB)", "μU²/B"],1,"The profile is linear, u = Uy/B, so τ<sub>w</sub> = μU/B (equation 3)."],
+ ["A power-law fluid has a flow behaviour index n = 0.6. It is",["shear-thickening (dilatant)", "Newtonian", "shear-thinning (pseudoplastic)", "a Bingham plastic"],2,"For n &lt; 1 the apparent viscosity μ<sub>a</sub> = Kγ̇<sup>n−1</sup> falls as the shear rate rises."],
  ["For pressure-driven flow of a power-law fluid between fixed plates, a log–log plot of q against −dp/dx has a slope of",["n", "1", "2", "1/n"],3,"Equation (6): q ∝ (−dp/dx)<sup>1/n</sup>."]],
 post:[
- ["Your Part A plot of τ<sub>w</sub> against U/h is a straight line through the origin. Its slope is",["the kinematic viscosity ν", "the dynamic viscosity μ", "the gap h", "the density ρ"],1,"From equation (3), τ<sub>w</sub> = μ(U/h)."],
- ["A wall shear stress of 14.1 Pa is read with U = 0.10 m/s and h = 10 mm. The viscosity is",["0.141 Pa·s", "14.1 Pa·s", "1.41 Pa·s", "0.0141 Pa·s"],2,"μ = τ<sub>w</sub>h/U = 14.1 × 0.010 / 0.10 = 1.41 Pa·s, the value for glycerol at 20 °C."],
- ["When you plot u/U against tν/h² for water and glycerol at both gaps, the curves",["stay four separate curves", "are all straight lines", "cross at tν/h² = 1", "collapse onto one curve"],3,"u/U depends only on tν/h² and the probe position, so the four start-up runs fall on one curve."],
+ ["Your Part A plot of τ<sub>w</sub> against U/B is a straight line through the origin. Its slope is",["the kinematic viscosity ν", "the dynamic viscosity μ", "the gap B", "the density ρ"],1,"From equation (3), τ<sub>w</sub> = μ(U/B)."],
+ ["A wall shear stress of 14.1 Pa is read with U = 0.10 m/s and B = 10 mm. The viscosity is",["0.141 Pa·s", "14.1 Pa·s", "1.41 Pa·s", "0.0141 Pa·s"],2,"μ = τ<sub>w</sub>B/U = 14.1 × 0.010 / 0.10 = 1.41 Pa·s, the value for glycerol at 20 °C."],
+ ["When you plot u/U against tν/B² for water and glycerol at both gaps, the curves",["stay four separate curves", "are all straight lines", "cross at tν/B² = 1", "collapse onto one curve"],3,"u/U depends only on tν/B² and the probe position, so the four start-up runs fall on one curve."],
  ["Your log q against log(−dp/dx) for CMC has a slope of 1.6. The flow index n is about",["0.62", "1.6", "2.6", "0.38"],0,"The slope is 1/n, so n = 1/1.6 ≈ 0.62."],
  ["Compared with glycerol under the same conditions, the steady velocity profile of CMC between fixed plates is",["exactly parabolic", "flatter than a parabola", "more sharply peaked", "linear"],1,"Its viscosity is low near the walls (high shear) and high near the centre, so the profile flattens towards plug flow."],
- ["Newton's law of viscosity fails when",["the fluid is a gas", "the flow is steady", "the viscosity depends on the shear rate", "the plates are far apart"],2,"Non-Newtonian liquids have an apparent viscosity that depends on γ̇, which τ = η(γ̇)γ̇ allows for."]]};
+ ["Newton's law of viscosity fails when",["the fluid is a gas", "the flow is steady", "the viscosity depends on the shear rate", "the plates are far apart"],2,"Non-Newtonian liquids have an apparent viscosity that depends on γ̇, which τ = μₐ(γ̇)γ̇ allows for."]]};
 function quiz(k){const qs=QZ[k],ans=st.quiz[k],g=st.graded[k];let sc=0;
  const h=qs.map((q,i)=>{const ord=order(k,i,q[1].length),a=ans[i];if(g&&a===q[2])sc++;
   return `<div class="q ${g?'graded':''}"><p>${i+1}. ${q[0]}</p>${ord.map(j=>`<label><input type="radio" name="${k}${i}" value="${j}" ${a===j?'checked':''} ${g?'disabled':''}><span>${q[1][j]}${g&&j===q[2]?' <span class="right">correct answer</span>':''}${g&&a===j&&j!==q[2]?' <span class="wrong">your answer</span>':''}</span></label>`).join('')}<div class="why">${q[3]}</div></div>`}).join('');

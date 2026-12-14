@@ -24,22 +24,22 @@
 
 <h2>Theory</h2>
 <h3>Batch settling</h3>
-<p>A <b>concentrated, flocculated</b> suspension settles as one mass. A sharp interface, the <b>sludge line</b>, forms between clear liquid and the slurry and falls at a constant rate at first. When the interface reaches the compression zone it slows and the sludge consolidates to its final height. This is <b>zone settling</b>. The initial settling rate <i>v</i> is the slope of the straight part of the interface height–time curve, and the solids flux is</p>
-<div class="eq"><i>G</i> = <i>C v</i> <span class="n">(1)</span></div>
+<p>A <b>concentrated, flocculated</b> suspension settles as one mass. A sharp interface, the <b>sludge line</b>, forms between clear liquid and the slurry and falls at a constant rate at first. When the interface reaches the compression zone it slows and the sludge consolidates to its final height. This is <b>zone settling</b>. The initial settling rate <i>u</i> is the slope of the straight part of the interface height–time curve, and the solids flux is</p>
+<div class="eq"><i>G</i> = <i>c u</i> <span class="n">(1)</span></div>
 <p>A <b>dilute</b> suspension of discrete particles settles <b>selectively</b>: each particle falls at its own velocity and no sharp interface forms. A particle of diameter <i>d</i> that obeys Stokes' law settles at</p>
-<div class="eq"><i>v</i><sub>s</sub> = <span class="frac"><span><i>g d</i>² (ρ<sub>p</sub> − ρ)</span><span>18 μ</span></span> <span class="n">(2)</span></div>
-<p>If a sample is taken at depth <i>h</i> after time <i>t</i>, every particle with <i>v</i><sub>s</sub> &gt; <i>h</i>/<i>t</i> has fallen past the sampling point. The ratio of the concentration at the pipette to the starting concentration is therefore the mass fraction of particles finer than the Stokes diameter that settles at <i>h</i>/<i>t</i>.</p>
+<div class="eq"><i>u</i><sub>t</sub> = <span class="frac"><span><i>g d</i>² (ρ<sub>p</sub> − ρ)</span><span>18 μ</span></span> <span class="n">(2)</span></div>
+<p>If a sample is taken at depth <i>h</i> after time <i>t</i>, every particle with <i>u</i><sub>t</sub> &gt; <i>h</i>/<i>t</i> has fallen past the sampling point. The ratio of the concentration at the pipette to the starting concentration is therefore the mass fraction of particles finer than the Stokes diameter that settles at <i>h</i>/<i>t</i>.</p>
 <h3>Residence time distribution</h3>
 <p>The nominal residence time of a tank of volume <i>V</i> fed at volumetric flow <i>Q</i> is</p>
-<div class="eq">τ = <span class="frac"><span><i>V</i></span><span><i>Q</i></span></span> <span class="n">(3)</span></div>
+<div class="eq">t<sub>h</sub> = <span class="frac"><span><i>V</i></span><span><i>Q</i></span></span> <span class="n">(3)</span></div>
 <p>A pulse of salt tracer is added at the inlet and the outlet conductivity is logged. After subtracting the background, the conductivity <i>c</i>(<i>t</i>) gives the exit age distribution</p>
 <div class="eq"><i>E</i>(<i>t</i>) = <span class="frac"><span><i>c</i>(<i>t</i>)</span><span>∫ <i>c</i> d<i>t</i></span></span>, &nbsp;&nbsp; <i>t</i><sub>m</sub> = ∫ <i>t E</i>(<i>t</i>) d<i>t</i> <span class="n">(4)</span></div>
-<p>In an ideal plug-flow tank all fluid stays exactly τ. In a real tank some fluid <b>short-circuits</b> straight to the outlet and part of the volume is <b>dead</b> (stagnant). A mean residence time <i>t</i><sub>m</sub> shorter than τ shows dead volume: the active fraction is <i>t</i><sub>m</sub>/τ. Early tracer appearance shows short-circuiting. The <b>Morrill dispersion index</b> <i>t</i><sub>90</sub>/<i>t</i><sub>10</sub> (times by which 90 % and 10 % of the tracer has left) is 1 for plug flow and about 22 for a fully mixed tank. The spread of the curve can also be expressed as an equivalent number of tanks in series, <i>N</i> = <i>t</i><sub>m</sub>²/σ².</p>
+<p>In an ideal plug-flow tank all fluid stays exactly t<sub>h</sub>. In a real tank some fluid <b>short-circuits</b> straight to the outlet and part of the volume is <b>dead</b> (stagnant). A mean residence time <i>t</i><sub>m</sub> shorter than t<sub>h</sub> shows dead volume: the active fraction is <i>t</i><sub>m</sub>/t<sub>h</sub>. Early tracer appearance shows short-circuiting. The <b>Morrill dispersion index</b> <i>t</i><sub>90</sub>/<i>t</i><sub>10</sub> (times by which 90 % and 10 % of the tracer has left) is 1 for plug flow and about 22 for a fully mixed tank. The spread of the curve can also be expressed as an equivalent number of tanks in series, <i>N</i><sub>s</sub> = <i>t</i><sub>m</sub>²/σ².</p>
 <h3>Ideal settling tank (Hazen)</h3>
 <p>In an ideal rectangular tank of plan area <i>A</i>, a particle entering at the surface reaches the floor before the outlet if its settling velocity is at least the <b>overflow rate</b> (surface loading)</p>
-<div class="eq"><i>v</i><sub>0</sub> = <span class="frac"><span><i>Q</i></span><span><i>A</i></span></span> <span class="n">(5)</span></div>
-<p>Particles with <i>v</i><sub>s</sub> &lt; <i>v</i><sub>0</sub> are removed in the fraction <i>v</i><sub>s</sub>/<i>v</i><sub>0</sub>. Tank depth drops out. The measured efficiency is</p>
-<div class="eq">η = <span class="frac"><span><i>C</i><sub>in</sub> − <i>C</i><sub>out</sub></span><span><i>C</i><sub>in</sub></span></span> <span class="n">(6)</span></div>
+<div class="eq"><i>u</i><sub>0</sub> = <span class="frac"><span><i>Q</i></span><span><i>A</i></span></span> <span class="n">(5)</span></div>
+<p>Particles with <i>u</i><sub>t</sub> &lt; <i>u</i><sub>0</sub> are removed in the fraction <i>u</i><sub>t</sub>/<i>u</i><sub>0</sub>. Tank depth drops out. The measured efficiency is</p>
+<div class="eq">η = <span class="frac"><span><i>c</i><sub>in</sub> − <i>c</i><sub>out</sub></span><span><i>c</i><sub>in</sub></span></span> <span class="n">(6)</span></div>
 <p>Short-circuiting and dead zones cut the real residence time of much of the flow, so a real tank removes less than Hazen predicts. An <b>inlet baffle</b> breaks the inlet jet and spreads the flow over the full cross-section, which reduces both.</p>
 
 <h2>Apparatus</h2>
@@ -60,13 +60,13 @@
 <h3>Part B, tracer study</h3>
 <p>Set the flow and run the tank until it is steady. Note the background conductivity. Add the NaCl pulse at the inlet and log the outlet conductivity every 30 s (or 1 min) for at least three nominal residence times. Repeat without and with the inlet baffle, and at a second flow rate.</p>
 <h3>Part C, settling efficiency</h3>
-<p>Feed the silica suspension at a known solids concentration. Run for 3τ so the tank is at steady state, then take inlet and outlet samples, filter, dry and weigh them. Do this with and without the baffle at two or more flows.</p>
+<p>Feed the silica suspension at a known solids concentration. Run for 3t<sub>h</sub> so the tank is at steady state, then take inlet and outlet samples, filter, dry and weigh them. Do this with and without the baffle at two or more flows.</p>
 
 <h2>Treatment of Results</h2>
 <ol class="alpha">
- <li data-l="a">Plot interface height against time for each slurry. Find the initial settling rate and plot the solids flux <i>Cv</i> against <i>C</i>.</li>
- <li data-l="b">From the pipette data plot % finer against the Stokes diameter from equation (2) with <i>v</i><sub>s</sub> = <i>h</i>/<i>t</i>.</li>
- <li data-l="c">For each tracer run calculate τ, <i>E</i>(<i>t</i>), <i>t</i><sub>m</sub>, the active volume fraction, the Morrill index and <i>N</i>. Compare runs with and without the baffle.</li>
+ <li data-l="a">Plot interface height against time for each slurry. Find the initial settling rate and plot the solids flux <i>cu</i> against <i>c</i>.</li>
+ <li data-l="b">From the pipette data plot % finer against the Stokes diameter from equation (2) with <i>u</i><sub>t</sub> = <i>h</i>/<i>t</i>.</li>
+ <li data-l="c">For each tracer run calculate t<sub>h</sub>, <i>E</i>(<i>t</i>), <i>t</i><sub>m</sub>, the active volume fraction, the Morrill index and <i>N</i><sub>s</sub>. Compare runs with and without the baffle.</li>
  <li data-l="d">Calculate the settling efficiency (6) for each run and compare it with the ideal Hazen efficiency at the same overflow rate (5). Use your tracer results to explain the difference.</li>
 </ol>
 

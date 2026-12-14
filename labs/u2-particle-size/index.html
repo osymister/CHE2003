@@ -170,7 +170,7 @@ textarea{width:100%;min-height:120px;font:13px "IBM Plex Mono",monospace;backgro
     <div class="f"><label for="st_m">NaCl pulse, g</label><input id="st_m" type="number" min="2" max="30" step="1" value="10"></div>
     <div class="f"><label for="st_dt">Reading every</label><select id="st_dt"><option value="30">30 s</option><option value="60" selected>1 min</option><option value="120">2 min</option></select></div>
    </div>
-   <div data-for="tracer" class="f"><label for="st_dur">Record for, multiples of τ <output id="st_duro"></output></label>
+   <div data-for="tracer" class="f"><label for="st_dur">Record for, multiples of t<sub>h</sub> <output id="st_duro"></output></label>
     <input id="st_dur" type="range" min="1.5" max="4" step="0.5" value="3"></div>
    <div data-for="eff" class="row2">
     <div class="f"><label for="se_c">Feed solids, g/L</label><input id="se_c" type="number" min="0.2" max="3" step="0.1" value="1.0"></div>
@@ -213,8 +213,8 @@ textarea{width:100%;min-height:120px;font:13px "IBM Plex Mono",monospace;backgro
  <div class="out" id="filOut"></div>
  <details><summary>What your report should cover (outcomes 2.5 to 2.8)</summary>
   <ul>
-   <li>Clean water flux for each membrane and the membrane resistance R<sub>m</sub> = ΔP/(μJ).</li>
-   <li>Normal flow: plot t/V against V, get the specific cake resistance α from the slope (μαc/2A²ΔP) and R<sub>m</sub> from the intercept. Repeat at two pressures and comment on cake compressibility.</li>
+   <li>Clean water flux for each membrane and the membrane resistance R<sub>m</sub> = Δp/(μJ).</li>
+   <li>Normal flow: plot t/V against V, get the specific cake resistance α from the slope (μαc/2A²Δp) and R<sub>m</sub> from the intercept. Repeat at two pressures and comment on cake compressibility.</li>
    <li>Flux (L m⁻² h⁻¹) against time for normal and crossflow at the same pressure and feed. Explain the difference (outcome 2.6).</li>
    <li>Crossflow: flux against TMP at two crossflow velocities. Find where flux stops rising with pressure.</li>
    <li>Recovery = V<sub>permeate</sub>/V<sub>feed</sub> and concentration factor = V<sub>feed</sub>/V<sub>retentate</sub> for each run; rejection from turbidity (outcome 2.8).</li>
@@ -246,8 +246,8 @@ textarea{width:100%;min-height:120px;font:13px "IBM Plex Mono",monospace;backgro
   <ul>
    <li>Terminal velocity u<sub>t</sub> = 0.600 m / mean time, with its uncertainty from the spread of the drops.</li>
    <li>Volume-equivalent diameter d<sub>v</sub> = (6m/πρ<sub>p</sub>)<sup>1/3</sup> from the particle mass. For spheres, compare with the caliper diameter.</li>
-   <li>Particle Reynolds number Re = ρu<sub>t</sub>d<sub>v</sub>/μ and drag coefficient C<sub>D</sub> = 4gd<sub>v</sub>(ρ<sub>p</sub>−ρ)/(3ρu<sub>t</sub>²). Plot your points on the standard C<sub>D</sub> against Re curve (log-log) and name the regime of each.</li>
-   <li>Stokes diameter d<sub>St</sub> = √(18μu<sub>t</sub>/g(ρ<sub>p</sub>−ρ)) where Re is small, and free-falling diameter (the sphere of the same density with the same u<sub>t</sub>) elsewhere. Compare with d<sub>v</sub> and relate the gap to sphericity ψ.</li>
+   <li>Particle Reynolds number Re<sub>p</sub> = ρu<sub>t</sub>d<sub>v</sub>/μ and drag coefficient C<sub>D</sub> = 4gd<sub>v</sub>(ρ<sub>p</sub>−ρ)/(3ρu<sub>t</sub>²). Plot your points on the standard C<sub>D</sub> against Re<sub>p</sub> curve (log-log) and name the regime of each.</li>
+   <li>Stokes diameter d<sub>St</sub> = √(18μu<sub>t</sub>/g(ρ<sub>p</sub>−ρ)) where Re<sub>p</sub> is small, and free-falling diameter (the sphere of the same density with the same u<sub>t</sub>) elsewhere. Compare with d<sub>v</sub> and relate the gap to sphericity ψ.</li>
    <li>Discuss errors: hand timing on short fall times, wall effect (d/D), temperature drift of glycerol viscosity, whether terminal velocity was reached before the first mark.</li>
   </ul>
  </details>
@@ -259,11 +259,11 @@ textarea{width:100%;min-height:120px;font:13px "IBM Plex Mono",monospace;backgro
  <p class="lede">How the simulator makes its data, so you can judge whether results are sensible. Every run adds random measurement noise. Hidden rig properties (cake resistance, dead volume, settling constants) shift slightly with the lab group code, so each group gets its own data set but the same code always gives the same rig.</p>
  <details open><summary>Models used</summary>
   <ul>
-   <li><b>Zone (sludge-line) settling:</b> Vesilind velocity v = v₀e^(−kC) with a short flocculation lag, constant-rate fall to a critical height, then exponential compression to the final sludge height.</li>
-   <li><b>Selective settling and pipette sampling:</b> lognormal silica flour (d₅₀ about 22 µm, σ<sub>g</sub> about 2.0, ρ = 2650 kg/m³), Stokes' law. The fraction left at 200 mm depth is the mass fraction with v<sub>s</sub> &lt; h/t.</li>
-   <li><b>Tank hydraulics:</b> 800 × 200 × 250 mm tank (40 L). Residence time distribution is a short-circuit stream plus a delayed tanks-in-series main stream, with stagnant (dead) volume. No baffle: about 20% short circuit, 30% dead volume, N ≈ 2.5. Baffle: about 5% short circuit, 13% dead volume, N ≈ 5. Short-circuiting grows with flow rate. Conductivity = background + 1850 µS/cm per g/L NaCl.</li>
-   <li><b>Settling efficiency:</b> each fluid element with residence time t removes particles with v<sub>s</sub>t ≥ H, integrated over the tank's own RTD and the feed size distribution, so the efficiency follows from the tracer result. Ideal Hazen removal is shown in the check for comparison.</li>
-   <li><b>Filtration:</b> resistances in series, J = ΔP/μ(R<sub>m</sub> + R<sub>c</sub> + R<sub>p</sub>). Compressible cake α = α₀ΔP^0.45. Crossflow deposition stops at a film-theory limiting flux k<sub>m</sub>ln(c<sub>g</sub>/c<sub>b</sub>) with k<sub>m</sub> ∝ u^0.8. Passage of fines through the membrane falls as the cake builds.</li>
+   <li><b>Zone (sludge-line) settling:</b> Vesilind velocity u = u₀e^(−kc) with a short flocculation lag, constant-rate fall to a critical height, then exponential compression to the final sludge height.</li>
+   <li><b>Selective settling and pipette sampling:</b> lognormal silica flour (d₅₀ about 22 µm, σ<sub>g</sub> about 2.0, ρ = 2650 kg/m³), Stokes' law. The fraction left at 200 mm depth is the mass fraction with u<sub>t</sub> &lt; h/t.</li>
+   <li><b>Tank hydraulics:</b> 800 × 200 × 250 mm tank (40 L). Residence time distribution is a short-circuit stream plus a delayed tanks-in-series main stream, with stagnant (dead) volume. No baffle: about 20% short circuit, 30% dead volume, N<sub>s</sub> ≈ 2.5. Baffle: about 5% short circuit, 13% dead volume, N<sub>s</sub> ≈ 5. Short-circuiting grows with flow rate. Conductivity = background + 1850 µS/cm per g/L NaCl.</li>
+   <li><b>Settling efficiency:</b> each fluid element with residence time t removes particles with u<sub>t</sub>t ≥ H, integrated over the tank's own RTD and the feed size distribution, so the efficiency follows from the tracer result. Ideal Hazen removal is shown in the check for comparison.</li>
+   <li><b>Filtration:</b> resistances in series, J = Δp/μ(R<sub>m</sub> + R<sub>c</sub> + R<sub>p</sub>). Compressible cake α = α₀Δp^0.45. Crossflow deposition stops at a film-theory limiting flux k<sub>m</sub>ln(c<sub>g</sub>/c<sub>b</sub>) with k<sub>m</sub> ∝ u^0.8. Passage of fines through the membrane falls as the cake builds.</li>
    <li><b>Falling particles:</b> Haider and Levenspiel (1989) drag correlation with sphericity, a wall-effect factor, ±0.08 s hand-timing error and small particle-to-particle variation.</li>
   </ul>
  </details>
@@ -418,8 +418,8 @@ function sedUI(){
  $('#sb_co').textContent=$('#sb_c').value;
  const Q=+$('#st_q').value;
  $('#sedHint').textContent=sedExp==='batch'?(t==='zone'?'Read the height of the sludge line (interface) against time.':'No sharp interface forms. A 10 mL pipette sample is taken 200 mm below the surface at set times and dried.')
-  :sedExp==='tracer'?`Theoretical residence time τ = V/Q = ${fx(TK.V/Q,1)} min. The salt pulse goes in at the inlet at t = 0 and the probe logs outlet conductivity.`
-  :`Overflow rate Q/A = ${fx(Q/60000/A_TANK*1000,3)} mm/s. Samples are taken after the tank has run for 3τ (${fx(3*TK.V/Q,0)} min) so it is at steady state.`;
+  :sedExp==='tracer'?`Theoretical residence time tₕ = V/Q = ${fx(TK.V/Q,1)} min. The salt pulse goes in at the inlet at t = 0 and the probe logs outlet conductivity.`
+  :`Overflow rate Q/A = ${fx(Q/60000/A_TANK*1000,3)} mm/s. Samples are taken after the tank has run for 3tₕ (${fx(3*TK.V/Q,0)} min) so it is at steady state.`;
  const p=sedPanels[sedExp];if(p)p.render();
  for(const k in sedPanels)if(sedPanels[k])sedPanels[k].el.hidden=k!==sedExp;
  drawSed(sedExp,null,0);
@@ -439,8 +439,8 @@ function simBatch(type,C0,dur){
   const times=[];for(let t=0;t<=dur*60+1e-6;t+=t<600?30:60)times.push(t);
   const rows=times.map(t=>[fx(t/60,1),t===0?H0:Math.round(H(t)+0.8*nrm())]);
   const lin=times.filter(t=>t>lag&&t<tc).map(t=>t);
-  const check=`<table><tbody><tr><td>Hindered settling velocity (model)</td><td>${fx(vh,3)} mm/s</td></tr><tr><td>Critical height, time</td><td>${fx(Hc,0)} mm at ${fx(tc/60,1)} min</td></tr><tr><td>Final sludge height</td><td>${fx(Hi,0)} mm</td></tr><tr><td>Solids flux C·v</td><td>${fx(C0*vh*3.6,1)} kg m⁻² h⁻¹</td></tr></tbody></table><p class="note">${lin.length<3?'Few points in the constant-rate zone: use shorter intervals or lower concentration.':''}</p>`;
-  return{label:`CaCO₃ ${C0} g/L`,given:[`Flocculated CaCO₃ slurry, C₀ = ${C0} g/L, 1 L cylinder, initial height H₀ = 350 mm, water 25 °C`,`Interface height read by eye from the cylinder scale (±1 mm)`],
+  const check=`<table><tbody><tr><td>Hindered settling velocity (model)</td><td>${fx(vh,3)} mm/s</td></tr><tr><td>Critical height, time</td><td>${fx(Hc,0)} mm at ${fx(tc/60,1)} min</td></tr><tr><td>Final sludge height</td><td>${fx(Hi,0)} mm</td></tr><tr><td>Solids flux c·u</td><td>${fx(C0*vh*3.6,1)} kg m⁻² h⁻¹</td></tr></tbody></table><p class="note">${lin.length<3?'Few points in the constant-rate zone: use shorter intervals or lower concentration.':''}</p>`;
+  return{label:`CaCO₃ ${C0} g/L`,given:[`Flocculated CaCO₃ slurry, c₀ = ${C0} g/L, 1 L cylinder, initial height H₀ = 350 mm, water 25 °C`,`Interface height read by eye from the cylinder scale (±1 mm)`],
    cols:['t (min)','Interface height (mm)'],rows,check,anim:{type,H,dur:dur*60,H0}};
  }
  const {d50,sg}=psdClasses();const h=0.2;
@@ -448,7 +448,7 @@ function simBatch(type,C0,dur){
  const frac=t=>lncdf(dStokes(h/(t*60)),d50,sg);
  const rows=sched.map(t=>{const m=C0*10*frac(t)*(1+0.02*nrm())+0.15*nrm();return[fx(t,1),fx(Math.max(0,m),1),fx(Math.max(0,m)/10,3)]});
  const check=`<table><thead><tr><th>t (min)</th><th>d<sub>St</sub> (µm)</th><th>% finer (model)</th></tr></thead><tbody>${sched.map(t=>`<tr><td>${t}</td><td>${fx(dStokes(h/(t*60))*1e6,1)}</td><td>${fx(100*frac(t),1)}</td></tr>`).join('')}</tbody></table><p class="note">d<sub>St</sub> = √(18μh/(gΔρt)), h = 0.200 m, μ = ${sig(MU25,3)} Pa·s, ρ<sub>p</sub> = 2650 kg/m³. Model d₅₀ for this group = ${fx(d50*1e6,1)} µm.</p>`;
- return{label:`Silica ${C0} g/L`,given:[`Silica flour (ρ = 2650 kg/m³) dilute suspension, C₀ = ${C0} g/L, cylinder height 350 mm, water 25 °C (ρ = ${fx(RHO25,1)} kg/m³, μ = ${sig(MU25,3)} Pa·s)`,`10 mL pipette samples withdrawn 200 mm below the surface, dried and weighed`],
+ return{label:`Silica ${C0} g/L`,given:[`Silica flour (ρ = 2650 kg/m³) dilute suspension, c₀ = ${C0} g/L, cylinder height 350 mm, water 25 °C (ρ = ${fx(RHO25,1)} kg/m³, μ = ${sig(MU25,3)} Pa·s)`,`10 mL pipette samples withdrawn 200 mm below the surface, dried and weighed`],
   cols:['t (min)','Dry solids in 10 mL (mg)','Concentration (g/L)'],rows,check,anim:{type,frac,dur:dur*60,d50,sg}};
 }
 function simTracer(Q,baf,M,dt,mult){
@@ -476,7 +476,7 @@ function simEff(Q,baf,C,Vs){
  const ci=rows.slice(0,3).reduce((a,w)=>a+(w[4]-w[3]),0)/3/(Vs/1000),co=rows.slice(3).reduce((a,w)=>a+(w[4]-w[3]),0)/3/(Vs/1000);
  const check=`<table><tbody>${[['Mean inlet solids',fx(ci,3)+' g/L'],['Mean outlet solids',fx(co,3)+' g/L'],['Measured efficiency (Cᵢₙ − Cₒᵤₜ)/Cᵢₙ',fx(100*(ci-co)/ci,1)+' %'],['Overflow rate v₀ = Q/A',fx(v0*1000,3)+' mm/s'],['Cut size, Stokes d at v₀',fx(dStokes(v0)*1e6,1)+' µm'],['Ideal (Hazen) efficiency',fx(100*haz,1)+' %'],['Model efficiency with this tank’s RTD',fx(100*eta,1)+' %']].map(w=>`<tr><td>${w[0]}</td><td>${w[1]}</td></tr>`).join('')}</tbody></table>`;
  const finer=[5,10,15,20,30,40,60,80].map(d=>`${d} µm: ${fx(100*lncdf(d*1e-6,P.d50,P.sg),0)}%`).join(', ');
- return{label:`Q ${Q} L/min, ${baf?'baffle':'no baffle'}`,given:[`Tank 800 × 200 mm, depth 250 mm (V = 40 L, A = 0.16 m²). Q = ${Q} L/min, inlet baffle ${baf?'fitted':'removed'}. Feed: silica flour (ρ = 2650 kg/m³) at a nominal ${C} g/L, water 25 °C`,`Feed size distribution, cumulative mass % finer: ${finer}`,`Samples taken at steady state (after 3τ), filtered through pre-weighed glass-fibre papers and dried at 105 °C`],
+ return{label:`Q ${Q} L/min, ${baf?'baffle':'no baffle'}`,given:[`Tank 800 × 200 mm, depth 250 mm (V = 40 L, A = 0.16 m²). Q = ${Q} L/min, inlet baffle ${baf?'fitted':'removed'}. Feed: silica flour (ρ = 2650 kg/m³) at a nominal ${C} g/L, water 25 °C`,`Feed size distribution, cumulative mass % finer: ${finer}`,`Samples taken at steady state (after 3tₕ), filtered through pre-weighed glass-fibre papers and dried at 105 °C`],
   cols:['Point','Replicate','Volume (mL)','Paper (g)','Paper + solids (g)'],rows,check,anim:{r,Q,baf,eta,dur:3*r.tau},meta:{Q,baf,eta:(ci-co)/ci}};
 }
 
@@ -500,7 +500,7 @@ function drawSed(exp,a,p){
  s+=`<rect x="${x1}" y="${yT-6}" width="44" height="12" fill="var(--ink)" opacity=".75"/><text x="${x1+46}" y="${yT+30}" text-anchor="end">Outlet</text>`;
  if(exp==='tracer'){const r=a&&a.r,c=a?a.M/Q*r.E(t):0,kap=a?a.bg+a.k*c:275;s+=`<line x1="${x1+22}" y1="24" x2="${x1+22}" y2="${yT}" stroke="var(--ink)" stroke-width="3"/><text x="${x1+40}" y="18" text-anchor="end" class="ro">${fx(kap,0)} µS/cm</text><text x="${x1-6}" y="48" text-anchor="end">Conductivity probe</text>`}
  if(exp==='eff')s+=`<text x="${x1-8}" y="${yB-16}" text-anchor="end">Sludge zone</text>`;
- s+=`<text x="${x0}" y="270" class="ro">t = ${fx(t,1)} min</text><text x="${x1}" y="270" text-anchor="end">Q = ${fx(Q,2)} L/min · τ = ${fx(tau,1)} min</text>`;
+ s+=`<text x="${x0}" y="270" class="ro">t = ${fx(t,1)} min</text><text x="${x1}" y="270" text-anchor="end">Q = ${fx(Q,2)} L/min · tₕ = ${fx(tau,1)} min</text>`;
  svgSed.setAttribute('viewBox','0 0 640 290');svgSed.innerHTML=s;
 }
 function drawCyl(a,p){
@@ -527,11 +527,11 @@ function mkSedPanel(key,fn){const el=document.createElement('div');el.className=
 sedPanels.batch=mkSedPanel('batch',(R,sel)=>{const r=R[sel];
  if(r&&r.cols.length===3)return{series:R.filter(x=>x.cols.length===3).map(x=>({name:x.label,pts:x.rows.map(w=>[+w[0],+w[2]])})),opts:{xl:'Time (min, log scale)',yl:'Concentration at 200 mm (g/L)',logx:true}};
  return{series:R.filter(x=>x.cols.length===2).map(x=>({name:x.label,pts:x.rows.map(w=>[+w[0],+w[1]])})),opts:{xl:'Time (min)',yl:'Interface height (mm)'}}});
-sedPanels.tracer=mkSedPanel('tracer',R=>({series:R.map(x=>({name:x.label,pts:x.rows.map(w=>[+w[0]/x.meta.tau,+w[1]]),dots:false})),opts:{xl:'t/τ (dimensionless time)',yl:'Outlet conductivity (µS/cm)'}}));
+sedPanels.tracer=mkSedPanel('tracer',R=>({series:R.map(x=>({name:x.label,pts:x.rows.map(w=>[+w[0]/x.meta.tau,+w[1]]),dots:false})),opts:{xl:'t/tₕ (dimensionless time)',yl:'Outlet conductivity (µS/cm)'}}));
 sedPanels.eff=mkSedPanel('eff',R=>({series:[{name:'With baffle',pts:R.filter(x=>x.meta.baf).map(x=>[x.meta.Q,100*x.meta.eta]).sort((a,b)=>a[0]-b[0])},{name:'No baffle',pts:R.filter(x=>!x.meta.baf).map(x=>[x.meta.Q,100*x.meta.eta]).sort((a,b)=>a[0]-b[0])}],opts:{xl:'Flow rate (L/min)',yl:'Settling efficiency (%)',xr:[0.75,4.25],yr:[0,100]}}));
 $('#sedReport').innerHTML=`<ul>
-<li><b>A.</b> Plot interface height against time for at least three slurry concentrations. Get the initial settling rate from the straight part and plot solids flux C·v against C. Contrast this with the silica run: describe what you saw, and use the pipette data to find % finer against Stokes diameter. Explain sludge-line against selective settling (outcome 2.2).</li>
-<li><b>B.</b> Convert conductivity to concentration, then to E(t) and F(t). Report t̄, t̄/τ, tᵢ/τ, tₚ/τ, t₁₀, t₅₀, t₉₀, the Morrill index and the dead-volume fraction, with and without the baffle at the same flow. Say what each tells you about short-circuiting and mixing (outcome 2.3).</li>
+<li><b>A.</b> Plot interface height against time for at least three slurry concentrations. Get the initial settling rate from the straight part and plot solids flux c·u against c. Contrast this with the silica run: describe what you saw, and use the pipette data to find % finer against Stokes diameter. Explain sludge-line against selective settling (outcome 2.2).</li>
+<li><b>B.</b> Convert conductivity to concentration, then to E(t) and F(t). Report t̄, t̄/t<sub>h</sub>, tᵢ/t<sub>h</sub>, tₚ/t<sub>h</sub>, t₁₀, t₅₀, t₉₀, the Morrill index and the dead-volume fraction, with and without the baffle at the same flow. Say what each tells you about short-circuiting and mixing (outcome 2.3).</li>
 <li><b>C.</b> Work out the suspended solids at the inlet and outlet from the paper masses, then the settling efficiency with and without the baffle at two or more flows. Compare with the ideal (Hazen) efficiency from the overflow rate and the feed size distribution, and link the gap to your tracer results (outcome 2.4).</li></ul>`;
 
 $('#sedForm').addEventListener('submit',e=>{e.preventDefault();
@@ -614,7 +614,7 @@ function drawFil(a,p){
   s+=`<line x1="240" x2="470" y1="151" y2="151" stroke="var(--blue)" stroke-width="3" stroke-dasharray="3 3"/><rect x="242" y="153" width="226" height="17" fill="var(--water)" fill-opacity=".25"/>`;
   for(let i=0;i<5;i++)s+=`<path d="M${270+i*40} 140h18l-5 -4M${288+i*40} 140l-5 4" stroke="var(--ink)" fill="none" stroke-width="1.5"/>`;
   s+=`<path d="M470 140H540V60H80V96" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M532 92L548 108M548 92L532 108" stroke="var(--ink)" stroke-width="3"/><text x="552" y="104">Retentate valve</text><text x="250" y="52">Retentate returns to tank</text>`;
-  for(const [x,l] of [[240,'P in'],[470,'P out']])s+=`<line x1="${x}" x2="${x}" y1="128" y2="104" stroke="var(--ink)" stroke-width="2"/><circle cx="${x}" cy="94" r="11" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${x+16}" y="92">${l}</text>`;
+  for(const [x,l] of [[240,'p in'],[470,'p out']])s+=`<line x1="${x}" x2="${x}" y1="128" y2="104" stroke="var(--ink)" stroke-width="2"/><circle cx="${x}" cy="94" r="11" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${x+16}" y="92">${l}</text>`;
   s+=`<text x="300" y="122" class="ro">TMP ${fx(+o.p,2)} bar</text><text x="480" y="168">Membrane ${o.pore} µm</text>`;
   s+=`<path d="M355 172V240" fill="none" stroke="var(--water)" stroke-width="3"/>`;
   const bh=Math.min(34,34*vol/Vf);s+=`<path d="M315 248V286H395V248" fill="none" stroke="var(--ink)" stroke-width="2"/><rect x="316" y="${286-bh}" width="78" height="${bh}" fill="var(--water)" fill-opacity=".4"/><rect x="300" y="286" width="110" height="8" fill="var(--ink)"/>`;
@@ -696,7 +696,7 @@ for(const id of ['#fp_p','#fp_f'])$(id).addEventListener('input',()=>drawPar(nul
 const CDstd=[];for(let e=-2;e<=5;e+=0.05){const Re=10**e;CDstd.push([Re,CDhl(Re,1)])}
 const parP=panel($('#parOut'),'par',(R,sel)=>{const r=R[sel];
  if(!SHOW_CHECK){return{series:R.filter(x=>x.meta).map(x=>({name:x.label,pts:x.rows.filter(w=>+w[3]).map(w=>[+w[0],0.6/+w[3]]),dots:true})),opts:{xl:'Drop number',yl:'Velocity 0.6 m / time (m/s)'}}}
- return{series:[{name:'Standard sphere drag curve',pts:CDstd,dots:false,c:'var(--mut)',w:1.5},...R.filter(x=>x.meta).map(x=>({name:x.label,pts:[[x.meta.Re,x.meta.CD]],line:false}))],opts:{xl:'Particle Reynolds number Re',yl:'Drag coefficient C_D',logx:true,logy:true}}});
+ return{series:[{name:'Standard sphere drag curve',pts:CDstd,dots:false,c:'var(--mut)',w:1.5},...R.filter(x=>x.meta).map(x=>({name:x.label,pts:[[x.meta.Re,x.meta.CD]],line:false}))],opts:{xl:'Particle Reynolds number Reₚ',yl:'Drag coefficient C_D',logx:true,logy:true}}});
 $('#parForm').addEventListener('submit',e=>{e.preventDefault();
  const r=simPar($('#fp_p').value,$('#fp_f').value,+$('#fp_t').value,+$('#fp_n').value);const a=r.anim;delete r.anim;const btn=$('#parRun');btn.disabled=true;
  const ms=a.drops.reduce((s,d)=>s+(Number.isFinite(d.tt)?Math.min(2500,Math.max(700,d.tt*1000*1.33)):1200),0);
@@ -707,8 +707,8 @@ $('#parForm').addEventListener('submit',e=>{e.preventDefault();
    ========================================================= */
 const PRE=[
  ["At terminal velocity a falling particle's weight is balanced by",["buoyancy plus drag", "drag alone", "buoyancy alone", "the wall force"],0,"The force balance gives equation (2) for C<sub>D</sub>."],
- ["For a sphere in the Stokes region (Re below about 0.3) the drag coefficient is",["0.44", "24/Re", "18.5/Re<sup>0.6</sup>", "64/Re"],1,"0.44 is the Newton region value."],
- ["In the Newton region the drag coefficient of a sphere is",["24/Re", "proportional to Re", "about 0.44, independent of Re", "zero"],2,"About 1000 &lt; Re &lt; 2 × 10⁵."],
+ ["For a sphere in the Stokes region (Reₚ below about 0.3) the drag coefficient is",["0.44", "24/Reₚ", "18.5/Re<sup>0.6</sup>", "64/Reₚ"],1,"0.44 is the Newton region value."],
+ ["In the Newton region the drag coefficient of a sphere is",["24/Reₚ", "proportional to Reₚ", "about 0.44, independent of Reₚ", "zero"],2,"About 1000 &lt; Reₚ &lt; 2 × 10⁵."],
  ["The volume-equivalent diameter is found from",["the fall time", "the caliper length", "the drag curve", "the particle mass and density: (6m/πρ<sub>p</sub>)<sup>1/3</sup>"],3,"Equation (4)."],
  ["The Stokes diameter is the diameter of a sphere of the same density that",["has the same terminal velocity in the Stokes region", "has the same volume", "has the same surface area", "just fits in the column"],0,"Equation (5)."],
  ["Sphericity ψ is",["the particle's volume divided by its mass", "the surface area of the volume-equivalent sphere divided by the particle's actual surface area", "always greater than 1", "the ratio d/D of particle to column"],1,"ψ = 1 for a sphere and below 1 for other shapes."],
@@ -716,11 +716,11 @@ const PRE=[
  ["Hand timing (about ±0.1 s) matters most for",["particles with long fall times", "the glycerol solutions only", "spheres only", "particles with short fall times"],3,"0.1 s is a large fraction of a short time."]];
 const POST=[
  ["A sphere takes 4.00 s between the marks. Its terminal velocity is",["0.200 m/s", "0.150 m/s", "0.250 m/s", "0.0667 m/s"],1,"0.600/4.00 = 0.150 m/s."],
- ["A point plots at Re = 0.05 on the drag curve. It is in",["the Newton region", "the intermediate region", "the Stokes region", "turbulent flow"],2,"Re below about 0.3."],
+ ["A point plots at Reₚ = 0.05 on the drag curve. It is in",["the Newton region", "the intermediate region", "the Stokes region", "turbulent flow"],2,"Reₚ below about 0.3."],
  ["A flat disc falls more slowly than a sphere of the same mass and material because",["it is less dense", "it has a larger volume", "buoyancy is higher", "its lower sphericity gives more drag for its volume"],3,"Low ψ means more drag, so its Stokes and free-falling diameters are smaller than d<sub>v</sub>."],
  ["For a non-spherical particle, compared with d<sub>v</sub>, its Stokes diameter is usually",["smaller", "larger", "exactly equal", "undefined"],0,"It falls more slowly than its volume-equivalent sphere."],
- ["The glycerol solutions are used for small and light particles mainly to",["speed them up", "slow them so Re is low and the timing is long enough", "raise their density", "avoid wall effects entirely"],1,"Higher viscosity gives longer fall times and Stokes-region flow."],
- ["At Re = 300 you should report the",["Stokes diameter from equation (5)", "caliper diameter only", "free-falling diameter, found from the standard drag curve", "sphericity only"],2,"Equation (5) is valid only at low Re."]];
+ ["The glycerol solutions are used for small and light particles mainly to",["speed them up", "slow them so Reₚ is low and the timing is long enough", "raise their density", "avoid wall effects entirely"],1,"Higher viscosity gives longer fall times and Stokes-region flow."],
+ ["At Reₚ = 300 you should report the",["Stokes diameter from equation (5)", "caliper diameter only", "free-falling diameter, found from the standard drag curve", "sphericity only"],2,"Equation (5) is valid only at low Reₚ."]];
 function quiz(el,key,title,Qs){
  const st=store.quiz[key]||{};
  el.innerHTML=`<h3 style="margin-top:0">${title}</h3><form><ol>${Qs.map((q,i)=>`<li><div>${q[0]}</div><fieldset><legend class="note" hidden>Question ${i+1}</legend>${q[1].map((o,j)=>`<label><input type="radio" name="${key}${i}" value="${j}" ${st.a&&st.a[i]===j?'checked':''}> <span>${o}</span></label>`).join('')}</fieldset><div class="why" hidden>${q[3]}</div></li>`).join('')}</ol>

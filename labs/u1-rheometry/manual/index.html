@@ -23,12 +23,12 @@
 <p>To measure the flow curves of Newtonian and non-Newtonian liquids with a concentric-cylinder (Couette) rotational viscometer, to fit rheological models to them, and to identify an unknown sample.</p>
 
 <h2>Theory</h2>
-<p>In a concentric-cylinder viscometer the sample fills the narrow annular gap between an inner cylinder (the <b>bob</b>, radius <i>R</i><sub>i</sub>, immersed length <i>L</i>) and an outer cylinder (the <b>cup</b>, radius <i>R</i><sub>o</sub>). The bob is rotated at a set speed and the instrument measures the <b>torque</b> <i>T</i> needed to turn it. The quantities measured directly are therefore torque and rotational speed; shear stress and shear rate are calculated from them.</p>
+<p>In a concentric-cylinder viscometer the sample fills the narrow annular gap between an inner cylinder (the <b>bob</b>, radius <i>R</i><sub>i</sub>, immersed length <i>L</i>) and an outer cylinder (the <b>cup</b>, radius <i>R</i><sub>o</sub>). The bob is rotated at a set speed and the instrument measures the <b>torque</b> Γ needed to turn it. The quantities measured directly are therefore torque and rotational speed; shear stress and shear rate are calculated from them.</p>
 <p>The shear stress at the surface of the bob is</p>
-<div class="eq">τ = <span class="frac"><span><i>T</i></span><span>2π <i>R</i><sub>i</sub>² <i>L</i></span></span> <span class="n">(1)</span></div>
+<div class="eq">τ = <span class="frac"><span>Γ</span><span>2π <i>R</i><sub>i</sub>² <i>L</i></span></span> <span class="n">(1)</span></div>
 <p>The angular speed is Ω = 2π × rpm / 60 (rad/s). For a Newtonian liquid in a narrow gap, the shear rate at the bob is</p>
 <div class="eq">γ̇ = <span class="frac"><span>2Ω <i>R</i><sub>o</sub>²</span><span><i>R</i><sub>o</sub>² − <i>R</i><sub>i</sub>²</span></span> <span class="n">(2)</span></div>
-<p>The apparent viscosity at each reading is η = τ/γ̇. A plot of τ against γ̇ is called the <b>flow curve</b>.</p>
+<p>The apparent viscosity at each reading is μ<sub>a</sub> = τ/γ̇. A plot of τ against γ̇ is called the <b>flow curve</b>.</p>
 <h3>Rheological models</h3>
 <p>The common time-independent models are all special cases of the <b>Herschel–Bulkley</b> model:</p>
 <div class="eq">τ = τ<sub>y</sub> + <i>K</i> γ̇<sup><i>n</i></sup> <span class="n">(3)</span></div>
@@ -40,7 +40,7 @@
  <tr><td>Bingham plastic</td><td>&gt; 0</td><td>1</td><td>straight line with intercept τ<sub>y</sub></td></tr>
  <tr><td>Herschel–Bulkley</td><td>&gt; 0</td><td>≠ 1</td><td>curve with intercept τ<sub>y</sub></td></tr>
 </table>
-<p>τ<sub>y</sub> is the <b>yield stress</b>: the material does not flow until the stress exceeds it, and it is the intercept of the flow curve on the stress axis. <i>K</i> is the consistency index and <i>n</i> the flow index. For a fluid without a yield stress, a log–log plot of τ against γ̇ is a straight line of slope <i>n</i>, and the apparent viscosity is η = <i>K</i>γ̇<sup><i>n</i>−1</sup>.</p>
+<p>τ<sub>y</sub> is the <b>yield stress</b>: the material does not flow until the stress exceeds it, and it is the intercept of the flow curve on the stress axis. <i>K</i> is the consistency index and <i>n</i> the flow index. For a fluid without a yield stress, a log–log plot of τ against γ̇ is a straight line of slope <i>n</i>, and the apparent viscosity is μ<sub>a</sub> = <i>K</i>γ̇<sup><i>n</i>−1</sup>.</p>
 <p>Equation (2) is exact only for a Newtonian liquid. For a shear-thinning liquid the true shear rate at the bob is somewhat higher; the <b>Krieger correction</b> accounts for this using the local slope of the flow curve. In this narrow gap the error is small.</p>
 <p>Viscosity and consistency fall as temperature rises, so all samples are compared at the same temperature.</p>
 
@@ -59,7 +59,7 @@
 <h2>Treatment of Results</h2>
 <ol class="alpha">
  <li data-l="a">Convert each reading to τ with equation (1) and γ̇ with equation (2).</li>
- <li data-l="b">Plot flow curves (τ against γ̇) and apparent viscosity (η against γ̇) on log–log axes for every sample.</li>
+ <li data-l="b">Plot flow curves (τ against γ̇) and apparent viscosity (μ<sub>a</sub> against γ̇) on log–log axes for every sample.</li>
  <li data-l="c">Classify each sample using the table above, and fit equation (3) to report τ<sub>y</sub>, <i>K</i> and <i>n</i>.</li>
  <li data-l="d">Show how <i>K</i> changes with temperature for the sample you repeated.</li>
  <li data-l="e">Identify Unknown X and name a real fluid it could be.</li>

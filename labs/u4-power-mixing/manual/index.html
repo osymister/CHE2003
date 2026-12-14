@@ -25,8 +25,8 @@
 <h3>Power number and Reynolds number</h3>
 <p>The power drawn by an impeller of diameter <i>D</i> turning at <i>N</i> rev/s in a liquid of density ρ and viscosity μ is correlated with two dimensionless groups, the <b>power number</b> and the <b>impeller Reynolds number</b>:</p>
 <div class="eq">Np = <span class="frac"><span><i>P</i></span><span>ρ<i>N</i>³<i>D</i>⁵</span></span>, &nbsp;&nbsp; Re = <span class="frac"><span>ρ<i>ND</i>²</span><span>μ</span></span> <span class="n">(1)</span></div>
-<p>The length scale is the impeller diameter <i>D</i> and the velocity scale is <i>ND</i>. The power is found from the shaft torque τ, less the bearing friction torque τ<sub>dry</sub> measured with the tank empty:</p>
-<div class="eq"><i>P</i> = 2π<i>N</i> (τ − τ<sub>dry</sub>) <span class="n">(2)</span></div>
+<p>The length scale is the impeller diameter <i>D</i> and the velocity scale is <i>ND</i>. The power is found from the shaft torque Γ, less the bearing friction torque Γ<sub>dry</sub> measured with the tank empty:</p>
+<div class="eq"><i>P</i> = 2π<i>N</i> (Γ − Γ<sub>dry</sub>) <span class="n">(2)</span></div>
 <p>On a log–log plot of Np against Re each impeller gives its own <b>power curve</b>:</p>
 <ul>
  <li><b>Laminar</b> (Re below about 10): Np = <i>K</i><sub>p</sub>/Re, a slope of −1. Then <i>P</i> = <i>K</i><sub>p</sub>μ<i>N</i>²<i>D</i>³, independent of density.</li>
@@ -34,17 +34,17 @@
  <li><b>Turbulent</b> (Re above about 10⁴, baffled tank): Np is constant, so <i>P</i> ∝ ρ<i>N</i>³<i>D</i>⁵. Typical values are 5.0 for a six-blade Rushton turbine, about 1.3 for a 45° four-blade pitched-blade turbine and about 0.35 for a three-blade marine propeller.</li>
 </ul>
 <h3>Baffles and flow patterns</h3>
-<p>Without baffles a low-viscosity liquid swirls as a solid body, a <b>surface vortex</b> forms and, at high speed, air is drawn down to the impeller. Four wall baffles of width <i>T</i>/10 stop the swirl and turn the tangential flow into useful axial and radial circulation. They raise the power draw at a given speed. A Rushton turbine is a <b>radial-flow</b> impeller: it throws a jet towards the wall that splits into two circulation loops, one above and one below the impeller. Pitched-blade turbines and propellers are <b>axial-flow</b> impellers that pump liquid down the axis and up the walls in a single loop.</p>
+<p>Without baffles a low-viscosity liquid swirls as a solid body, a <b>surface vortex</b> forms and, at high speed, air is drawn down to the impeller. Four wall baffles of width <i>D</i><sub>t</sub>/10 stop the swirl and turn the tangential flow into useful axial and radial circulation. They raise the power draw at a given speed. A Rushton turbine is a <b>radial-flow</b> impeller: it throws a jet towards the wall that splits into two circulation loops, one above and one below the impeller. Pitched-blade turbines and propellers are <b>axial-flow</b> impellers that pump liquid down the axis and up the walls in a single loop.</p>
 <h3>Mixing time</h3>
 <p>The mixing time θ<sub>95</sub> is the time after a tracer pulse for the probe reading to stay within ±5 % of its final value. In the turbulent regime the dimensionless mixing time <i>N</i>θ<sub>95</sub> is constant for a given geometry, so θ<sub>95</sub> ∝ 1/<i>N</i>. The Grenville correlation is</p>
-<div class="eq"><i>N</i>θ<sub>95</sub> = 5.2 Np<sup>−1/3</sup> (<i>T</i>/<i>D</i>)² &nbsp; (turbulent) <span class="n">(3)</span></div>
+<div class="eq"><i>N</i>θ<sub>95</sub> = 5.2 Np<sup>−1/3</sup> (<i>D</i><sub>t</sub>/<i>D</i>)² &nbsp; (turbulent) <span class="n">(3)</span></div>
 <p>In transitional flow <i>N</i>θ<sub>95</sub> rises as 1/Re, so mixing times in viscous liquids are very long.</p>
 
 <h3>Choosing an impeller</h3>
 <p>For the same power, a high-Np impeller such as the Rushton turbine runs slower and gives high local shear, which suits gas dispersion. Low-Np axial impellers pump more liquid per unit power and are preferred for blending and solids suspension in low-viscosity liquids. In very viscous liquids (low Re) all these small impellers mix poorly because the flow stays near the impeller; close-clearance impellers such as anchors and helical ribbons are used instead.</p>
 <h2>Apparatus</h2>
 <div class="spec">
- <span>Tanks</span><span>flat-bottomed cylindrical, standard geometry: liquid height <i>H</i> = <i>T</i>, impeller <i>D</i> = <i>T</i>/3 at clearance <i>C</i> = <i>T</i>/3, four baffles of width <i>T</i>/10. Tank A <i>T</i> = 0.20 m (to 800 rpm); lab tank <i>T</i> = 0.30 m (to 600 rpm); Tank B <i>T</i> = 0.45 m (to 350 rpm)</span>
+ <span>Tanks</span><span>flat-bottomed cylindrical, standard geometry: liquid height <i>H</i> = <i>D</i><sub>t</sub>, impeller <i>D</i> = <i>D</i><sub>t</sub>/3 at clearance <i>C</i> = <i>D</i><sub>t</sub>/3, four baffles of width <i>D</i><sub>t</sub>/10. Tank A <i>D</i><sub>t</sub> = 0.20 m (to 800 rpm); lab tank <i>D</i><sub>t</sub> = 0.30 m (to 600 rpm); Tank B <i>D</i><sub>t</sub> = 0.45 m (to 350 rpm)</span>
  <span>Impellers</span><span>Rushton turbine, 6 flat blades; pitched-blade turbine, 45°, 4 blades; marine propeller, 3 blades</span>
  <span>Drive</span><span>variable-speed motor with tachometer (rpm) and torque meter (N·m)</span>
  <span>Test fluids</span><span>water (997 kg/m³, 0.89 mPa·s); glycerol–water 80 wt % (1208 kg/m³, about 46 mPa·s); glycerol 99.5 wt % (1258 kg/m³, about 0.90 Pa·s); glucose syrup (1400 kg/m³, about 4.8 Pa·s), all at 25 °C</span>
@@ -53,7 +53,7 @@
 <p class="vl">The virtual rig draws the tank and its flow pattern. Viscosities vary slightly from batch to batch, as in a real lab.</p>
 
 <h2>Procedure</h2>
-<p>Use the lab tank (<i>T</i> = 0.30 m). Do a <b>dry-run friction check</b> at several speeds. With water and baffles fitted, record the torque at six or more speeds for each impeller, and watch and sketch the circulation loops. Repeat with glycerol–water, glycerol and glucose syrup to reach the transitional and laminar regimes. Remove the baffles and repeat with water; note the surface vortex and any air entrainment. Inject tracer at three speeds for each impeller–fluid pair to find θ<sub>95</sub>.</p>
+<p>Use the lab tank (<i>D</i><sub>t</sub> = 0.30 m). Do a <b>dry-run friction check</b> at several speeds. With water and baffles fitted, record the torque at six or more speeds for each impeller, and watch and sketch the circulation loops. Repeat with glycerol–water, glycerol and glucose syrup to reach the transitional and laminar regimes. Remove the baffles and repeat with water; note the surface vortex and any air entrainment. Inject tracer at three speeds for each impeller–fluid pair to find θ<sub>95</sub>.</p>
 <h2>Treatment of Results</h2>
 <ol class="alpha">
  <li data-l="a">Sketch the flow pattern for each impeller, baffled and unbaffled.</li>

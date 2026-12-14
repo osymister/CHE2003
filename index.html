@@ -85,7 +85,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
  <p style="color:var(--mute);font-size:14px;margin-top:18px">Your readings and lock status live in this browser. Use the same browser and computer for a whole lab, and copy your data into your own spreadsheet before you leave.</p>
 </main>
 
-<footer><div class="wrap"><span>BEng Chemical Engineering · Level 3 · Unit 3 labs follow the UTech lab sheets; other equipment sizes are textbook values.</span><span><a href="guide/students/">Student guide</a> · <a href="guide/install/">Install the app</a> · <a href="instructor/">Instructor login</a></span></div></footer>
+<footer><div class="wrap"><span>BEng Chemical Engineering · Level 3 · Unit 3 labs follow the UTech lab sheets; other equipment sizes are textbook values.</span><span><a href="guide/students/">Student guide</a> · <a href="guide/install/">Install the app</a> · <a href="#" id="sym">Symbols</a> · <a href="instructor/">Instructor login</a></span></div></footer>
 
 <script>
 const $=s=>document.querySelector(s),E=CHE.esc,S=CHE.settings;
@@ -95,6 +95,7 @@ function head(){const c=CHE.classInfo();$('#course').textContent=S.course+(c?' �
  SHOWN=CHE.LAB_IDS.filter(k=>CHE.isInstructor()||CHE.avail(k).st!=='off');
  const w=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'],n=SHOWN.length;$('#nlabs').textContent=w[n]||n}
 function all(){head();who();units()}
+document.getElementById('sym').onclick=e=>{e.preventDefault();CHE.showSymbols(true)};
 
 function who(){const st=CHE.student(),box=$('#who');
  if(!st){box.innerHTML=`<div class="id"><b>Sign in to start</b><small>Your name and student ID are attached to your quiz scores.</small></div>

@@ -23,22 +23,22 @@
 <p>To study how momentum is transported through a viscous fluid between two parallel plates, to verify Newton's law of viscosity, and to compare the behaviour of a Newtonian fluid with that of a generalized Newtonian (power-law) fluid.</p>
 
 <h2>Theory</h2>
-<p>Consider a fluid between two large parallel plates a distance <i>h</i> apart. The lower plate is fixed. At time <i>t</i> = 0 the upper plate is set moving at a constant speed <i>U</i> in the <i>x</i> direction. The fluid next to the moving plate is dragged along (the no-slip condition) and, layer by layer, momentum is passed down through the fluid by molecular action. This is <b>momentum transport</b>, and the flux of <i>x</i>-momentum in the <i>y</i> direction is the shear stress τ<sub>yx</sub>.</p>
+<p>Consider a fluid between two large parallel plates a distance <i>B</i> apart. The lower plate is fixed. At time <i>t</i> = 0 the upper plate is set moving at a constant speed <i>U</i> in the <i>x</i> direction. The fluid next to the moving plate is dragged along (the no-slip condition) and, layer by layer, momentum is passed down through the fluid by molecular action. This is <b>momentum transport</b>, and the flux of <i>x</i>-momentum in the <i>y</i> direction is the shear stress τ<sub>yx</sub>.</p>
 <p>For a Newtonian fluid the shear stress is proportional to the velocity gradient. This is <b>Newton's law of viscosity</b>:</p>
 <div class="eq">τ<sub>yx</sub> = −μ <span class="frac"><span>d<i>u</i></span><span>d<i>y</i></span></span><span class="n">(1)</span></div>
 <p>where μ is the dynamic viscosity (Pa·s). The ratio of dynamic viscosity to density is the <b>kinematic viscosity</b>, ν = μ/ρ (m²/s), which acts as a <b>momentum diffusivity</b>. Water at 20 °C has ν ≈ 1.0 × 10⁻⁶ m²/s; glycerol at 20 °C has ν ≈ 1.1 × 10⁻³ m²/s.</p>
 <h3>Start-up flow</h3>
 <p>The velocity <i>u</i>(<i>y</i>, <i>t</i>) obeys the one-dimensional diffusion equation</p>
 <div class="eq">∂<i>u</i>/∂<i>t</i> = ν ∂²<i>u</i>/∂<i>y</i>² <span class="n">(2)</span></div>
-<p>The only time scale in the problem is <i>h</i>²/ν. The velocity at any fixed position, expressed as <i>u</i>/<i>U</i>, is therefore a single function of the dimensionless time <i>t</i>ν/<i>h</i>². Steady flow is practically reached when <i>t</i>ν/<i>h</i>² ≈ 0.5. Doubling the gap makes the start-up four times longer; a fluid with a larger ν reaches steady state sooner.</p>
+<p>The only time scale in the problem is <i>B</i>²/ν. The velocity at any fixed position, expressed as <i>u</i>/<i>U</i>, is therefore a single function of the dimensionless time <i>t</i>ν/<i>B</i>². Steady flow is practically reached when <i>t</i>ν/<i>B</i>² ≈ 0.5. Doubling the gap makes the start-up four times longer; a fluid with a larger ν reaches steady state sooner.</p>
 <h3>Steady flows</h3>
-<p>At steady state with no pressure gradient (plane <b>Couette flow</b>) the velocity profile is linear, <i>u</i> = <i>U y</i>/<i>h</i>, and the wall shear stress is</p>
-<div class="eq">τ<sub>w</sub> = μ <i>U</i>/<i>h</i> <span class="n">(3)</span></div>
-<p>A plot of τ<sub>w</sub> against <i>U</i>/<i>h</i> is a straight line through the origin with slope μ. With both plates fixed and a pressure gradient −d<i>p</i>/d<i>x</i> applied (plane <b>Poiseuille flow</b>), a Newtonian fluid gives a parabolic profile and a flow rate per unit width</p>
-<div class="eq"><i>q</i> = <span class="frac"><span><i>h</i>³</span><span>12μ</span></span> (−d<i>p</i>/d<i>x</i>) <span class="n">(4)</span></div>
+<p>At steady state with no pressure gradient (plane <b>Couette flow</b>) the velocity profile is linear, <i>u</i> = <i>U y</i>/<i>B</i>, and the wall shear stress is</p>
+<div class="eq">τ<sub>w</sub> = μ <i>U</i>/<i>B</i> <span class="n">(3)</span></div>
+<p>A plot of τ<sub>w</sub> against <i>U</i>/<i>B</i> is a straight line through the origin with slope μ. With both plates fixed and a pressure gradient −d<i>p</i>/d<i>x</i> applied (plane <b>Poiseuille flow</b>), a Newtonian fluid gives a parabolic profile and a flow rate per unit width</p>
+<div class="eq"><i>q</i> = <span class="frac"><span><i>B</i>³</span><span>12μ</span></span> (−d<i>p</i>/d<i>x</i>) <span class="n">(4)</span></div>
 <h3>Generalized Newtonian fluids</h3>
-<p>Many liquids do not obey equation (1). Newton's law is generalized by writing τ = η(γ̇) γ̇, where γ̇ = |d<i>u</i>/d<i>y</i>| is the shear rate and η is an <b>apparent viscosity</b> that depends on γ̇. The <b>power-law</b> (Ostwald–de Waele) model is</p>
-<div class="eq">τ = <i>K</i> γ̇<sup><i>n</i></sup>, &nbsp; η = <i>K</i> γ̇<sup><i>n</i>−1</sup> <span class="n">(5)</span></div>
+<p>Many liquids do not obey equation (1). Newton's law is generalized by writing τ = μ<sub>a</sub>(γ̇) γ̇, where γ̇ = |d<i>u</i>/d<i>y</i>| is the shear rate and μ<sub>a</sub> is an <b>apparent viscosity</b> that depends on γ̇. The <b>power-law</b> (Ostwald–de Waele) model is</p>
+<div class="eq">τ = <i>K</i> γ̇<sup><i>n</i></sup>, &nbsp; μ<sub>a</sub> = <i>K</i> γ̇<sup><i>n</i>−1</sup> <span class="n">(5)</span></div>
 <p>where <i>K</i> is the consistency index (Pa·sⁿ) and <i>n</i> the flow behaviour index. For <i>n</i> &lt; 1 the fluid is <b>shear-thinning</b> (pseudoplastic); for <i>n</i> &gt; 1 it is <b>shear-thickening</b> (dilatant); <i>n</i> = 1 recovers a Newtonian fluid with μ = <i>K</i>. For pressure-driven flow of a power-law fluid between fixed plates the flow rate varies as</p>
 <div class="eq"><i>q</i> ∝ (−d<i>p</i>/d<i>x</i>)<sup>1/<i>n</i></sup> <span class="n">(6)</span></div>
 <p>so a log–log plot of <i>q</i> against −d<i>p</i>/d<i>x</i> has slope 1/<i>n</i>. A shear-thinning fluid has a low viscosity near the walls, where the shear rate is highest, and a high viscosity near the centre line, so its velocity profile is <b>flatter</b> than a parabola, approaching plug flow as <i>n</i> falls.</p>
@@ -46,30 +46,30 @@
 <h2>Apparatus</h2>
 <p>Virtual parallel-plate flow cell (numerical solution of equation (2) by explicit finite differences on 41 nodes across the gap), with:</p>
 <div class="spec">
- <span>Gap, <i>h</i></span><span>1 to 50 mm (default 10 mm)</span>
+ <span>Gap, <i>B</i></span><span>1 to 50 mm (default 10 mm)</span>
  <span>Upper plate speed, <i>U</i></span><span>0 to 1 m/s</span>
  <span>Pressure gradient, −d<i>p</i>/d<i>x</i></span><span>0 upwards, Pa/m</span>
- <span>Velocity probe</span><span>movable, set as <i>y</i>/<i>h</i></span>
+ <span>Velocity probe</span><span>movable, set as <i>y</i>/<i>B</i></span>
  <span>Wall shear stress and flow rate per unit width</span><span>read out at each reading</span>
 </div>
 <p>Test fluids: water and glycerol at 20 °C (Newtonian), 1 % CMC solution (shear-thinning, <i>K</i> ≈ 0.55 Pa·sⁿ, <i>n</i> ≈ 0.62), 45 % cornstarch in water (shear-thickening, <i>n</i> ≈ 1.45), and a custom power-law fluid.</p>
 
 <h2>Procedure</h2>
 <p><b>Part A, Newton's law.</b> Select glycerol and set −d<i>p</i>/d<i>x</i> = 0. Set the plate speed, press Start and let the flow reach steady state (the profile stops changing). Record the wall shear stress. Repeat for at least five plate speeds between 0.01 and 0.2 m/s.</p>
-<p><b>Part B, momentum diffusion.</b> With water, set a gap of 5 mm and press Reset so the fluid is at rest. Set the probe at <i>y</i>/<i>h</i> = 0.5, press Start and record the probe velocity at several times during the start-up (pause the run to read). Repeat with a 10 mm gap, then with glycerol for both gaps.</p>
+<p><b>Part B, momentum diffusion.</b> With water, set a gap of 5 mm and press Reset so the fluid is at rest. Set the probe at <i>y</i>/<i>B</i> = 0.5, press Start and record the probe velocity at several times during the start-up (pause the run to read). Repeat with a 10 mm gap, then with glycerol for both gaps.</p>
 <p><b>Part C, power-law fluid.</b> Set <i>U</i> = 0 and select 1 % CMC. Apply a pressure gradient, run to steady state and record the flow rate per unit width <i>q</i>. Repeat for at least four pressure gradients. Repeat one pressure gradient with glycerol and compare the shapes of the two velocity profiles.</p>
 
 <h2>Treatment of Results</h2>
 <ol class="alpha">
- <li data-l="a">Plot τ<sub>w</sub> against <i>U</i>/<i>h</i> for Part A. Find μ from the slope (equation 3) and compare it with the value for glycerol at 20 °C (1.41 Pa·s).</li>
- <li data-l="b">For Part B, plot <i>u</i>/<i>U</i> against <i>t</i>ν/<i>h</i>² for all four runs on one graph and show that the curves collapse. Explain the role of ν as a momentum diffusivity.</li>
+ <li data-l="a">Plot τ<sub>w</sub> against <i>U</i>/<i>B</i> for Part A. Find μ from the slope (equation 3) and compare it with the value for glycerol at 20 °C (1.41 Pa·s).</li>
+ <li data-l="b">For Part B, plot <i>u</i>/<i>U</i> against <i>t</i>ν/<i>B</i>² for all four runs on one graph and show that the curves collapse. Explain the role of ν as a momentum diffusivity.</li>
  <li data-l="c">For Part C, plot log <i>q</i> against log(−d<i>p</i>/d<i>x</i>). Find <i>n</i> from the slope (equation 6).</li>
  <li data-l="d">Sketch and compare the steady velocity profiles of glycerol and CMC for the same flow conditions.</li>
 </ol>
 
 <h2>Questions for Discussion</h2>
 <ol>
- <li>Under what conditions does Newton's law of viscosity fail? How does τ = η(γ̇)γ̇ generalize it?</li>
+ <li>Under what conditions does Newton's law of viscosity fail? How does τ = μ<sub>a</sub>(γ̇)γ̇ generalize it?</li>
  <li>Why does glycerol reach steady Couette flow faster than water in the same gap, even though it is far more viscous?</li>
  <li>Why is the velocity profile of a shear-thinning fluid flatter than a parabola?</li>
 </ol>
