@@ -6,7 +6,7 @@ Virtual unit operations labs for CHE2003 Unit Operation Laboratory 1 (BEng Chemi
 |---|---|---|
 | 1 Transport phenomena | Plate-flow simulation, falling-ball viscometry, concentric-cylinder rheometry | `labs/unit1-transport-phenomena/` |
 | 2 Mechanical separation | Sedimentation, dead-end and crossflow filtration, particle equivalent diameter | `labs/unit2-mechanical-separation/` |
-| 3 Flow and pressure measurement | Orifice plate and Venturi meter | `labs/flow-measurement/` |
+| 3 Flow and pressure measurement | Flow measuring apparatus: Venturi, orifice, rotameter, enlargement and bend | `labs/flow-measurement/` |
 | 3 Flow and pressure measurement | Marcet boiler | `labs/marcet-boiler/` |
 | 4 Liquid mixing | Scale-up, flow patterns and power, mixing time | `labs/unit4-liquid-mixing/` |
 
@@ -16,7 +16,7 @@ Virtual unit operations labs for CHE2003 Unit Operation Laboratory 1 (BEng Chemi
 - **Scores go to a Google Sheet.** Every quiz attempt (name, ID, lab, quiz, score, attempt, first and best) is posted to the instructor's Google Form, which fills a Sheet. Results made offline are queued in the browser and sent when the student is next online.
 - **Instructor portal** (`/instructor/`): set up the Google Form, change course settings, and turn on instructor preview (no locks) in your own browser.
 
-Readings and lock status are stored in the student's browser (`localStorage`). Equipment sizes are typical textbook values, not the UTech rigs.
+Readings and lock status are stored in the student's browser (`localStorage`). The flow measuring apparatus follows the UTech handout; other labs use typical textbook equipment sizes.
 
 ## Guides
 

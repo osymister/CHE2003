@@ -30,7 +30,7 @@
       path: 'labs/unit1-transport-phenomena/', pre: '#prelab', lock: '#v-sim,#v-visc,#v-rheo,#v-postlab' },
     u2: { unit: 2, title: 'Sedimentation, filtration and particle size', sub: 'Lab 1 sedimentation with tracer and baffle, Lab 2 dead-end and crossflow membrane filtration, Lab 3 particle equivalent diameter',
       path: 'labs/unit2-mechanical-separation/', pre: '#quizzes', lock: '#s-sedimentation,#s-filtration,#s-particle-size,#q-post' },
-    u3f: { unit: 3, title: 'Orifice and Venturi meters', sub: 'Lab 1 orifice plate and Venturi meter on a hydraulic bench',
+    u3f: { unit: 3, title: 'Flow measuring apparatus', sub: 'Lab 1 Venturi, orifice and rotameter, with enlargement and bend losses, on a hydraulic bench',
       path: 'labs/flow-measurement/', pre: '#prelab', lock: '#v-rig,#v-analysis,#v-postlab' },
     u3m: { unit: 3, title: 'Marcet boiler', sub: 'Lab 2 saturation pressure and temperature of steam',
       path: 'labs/marcet-boiler/', pre: '#prelab', lock: '#experiment,#results,#postlab' },
