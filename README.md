@@ -18,7 +18,7 @@ Virtual unit operations labs for CHE2003 Unit Operation Laboratory 1 (BEng Chemi
 - **Submitting scores.** When a quiz's best score reaches the submit mark (70 % by default), the student presses "Submit to instructor". The best score, first score and attempt count are posted to the instructor's Google Sheet through a small Apps Script web app (script text and setup in the portal). Unsent submissions are queued and retried.
 - **Instructor portal** (`/instructor/`): a live gradebook laid out like an LMS grade export (optionally merged into the instructor's own export), Excel/CSV download, gradebook setup, course settings, and instructor preview (no locks).
 
-Readings and lock status are stored in the student's browser (`localStorage`). The flow measuring apparatus follows the UTech handout; other labs use typical textbook equipment sizes.
+Readings and lock status are stored in the student's browser (`localStorage`). The Unit 3 labs follow the UTech handouts; Units 1, 2 and 4 use typical textbook equipment sizes.
 
 ## Guides
 

@@ -78,7 +78,7 @@
 <tr><td>Course title, term</td><td>Shown on the front page and the portal.</td></tr>
 <tr><td>Pre-lab pass mark</td><td>Percentage needed on a pre-lab quiz to unlock that lab. Default 70 %. Changing it applies at once to every student, including those who already passed.</td></tr>
 <tr><td>Lock each lab</td><td>Untick a lab to let students in without the pre-lab quiz, for example for a demonstration session.</td></tr>
-<tr><td>Show check values</td><td>Shows the Unit 2 "Check values" panels to students. Leave off while reports are being written.</td></tr>
+<tr><td>Show check values</td><td>Shows the Unit 2 "Check values" panels and the Marcet boiler steam-table and dp/dT columns to students. Leave off while reports are being written.</td></tr>
 <tr><td>Submit mark</td><td>Percentage a student's best score must reach before they can submit that quiz. Default 70 %. Applies to pre-lab and post-lab quizzes.</td></tr>
 <tr><td>Gradebook link</td><td>The web app URL from setup. Set on the Connect gradebook tab.</td></tr>
 </table>
@@ -89,12 +89,12 @@
 <tr><td>Unit 1 · Viscosity and rheology</td><td>Student ID seeds the noise and the identity of Unknown X. Glycerol-water viscosities from Cheng (2008).</td><td>Unit objectives, lab report split (Report 1 viscometry, Report 2 rheology, assumed), performance criteria. Each student's data is unique.</td></tr>
 <tr><td>Unit 2 · Sedimentation, filtration, particle size</td><td>The lab group code (default <code>DEMO</code>) shifts hidden rig properties such as cake resistance and dead volume.</td><td>"Notes for staff" tab explains the models and assumptions. Check values are hidden unless switched on.</td></tr>
 <tr><td>Unit 3 · Flow measuring apparatus</td><td>Random rig seed per browser. Dimensions, eight tappings, rotameter, weigh tank (3:1 beam) and procedure follow the UTech handout.</td><td>"Model notes for instructors" on the brief tab, and a "Computed values" panel on the analysis tab that students are told to open after their own calculations.</td></tr>
-<tr><td>Unit 3 · Marcet boiler</td><td>IAPWS-IF97 steam tables with instrument noise and lag. Rig of 2 kW, 0 to 16 bar g, relief at 11 bar g assumed.</td><td>Results charts compare readings with steam tables as they are recorded.</td></tr>
+<tr><td>Unit 3 · Marcet boiler</td><td>Follows the UTech Laboratory Exercise 1 sheet for the Cussons P5700 (17 bar g maximum, safety valve 18.5 ± 1 bar g, Fortin barometer). IAPWS-IF97 steam tables with instrument noise and lag. Heater rating (2 kW) assumed.</td><td>The P–T chart always shows the steam-table curve. Steam-table T<sub>sat</sub>, the Clausius-Clapeyron dp/dT and the gradient chart are check values, shown only when "Show check values" is on.</td></tr>
 <tr><td>Unit 3 · Laminar and turbulent pipe flow</td><td>From the UTech Exercise 8 manual (TecQuipment H7 type, D = 3.0 mm, L = 524 mm, g = 9.784). Random rig seed per browser hides a bore within ±0.8 %, critical Re 1900 to 2150 and manometer air effects.</td><td>"Model notes for instructors" on the brief tab, and a "Computed values" panel on the analysis tab with slopes and the critical Re.</td></tr>
 <tr><td>Unit 3 · Centrifugal pump characteristics</td><td>From the UTech Exercise 9 manual (Cussons P6100 bench, gauge 0.780 m above centre-line, η<sub>cm</sub> = 0.85, g = 9.784, suction bore 0.021 m). Pump curves obey the affinity laws in speed; random rig seed per browser shifts head, power, true motor efficiency, gauge zeros, rotameter and V-notch calibration. Motor slip means students must retrim speed.</td><td>"Model notes for instructors" on the brief tab; "Computed values" panel on the analysis tab with answers for questions 1 and 3; affinity-law family plot for question 2.</td></tr>
 <tr><td>Unit 4 · Mixing</td><td>Tanks of 0.20, 0.30 and 0.45 m assumed. Grenville mixing-time correlation and a smooth Np-Re fit.</td><td>"Model notes for instructors" and a report guide.</td></tr>
 </table>
-<p>The Unit 3 flow measuring apparatus uses the UTech handout dimensions. The other labs use textbook equipment sizes, which will be replaced once the real dimensions are available.</p>
+<p>The Unit 3 labs follow the UTech handouts. Units 1, 2 and 4 use textbook equipment sizes, which will be replaced once the real dimensions are available.</p>
 
 <h2 id="assess">Fitting the course assessment</h2>
 <ul>
