@@ -102,16 +102,16 @@ input[type=datetime-local]{font:inherit;font-size:13.5px;padding:5px 6px;border:
 
 <div id="portal" hidden>
 <nav class="tabs" role="tablist">
- <button role="tab" data-t="classes" aria-selected="true">Classes</button>
+ <button role="tab" data-t="guide" aria-selected="true">Instructor guide</button>
+ <button role="tab" data-t="classes" aria-selected="false">Classes</button>
  <button role="tab" data-t="grades" aria-selected="false">Gradebook</button>
  <button role="tab" data-t="people" aria-selected="false" data-owner hidden>Instructors</button>
- <button role="tab" data-t="guide" aria-selected="false">Instructor guide</button>
  <button role="tab" data-t="browser" aria-selected="false">This browser</button>
  <button role="tab" data-t="site" aria-selected="false" data-owner hidden>Site</button>
 </nav>
 
 <!-- ========== CLASSES ========== -->
-<section class="pane on" id="p-classes">
+<section class="pane" id="p-classes">
  <div class="card">
   <div class="row" style="margin-top:0;justify-content:space-between"><h2 style="margin:0">Your classes</h2><span class="note" style="margin:0">Current term: <b id="term-now">not named</b></span></div>
   <p class="note">Give each class's code to its students. They enter it once when they sign in on each device, and their submitted scores go to that class. Each class has its own pass marks, and you choose which labs it gets and when.</p>
@@ -166,7 +166,7 @@ input[type=datetime-local]{font:inherit;font-size:13.5px;padding:5px 6px;border:
 </section>
 
 <!-- ========== GUIDE ========== -->
-<section class="pane" id="p-guide"><div class="card guide" id="guide"><p class="note">Loading…</p></div></section>
+<section class="pane on" id="p-guide"><div class="card guide" id="guide"><p class="note">Loading…</p></div></section>
 
 <!-- ========== THIS BROWSER ========== -->
 <section class="pane" id="p-browser">
@@ -212,7 +212,7 @@ const LABS=CHE.LAB_IDS,LB=CHE.LABS;
 const labName=k=>`${LB[k].unit===3?'Ex '+LB[k].ex:'Ex '+CHE.exNo(k)} · ${LB[k].title}`;
 
 /* ---------- tabs ---------- */
-const TABS=['classes','grades','people','guide','browser','site'];
+const TABS=['guide','classes','grades','people','browser','site'];
 function tab(t){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));history.replaceState(null,'','#'+t);
  if(t==='grades'&&!GB.loaded)loadGrades();if(t==='people')loadPeople();if(t==='guide')loadGuide()}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
@@ -244,7 +244,7 @@ $('#logout').onclick=()=>{sessionStorage.removeItem(CK);localStorage.removeItem(
 function openPortal(){$('#gate').hidden=true;$('#portal').hidden=false;$('#me').hidden=$('#logout').hidden=false;
  $('#me').textContent=ME.name+(ME.owner?' (course owner)':'');document.querySelectorAll('[data-owner]').forEach(e=>e.hidden=!ME.owner);
  showTerm();loadClasses();fillSite();iState();if(ME.owner&&token)connect();
- const h=location.hash.slice(1);tab(TABS.includes(h)&&(ME.owner||!['people','site'].includes(h))?h:'classes')}
+ const h=location.hash.slice(1);tab(TABS.includes(h)&&(ME.owner||!['people','site'].includes(h))?h:'guide')}
 
 /* ---------- classes ---------- */
 function showTerm(){$('#term-now').textContent=TERM||'not named';$('#t-end').value=TERM;
