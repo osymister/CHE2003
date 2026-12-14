@@ -53,6 +53,15 @@ pre.script{background:#0f2133;color:#dfe9f3;border-radius:10px;padding:12px 14px
 <body>
 <header><div class="wrap"><h1>Instructor portal</h1><span id="course"></span><span class="sp"></span><a href="../guide/instructors/">Instructor guide</a><a href="../">Student front page</a></div></header>
 <div class="wrap">
+<section id="gate" class="card" style="max-width:560px;margin:40px auto" hidden>
+ <h2>Instructors only</h2>
+ <p class="note">Enter your gradebook key to open the portal. It is at the top of the script in your Google Sheet (Extensions › Apps Script), on the line that starts <code>const GRADEBOOK_KEY</code>.</p>
+ <form id="gate-f"><label class="f" for="gate-k">Gradebook key</label><input type="password" id="gate-k" autocomplete="off" spellcheck="false">
+ <div class="row"><button type="submit">Open portal</button></div></form>
+ <p class="status" id="gate-st"></p>
+ <div id="gate-first" hidden><p class="note" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">No gradebook is connected to this site yet. If you are the instructor setting it up for the first time, start here.</p><button class="sec" id="gate-setup">Set up the gradebook</button></div>
+</section>
+<div id="portal" hidden>
 <nav class="tabs" role="tablist">
  <button role="tab" data-t="grades" aria-selected="true">Gradebook</button>
  <button role="tab" data-t="setup" aria-selected="false">Connect gradebook</button>
@@ -161,6 +170,7 @@ pre.script{background:#0f2133;color:#dfe9f3;border-radius:10px;padding:12px 14px
 </section>
 
 </div>
+</div>
 
 <script>
 const $=s=>document.querySelector(s),E=CHE.esc;
@@ -237,8 +247,7 @@ let gbKey=localStorage.getItem(GKEY)||'';
 function newKey(){const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(b=>b.toString(16).padStart(2,'0')).join('')}
 function scriptText(){if(!gbKey){gbKey=newKey();localStorage.setItem(GKEY,gbKey)}return GS.replace('%%KEY%%',gbKey)}
 const GS="/* CHE2003 virtual labs: gradebook store.\n   Installed in a Google Sheet (Extensions > Apps Script) and deployed as a web app\n   (Execute as: Me, Who has access: Anyone). Students' labs POST submitted quiz scores here;\n   the instructor portal reads them back with the key below. */\nconst GRADEBOOK_KEY = '%%KEY%%';\nconst TAB = 'Submissions';\nconst HEAD = ['Received', 'First name', 'Last name', 'Student ID', 'Lab ID', 'Lab', 'Quiz', 'Score', 'Total', 'Percent', 'First score', 'Attempts', 'Submitted at', 'Client ID'];\n\nfunction tab_() {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  let sh = ss.getSheetByName(TAB);\n  if (!sh) {\n    sh = ss.insertSheet(TAB, 0);\n    sh.appendRow(HEAD);\n    sh.setFrozenRows(1);\n    sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold');\n  }\n  return sh;\n}\nfunction out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\nfunction txt_(v, n) { const s = String(v == null ? '' : v).slice(0, n || 80); return \"'\" + s; }\nfunction num_(v) { const x = Number(v); return isFinite(x) ? x : ''; }\n\nfunction doPost(e) {\n  let d;\n  try { d = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'bad request' }); }\n  const items = (Array.isArray(d.items) ? d.items : [d]).slice(0, 100);\n  const lock = LockService.getScriptLock();\n  lock.waitLock(20000);\n  try {\n    const sh = tab_(), last = sh.getLastRow();\n    const seen = new Set(last > 1 ? sh.getRange(2, HEAD.length, last - 1, 1).getDisplayValues().map(r => r[0]) : []);\n    const rows = [], done = [];\n    items.forEach(v => {\n      const k = String(v.k || '').slice(0, 40);\n      if (!k || !v.id) return;\n      done.push(k);\n      if (seen.has(k)) return;\n      seen.add(k);\n      rows.push([new Date(), txt_(v.firstname, 40), txt_(v.lastname, 40), txt_(v.id, 20), txt_(v.lab, 8), txt_(v.labTitle),\n        v.quiz === 'post' ? 'Post-lab' : 'Pre-lab', num_(v.score), num_(v.total), num_(v.percent), num_(v.firstscore), num_(v.attempts),\n        txt_(v.submitted, 30), txt_(k, 40)]);\n    });\n    if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEAD.length).setValues(rows);\n    return out_({ ok: true, saved: rows.length, done: done });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction doGet(e) {\n  const p = (e && e.parameter) || {};\n  if (p.ping) return out_({ ok: true, app: 'che2003' });\n  if (p.key !== GRADEBOOK_KEY) return out_({ ok: false, error: 'key' });\n  return out_({ ok: true, rows: tab_().getDataRange().getDisplayValues() });\n}\n";
-function showSetup(){$('#su-code').textContent=scriptText();$('#su-key').textContent=gbKey;$('#su-key2').value=gbKey;$('#su-url').value=$('#su-url').value||S.scoreUrl||''}
-showSetup();
+function showSetup(){if(!S.scoreUrl&&!gbKey)scriptText();$('#su-code').textContent=gbKey?GS.replace('%%KEY%%',gbKey):'';$('#su-key').textContent=gbKey;$('#su-key2').value=gbKey;$('#su-url').value=$('#su-url').value||S.scoreUrl||''}
 $('#su-copy').onclick=e=>{const t=scriptText();const done=()=>{e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy setup script',2500)};
  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(done,()=>{const r=document.createRange();r.selectNodeContents($('#su-code'));$('#su-code').parentNode.open=true;getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy');done()})};
 const okUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u);
@@ -324,7 +333,18 @@ $('#gb-csv').onclick=()=>{const t=GB.table,n0=t[0].length-GB.ncols;const q=v=>{v
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=gbName('csv');a.click()};
 $('#gb-raw').onclick=()=>dlXlsx(GB.raw,'che2003-all-submissions-'+new Date().toISOString().slice(0,10)+'.xlsx');
 
-loadGrades();
+/* ---------- gate: the portal opens only with a gradebook key that the Sheet accepts ---------- */
+function openPortal(t){$('#gate').hidden=true;$('#portal').hidden=false;showSetup();if(t)tab(t);else loadGrades()}
+async function tryKey(k,quiet){const u=gbUrl();if(!u||!/^[0-9a-f]{24}$/.test(k))return false;
+ try{const j=await gbGet(u,'key='+encodeURIComponent(k));return !!j.ok}catch(e){if(!quiet)st('#gate-st','Could not reach the gradebook. Check your connection.');return null}}
+$('#gate-f').onsubmit=async e=>{e.preventDefault();const k=$('#gate-k').value.trim().toLowerCase();st('#gate-st','Checking…',1);
+ const ok=await tryKey(k);if(ok){gbKey=k;localStorage.setItem(GKEY,k);openPortal()}else if(ok===false)st('#gate-st','That key was not accepted.')};
+$('#gate-setup').onclick=()=>openPortal('setup');
+(async()=>{
+ if(!gbUrl()){$('#gate').hidden=false;$('#gate-first').hidden=false;$('#gate-f').hidden=true;$('#gate p.note').hidden=true;return}
+ if(gbKey&&await tryKey(gbKey,true)){openPortal();return}
+ $('#gate').hidden=false;
+})();
 </script>
 </body>
 </html>
