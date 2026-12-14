@@ -31,6 +31,7 @@ nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:22px 0 
  [id^="c-"] .tbl table,[id^="c-"] .tbl tbody,[id^="c-"] .tbl tr,[id^="c-"] .tbl td,[id^="c-"] .tbl th{display:block;width:auto}
  [id^="c-"] .tbl thead{display:none}[id^="c-"] .tbl tr{border-bottom:1px solid var(--line);padding:6px 0}[id^="c-"] .tbl td{border:0;padding:3px 8px}
  [id^="c-"] .tbl td input[type=datetime-local]{width:100%;box-sizing:border-box}[id^="c-"] .tbl td *{white-space:normal!important}
+ #pi-list table,#pi-list tbody,#pi-list tr,#pi-list td{display:block;width:auto}#pi-list thead{display:none}#pi-list tr{border-bottom:1px solid var(--line);padding:8px 0}#pi-list td{border:0;padding:2px 10px}#pi-list td:nth-child(2)::before{content:"Classes: "}#pi-list td:nth-child(4)::before{content:"Added "}#pi-list td:last-child{padding-top:6px}
  [id^="c-"] .tbl td:nth-child(3)::before{content:"Opens (optional)";display:block;font-size:12px;color:var(--mute)}
  [id^="c-"] .tbl td:nth-child(4)::before{content:"Closes (optional)";display:block;font-size:12px;color:var(--mute)}}
 nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:600 15px "IBM Plex Sans";padding:10px 14px;cursor:pointer;border-radius:0}
@@ -157,7 +158,7 @@ input[type=datetime-local]{font:inherit;font-size:13.5px;padding:5px 6px;border:
 <section class="pane" id="p-people">
  <div class="card">
   <h2>Instructor codes</h2>
-  <p class="note">Issue a code to each instructor who teaches a section. They log in here with it and see only their own classes and students. A code is shown once: copy it and send it privately. Only a hash of it is stored.</p>
+  <p class="note">Issue a code to each instructor who teaches a section. They log in here with it and see only their own classes and students. Copy a new code and send it privately. To see a code again later, press <b>Show code</b> and type your owner code; the Sheet keeps codes only in scrambled form.</p>
   <form id="pi-f" class="row"><input type="text" id="pi-name" placeholder="Instructor's name" style="flex:1 1 260px"><button type="submit">Add instructor</button></form>
   <div id="pi-new"></div>
   <p class="status" id="pi-st"></p>
@@ -309,11 +310,19 @@ $('#t-name').onclick=async()=>{const t=$('#t-end').value.trim();try{const j=awai
 async function loadPeople(){if(!ME.owner)return;$('#pi-list').innerHTML='<p class="note" style="padding:10px">Loading…</p>';
  try{const j=await api('instructors');if(!j.ok)throw j.error;
   $('#pi-list').innerHTML=`<table><thead><tr><th>Name</th><th>Classes</th><th>Status</th><th>Added</th><th></th></tr></thead><tbody>${j.instructors.map(p=>`<tr><td>${E(p.name)}</td><td>${p.classes}</td><td>${p.active?'<span class="tag ok">Active</span>':'<span class="tag bad">Revoked</span>'}</td><td>${E(String(p.created).slice(0,10))}</td>
-   <td><button class="sec small" data-act="${p.active?0:1}" data-id="${E(p.id)}">${p.active?'Revoke':'Restore'}</button> <button class="sec small" data-reset="${E(p.id)}" data-n="${E(p.name)}">New code</button></td></tr>`).join('')||'<tr><td colspan="5" class="note">No other instructors yet.</td></tr>'}</tbody></table>`;
+   <td><button class="sec small" data-act="${p.active?0:1}" data-id="${E(p.id)}">${p.active?'Revoke':'Restore'}</button> <button class="sec small" data-show="${E(p.id)}" data-n="${E(p.name)}">Show code</button> <button class="sec small" data-reset="${E(p.id)}" data-n="${E(p.name)}">New code</button></td></tr>`).join('')||'<tr><td colspan="5" class="note">No other instructors yet.</td></tr>'}</tbody></table>`;
   document.querySelectorAll('#pi-list [data-act]').forEach(b=>b.onclick=async()=>{b.disabled=true;await api('setInstructor',{id:b.dataset.id,active:b.dataset.act==='1'});loadPeople()});
+  document.querySelectorAll('#pi-list [data-show]').forEach(b=>b.onclick=()=>askOwner(b.dataset.show,b.dataset.n));
   document.querySelectorAll('#pi-list [data-reset]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await api('resetInstructor',{id:b.dataset.reset});if(r.ok)showCode(b.dataset.n,r.code);loadPeople()})}
  catch(e){$('#pi-list').innerHTML='<p class="status bad" style="padding:10px">Could not load instructors.</p>'}}
-function showCode(n,c){$('#pi-new').innerHTML=`<div class="newcode"><p style="margin:0 0 6px">Code for <b>${E(n)}</b>. It is shown only now: copy it and send it to them privately.</p><div class="code">${E(c)}</div><button class="sec small" id="pi-copy">Copy code</button></div>`;
+/* showing a code again needs the owner code typed again, even when logged in */
+function askOwner(id,n){$('#pi-new').innerHTML=`<form class="newcode" id="pi-ask"><p style="margin:0 0 6px">To show the code for <b>${E(n)}</b>, type your owner code.</p>
+  <div class="row" style="margin:0"><input type="password" id="pi-oc" autocomplete="current-password" placeholder="Owner code" style="flex:1 1 200px"><button type="submit">Show code</button><button type="button" class="sec" id="pi-cx">Cancel</button></div><p class="status" id="pi-ost"></p></form>`;
+ $('#pi-cx').onclick=()=>$('#pi-new').innerHTML='';$('#pi-oc').focus();
+ $('#pi-ask').onsubmit=async e=>{e.preventDefault();st('#pi-ost','Checking…',1);
+  try{const j=await api('revealCode',{id,confirm:$('#pi-oc').value.trim()});if(!j.ok)throw j.error;showCode(n,j.code)}catch(err){st('#pi-ost',typeof err==='string'?err:'Could not show the code. Check your connection.')}};
+ $('#pi-new').scrollIntoView({block:'nearest'})}
+function showCode(n,c){$('#pi-new').innerHTML=`<div class="newcode"><p style="margin:0 0 6px">Code for <b>${E(n)}</b>. Copy it and send it to them privately. You can show it again later with <b>Show code</b> and your owner code.</p><div class="code">${E(c)}</div><button class="sec small" id="pi-copy">Copy code</button></div>`;
  $('#pi-copy').onclick=e=>{navigator.clipboard?.writeText(c);e.target.textContent='Copied'}}
 $('#pi-f').onsubmit=async e=>{e.preventDefault();const n=$('#pi-name').value.trim();if(!n){st('#pi-st','Enter the instructor\'s name.');return}
  try{const j=await api('addInstructor',{name:n});if(!j.ok)throw j.error;$('#pi-name').value='';st('#pi-st','',1);showCode(n,j.code);loadPeople()}catch(e){st('#pi-st',typeof e==='string'?e:'Could not add the instructor.')}};
