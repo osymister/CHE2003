@@ -110,6 +110,8 @@ function who(){const st=CHE.student(),box=$('#who');
  $('#out').onclick=()=>{CHE.signOut();all()}}
 
 function units(){const st=CHE.student();
+ /* with a gradebook, labs show only once the student has joined a class (the class decides what is released) */
+ if(CHE.hubOn()&&!CHE.isInstructor()&&!(st&&st.cls)){$('#units').innerHTML=`<section class="unit"><div class="uh"><span class="n">Labs</span><h3>Join your class to see your labs</h3></div><p style="color:var(--mute);margin:0">${st?'Add the class code your instructor gave you (top of this page).':'Sign in above with your name, student ID and the class code your instructor gave you.'} Your labs, their opening dates and quiz rules come from your class.</p></section>`;return}
  $('#units').innerHTML=CHE.UNITS.map(u=>{const ks=SHOWN.filter(k=>CHE.LABS[k].unit===u.n);
   return `<section class="unit"><div class="uh"><span class="n">Unit ${u.n}</span><h3>${E(u.title)}</h3><span class="h">${u.hours} h</span></div>${ks.length?`<div class="grid">${ks.map(card).join('')}</div>`:'<p style="color:var(--mute);margin:0">No labs released for this unit yet.</p>'}</section>`}).join('')}
 function card(k){const st=CHE.student(),L=CHE.LABS[k],pre=CHE.rec(k,'pre'),post=CHE.rec(k,'post'),gated=S.gating[k],a=CHE.avail(k),inst=CHE.isInstructor();

@@ -473,7 +473,11 @@ function postText(){const {rows}=analyse(),r10=rows[10],r9=rows[9],r11=rows[11];
  q('pq1',`2. Using steam table values of h_fg and v_g at that same pressure, what is the Clausius-Clapeyron gradient dp/dT, in bar/K? Use T in kelvin.${r10.m==null?' (Record a temperature at 10 bar gauge first.)':''}`);
  q('pq2',`3. From your mean temperatures at 9 and 11 bar gauge, what is the gradient of your P–T curve at 10 bar gauge, in bar/K?${postCtx.ge==null?' (Record temperatures at 9, 10 and 11 bar gauge first.)':''}`)}
 function quiz(form,Q,pref){form.innerHTML=Q.map((x,i)=>x.num?`<div class="q"><p id="pq${i}"></p><input type="number" step="any" id="${pref}${i}" inputmode="decimal" aria-label="Answer to question ${i+1}"><div class="fb" id="${pref}f${i}"></div></div>`
- :`<div class="q"><p>${i+1}. ${CHEesc(x.q)}</p>${x.o.map((o,j)=>`<label><input type="radio" name="${pref}${i}" value="${j}">${CHEesc(o)}</label>`).join('')}<div class="fb" id="${pref}f${i}"></div></div>`).join('')}
+ :`<div class="q"><p>${i+1}. ${CHEesc(x.q)}</p>${x.o.map((o,j)=>`<label><input type="radio" name="${pref}${i}" value="${j}">${CHEesc(o)}</label>`).join('')}<div class="fb" id="${pref}f${i}"></div></div>`).join('');
+ /* answers are kept while the page is closed (e.g. to reread the manual) */
+ let sv={};try{sv=JSON.parse(localStorage.getItem('che2003-u3m-q'+pref)||'{}')}catch(e){}
+ Object.keys(sv).forEach(n=>{const r=form.querySelector(`input[name="${n}"][value="${sv[n]}"]`),t=document.getElementById(n);if(r)r.checked=true;else if(t&&t.type==='number')t.value=sv[n]});
+ form.oninput=()=>{const o={};form.querySelectorAll('input').forEach(e=>{if(e.type==='radio'){if(e.checked)o[e.name]=e.value}else if(e.value!=='')o[e.id]=e.value});try{localStorage.setItem('che2003-u3m-q'+pref,JSON.stringify(o))}catch(e){}}}
 function CHEesc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function check(form,Q,pref,out){let sc=0,tot=0;Q.forEach((x,i)=>{const fb=$('#'+pref+'f'+i);fb.className='fb show';
  if(x.num){const ref=postCtx[x.num];const v=parseFloat($('#'+pref+i).value);
@@ -481,12 +485,12 @@ function check(form,Q,pref,out){let sc=0,tot=0;Q.forEach((x,i)=>{const fb=$('#'+
   tot++;const ok=isFinite(v)&&Math.abs(v-ref)<=Math.abs(ref)*0.03;if(ok)sc++;fb.classList.add(ok?'good':'bad');
   fb.textContent=(ok?'Correct. ':'Not quite. ')+(x.num=='ts'?`The tables give ${ref.toFixed(1)} °C at ${postCtx.pa.toFixed(3)} bar.`:x.num=='cc'?`h_fg/(T·v_g) gives ${ref.toFixed(4)} bar/K (${(ref*100).toFixed(2)} kPa/K).`:`(P11 − P9)/(T11 − T9) from your means gives ${ref.toFixed(4)} bar/K.`);return}
  tot++;const c=form.querySelector(`input[name="${pref}${i}"]:checked`);const ok=c&&+c.value===x.a;if(ok)sc++;fb.classList.add(ok?'good':'bad');fb.textContent=(ok?'Correct. ':c?'Not quite. ':'No answer. ')+x.w});
- $(out).textContent=`${sc} out of ${tot} (${tot?Math.round(100*sc/tot):0} %)`;if(window.CHE&&tot===Q.length)CHE.score('u3m',pref==='a'?'pre':'post',sc,tot)}
+ $(out).textContent=`${sc} out of ${tot} (${tot?Math.round(100*sc/tot):0} %)`;if(window.CHE&&(tot===Q.length||window.CHE_FORCE))CHE.score('u3m',pref==='a'?'pre':'post',sc,Q.length)}
 quiz($('#preQ'),PRE,'a');quiz($('#postQ'),POST,'b');
 $('#preChk').onclick=()=>check($('#preQ'),PRE,'a','#preScore');
 $('#postChk').onclick=()=>check($('#postQ'),POST,'b','#postScore');
-$('#preRst').onclick=()=>{quiz($('#preQ'),PRE,'a');$('#preScore').textContent=''};
-$('#postRst').onclick=()=>{quiz($('#postQ'),POST,'b');$('#postScore').textContent='';postText()};
+$('#preRst').onclick=()=>{try{localStorage.removeItem('che2003-u3m-qa')}catch(e){}quiz($('#preQ'),PRE,'a');$('#preScore').textContent=''};
+$('#postRst').onclick=()=>{try{localStorage.removeItem('che2003-u3m-qb')}catch(e){}quiz($('#postQ'),POST,'b');$('#postScore').textContent='';postText()};
 setBtn();render();
 }
 </script>

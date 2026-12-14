@@ -245,14 +245,14 @@ function showTerm(){$('#term-now').textContent=TERM||'not named';$('#t-end').val
  $('#gb-term').innerHTML=`<option value="">${E(TERM||'Current term')}</option>`+TERMS.map(t=>`<option value="${E(t)}">${E(t)}</option>`).join('')}
 async function loadClasses(){$('#cl-list').innerHTML='<div class="card note">Loading classes…</div>';
  try{const j=await api('classes');if(!j.ok)throw j.error;CLASSES=j.classes;drawClasses();fillGbClasses()}catch(e){$('#cl-list').innerHTML='<div class="card status bad">Could not load your classes. Reload the page to try again.</div>'}}
-const defSettings=()=>({passMark:SITE.passMark,submitMark:SITE.submitMark??SITE.passMark,showCheckValues:!!SITE.showCheckValues,gating:Object.assign({},SITE.gating),labs:JSON.parse(JSON.stringify(SITE.labs||{}))});
+const defSettings=()=>({passMark:SITE.passMark,submitMark:SITE.submitMark??SITE.passMark,showCheckValues:!!SITE.showCheckValues,gating:Object.assign({},SITE.gating),labs:JSON.parse(JSON.stringify(SITE.labs||{})),quizMinutes:Object.assign({pre:30,post:30},SITE.quizMinutes||{})});
 function drawClasses(){const old=$('#cl-old').checked,list=CLASSES.filter(c=>old||c.active);
  $('#cl-list').innerHTML=list.length?list.map(classCard).join(''):`<div class="card note">${CLASSES.length?'No active classes.':'No classes yet. Create one above.'}</div>`;
  list.forEach(c=>{const el=document.getElementById('c-'+c.code);
   el.querySelector('[data-save]').onclick=()=>saveClass(c,el);
   el.querySelector('[data-copy]').onclick=e=>{navigator.clipboard?.writeText(c.code);e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy code',2000)};
   el.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>el.querySelectorAll(`[data-on]`).forEach(x=>x.checked=b.dataset.all==='1'))})}
-function classCard(c){const s=Object.assign(defSettings(),c.settings||{}),g=Object.assign({},SITE.gating,s.gating||{}),L=s.labs||{};
+function classCard(c){const s=Object.assign(defSettings(),c.settings||{}),qm=Object.assign({pre:30,post:30},s.quizMinutes||{}),g=Object.assign({},SITE.gating,s.gating||{}),L=s.labs||{};
  const rows=CHE.UNITS.map(u=>`<tr><th colspan="4" style="background:#f6f8fa">Unit ${u.n} · ${E(u.title)}</th></tr>`+LABS.filter(k=>LB[k].unit===u.n).map(k=>{const a=L[k]||{};
   return `<tr><td><label class="check" style="margin:0"><input type="checkbox" data-on="${k}" ${a.on!==false?'checked':''}><span>${E(labName(k))}</span></label></td>
    <td><label class="check" style="margin:0"><input type="checkbox" data-g="${k}" ${g[k]!==false?'checked':''}><span>Locked until pre-lab passed</span></label></td>
@@ -264,6 +264,7 @@ function classCard(c){const s=Object.assign(defSettings(),c.settings||{}),g=Obje
   <div class="cols">
    <div><label class="f">Pre-lab pass mark (%)</label><input type="number" data-pass min="0" max="100" step="5" value="${s.passMark}"></div>
    <div><label class="f">Score needed to submit (%)</label><input type="number" data-sub min="0" max="100" step="5" value="${s.submitMark}"></div>
+   <div><label class="f">Quiz time limit (minutes, 0 = untimed)</label><div class="row" style="margin:0;gap:8px;flex-wrap:nowrap"><label style="flex:1">Pre-lab<input type="number" data-tpre min="0" max="240" step="5" value="${qm.pre}"></label><label style="flex:1">Post-lab<input type="number" data-tpost min="0" max="240" step="5" value="${qm.post}"></label></div></div>
    <div><label class="f">Options</label><label class="check"><input type="checkbox" data-chk ${s.showCheckValues?'checked':''}><span>Show check values to students</span></label>
     <label class="check"><input type="checkbox" data-act ${c.active?'checked':''}><span>Active (untick to retire this code)</span></label></div>
   </div>
@@ -274,7 +275,8 @@ function classCard(c){const s=Object.assign(defSettings(),c.settings||{}),g=Obje
   </details>
   <div class="row"><button data-save>Save class</button><span class="status" data-st style="margin:0"></span></div></div>`}
 let openCls='';
-function readCard(el){const s={passMark:+el.querySelector('[data-pass]').value,submitMark:+el.querySelector('[data-sub]').value,showCheckValues:el.querySelector('[data-chk]').checked,gating:{},labs:{}};
+function readCard(el){const s={passMark:+el.querySelector('[data-pass]').value,submitMark:+el.querySelector('[data-sub]').value,showCheckValues:el.querySelector('[data-chk]').checked,gating:{},labs:{},
+  quizMinutes:{pre:Math.max(0,Math.min(240,Math.round(+el.querySelector('[data-tpre]').value||0))),post:Math.max(0,Math.min(240,Math.round(+el.querySelector('[data-tpost]').value||0)))}};
  LABS.forEach(k=>{s.gating[k]=el.querySelector(`[data-g="${k}"]`).checked;s.labs[k]={on:el.querySelector(`[data-on="${k}"]`).checked,open:el.querySelector(`[data-open="${k}"]`).value,close:el.querySelector(`[data-close="${k}"]`).value}});return s}
 async function saveClass(c,el){const out=el.querySelector('[data-st]'),s=readCard(el),bad=LABS.find(k=>s.labs[k].open&&s.labs[k].close&&s.labs[k].close<=s.labs[k].open);
  if(bad){out.textContent=`${labName(bad)} closes before it opens.`;out.className='status bad';return}
@@ -356,10 +358,10 @@ function fillGbClasses(){const cur=$('#gb-cls').value;
  $('#gb-cls').innerHTML=(CLASSES.length>1?'<option value="*">All my classes</option>':'')+CLASSES.map(c=>`<option value="${E(c.code)}">${E(c.name)} (${E(c.code)})${c.active?'':' · retired'}</option>`).join('');
  if(cur&&[...$('#gb-cls').options].some(o=>o.value===cur))$('#gb-cls').value=cur;else{const a=CLASSES.find(c=>c.active);if(a)$('#gb-cls').value=a.code}}
 function parseSubs(rows){
- const h=rows[0]||[],c={cl:col(h,'class'),fn:col(h,'first name'),ln:col(h,'last name'),id:col(h,'student id'),lab:col(h,'lab id'),qz:col(h,'quiz'),sc:col(h,'score'),tot:col(h,'total'),fs:col(h,'first score'),at:col(h,'attempts'),sub:col(h,'submitted at')};
+ const h=rows[0]||[],c={cl:col(h,'class'),fn:col(h,'first name'),ln:col(h,'last name'),id:col(h,'student id'),lab:col(h,'lab id'),qz:col(h,'quiz'),sc:col(h,'score'),tot:col(h,'total'),fs:col(h,'first score'),at:col(h,'attempts'),sub:col(h,'submitted at'),tm:col(h,'time (min)'),tl:col(h,'time limit (min)')};
  const out=[];rows.slice(1).forEach((r,i)=>{const id=String(r[c.id]).trim().toUpperCase(),lab=String(r[c.lab]).trim();if(!id||!LB[lab])return;
   const tot=parseFloat(r[c.tot]),sc=parseFloat(r[c.sc]),fs=parseFloat(r[c.fs]);if(!(tot>0)||!isFinite(sc))return;
-  out.push({cls:c.cl>=0?String(r[c.cl]):'',id,fn:String(r[c.fn]).trim(),ln:String(r[c.ln]).trim(),lab,kind:/post/i.test(r[c.qz])?'post':'pre',best:sc/tot,first:isFinite(fs)?fs/tot:null,att:+r[c.at]||0,sub:r[c.sub],i})});
+  out.push({cls:c.cl>=0?String(r[c.cl]):'',id,fn:String(r[c.fn]).trim(),ln:String(r[c.ln]).trim(),lab,kind:/post/i.test(r[c.qz])?'post':'pre',best:sc/tot,first:isFinite(fs)?fs/tot:null,att:+r[c.at]||0,sub:r[c.sub],tm:c.tm>=0&&r[c.tm]!==''?parseFloat(r[c.tm]):null,tl:c.tl>=0&&r[c.tl]!==''?parseFloat(r[c.tl]):null,i})});
  return out}
 /* labs shown: those released to the chosen class, or that anyone submitted */
 function gbLabs(){const v=$('#gb-cls').value,c=CLASSES.find(x=>x.code===v),sub=new Set((GB.subs||[]).map(r=>r.lab));
@@ -393,6 +395,9 @@ function buildGrades(){
  GB.table=table;GB.ncols=heads.length;const n0=table[0].length-heads.length;
  $('#gb-out').hidden=false;
  $('#gb-out').innerHTML=`<table><thead><tr>${table[0].map((x,j)=>`<th${j>=n0?' style="white-space:normal;min-width:120px"':''}>${E(x)}</th>`).join('')}</tr></thead><tbody>${table.slice(1).map(r=>`<tr>${r.map((x,j)=>`<td${j>=n0?' class="n"':''}>${j>=n0?pctTxt(x):E(x)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${table[0].length}" class="note">No submissions yet.</td></tr>`}</tbody></table>`;
+ /* timed quizzes: an attempt more than 30 s over its limit (e.g. a changed computer clock) */
+ const over=[];for(const s of studs)for(const c of quizCols){const r=s.q[c.k+c.q];if(r&&r.tm!=null&&r.tl>0&&r.tm>r.tl+0.5)over.push(`${s.fn} ${s.ln} (${s.id}), Ex ${CHE.exNo(c.k)} ${c.q==='pre'?'pre-lab':'post-lab'}: ${r.tm} min of ${r.tl}`)}
+ if(over.length)warn.push(`Over the time limit (${over.length}): ${over.map(E).join('; ')}. Check these by hand.`);
  $('#gb-warn').innerHTML=warn.map(w=>`<p class="note" style="color:var(--warn)">${w}</p>`).join('');
  st('#gb-st',`${studs.length} student${studs.length!==1?'s':''}, ${GB.subs.length} submission${GB.subs.length!==1?'s':''}.`,1);
  $('#gb-xlsx').disabled=$('#gb-csv').disabled=$('#gb-raw').disabled=false}

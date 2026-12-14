@@ -640,6 +640,8 @@ function renderQuiz(w){const box=$('q-'+w),A=S.quiz[w];
  $('s-'+w).textContent=sc+' / '+done+(done?' ('+Math.round(100*sc/done)+' %)':'');$('d-'+w).textContent=done<QZ[w].length?(QZ[w].length-done)+' of '+QZ[w].length+' questions left.':'Finished: '+Math.round(sc/QZ[w].length*100)+' %.'}
 ['pre','post'].forEach(w=>{$('q-'+w).addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b||b.disabled)return;S.quiz[w][b.dataset.q]=+b.dataset.o;save();renderQuiz(w);const A=S.quiz[w];if(window.CHE&&Object.keys(A).length==QZ[w].length)CHE.score('u3l',w,QZ[w].filter((q,i)=>A[i]==q[2]).length,QZ[w].length)});
  $('r-'+w).addEventListener('click',()=>{S.quiz[w]={};save();renderQuiz(w)})});
+/* time-up hook for the quiz timer: unanswered questions count as wrong */
+window.CHE_FINISH=w=>{QZ[w].forEach((q,i)=>{if(S.quiz[w][i]==null)S.quiz[w][i]=-1});save();renderQuiz(w);if(window.CHE)CHE.score('u3l',w,QZ[w].filter((q,i)=>S.quiz[w][i]==q[2]).length,QZ[w].length)};
 
 // ---------- routing ----------
 const VIEWS=['prelab','rig','analysis','postlab'];
