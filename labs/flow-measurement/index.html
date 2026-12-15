@@ -512,6 +512,7 @@ $('rec').addEventListener('submit',e=>{e.preventDefault();
 $('undo').addEventListener('click',()=>{S.rows.pop();save();renderTable()});
 let clrArm=false;$('clr').addEventListener('click',()=>{if(!clrArm){clrArm=true;$('clr').textContent='Tap again to clear';setTimeout(()=>{clrArm=false;$('clr').textContent='Clear all'},3000);return}
  S.rows=[];save();renderTable();clrArm=false;$('clr').textContent='Clear all'});
+window.CHE_DATA=()=>S.rows.length?['run,valve_pct,rotameter_mm,mass_kg,time_s,'+HID.map(h=>h+'_mm').join(',')+',temp_C',...S.rows.map((r,k)=>[k+1,r.valve,r.R,r.m,r.t,...r.h,r.T].join(','))].join('\n'):'';
 $('copy').addEventListener('click',async()=>{const csv=['run,valve_pct,rotameter_mm,mass_kg,time_s,'+HID.map(h=>h+'_mm').join(',')+',temp_C',...S.rows.map((r,k)=>[k+1,r.valve,r.R,r.m,r.t,...r.h,r.T].join(','))].join('\n');
  try{await navigator.clipboard.writeText(csv);$('recmsg').textContent='Table copied. Paste it into Excel or your report.'}catch(e){$('recmsg').textContent='Copy was blocked by the browser. Select the table and copy it by hand.'}});
 $('ex').addEventListener('click',()=>{const T=+L.T.toFixed(1),M=350-(levels(QMAX,T,0)[0]);

@@ -103,13 +103,14 @@
   const cleanCls = v => String(v || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
   function applyClass() {
     const c = DB.cls, st = DB.student;
-    ['passMark', 'submitMark', 'showCheckValues', 'gating', 'labs', 'quizMinutes'].forEach(k => S[k] = JSON.parse(JSON.stringify(SITE[k] == null ? null : SITE[k])));
+    ['passMark', 'submitMark', 'showCheckValues', 'gating', 'labs', 'quizMinutes', 'report'].forEach(k => S[k] = JSON.parse(JSON.stringify(SITE[k] == null ? null : SITE[k])));
     S.gating = S.gating || {}; S.labs = S.labs || {};
     if (c && st && c.code === st.cls && c.settings) {
       const x = c.settings;
       ['passMark', 'submitMark', 'showCheckValues'].forEach(k => { if (x[k] != null) S[k] = x[k]; });
       Object.assign(S.gating, x.gating || {}); Object.assign(S.labs, x.labs || {});
       if (x.quizMinutes) S.quizMinutes = Object.assign({}, S.quizMinutes, x.quizMinutes);
+      if (x.report) S.report = x.report;
     }
     fillGating();
   }
@@ -320,6 +321,13 @@
 #che-manual-confirm{margin:28px 0 8px;padding:16px 18px;border:2px solid #0f2133;border-radius:8px;font-family:system-ui,sans-serif}#che-manual-confirm p{margin:0 0 10px}.che-mdone{color:#1d7a4c;font-weight:600}
 .che-mbtn{display:inline-block;font:600 15px system-ui,sans-serif;background:#0f2133;color:#fff!important;border:0;border-radius:6px;padding:9px 18px;cursor:pointer;text-decoration:none}
 @media print{.che-bar,#che-manual-confirm,.che-toast,.che-steps{display:none!important}}
+.che-report{max-width:1200px;margin:36px auto 0;padding:0 16px;box-sizing:border-box;clear:both;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#0f2133}
+.che-report>*{max-width:none}.che-report{overflow-wrap:anywhere}
+.che-report h3{margin:0 0 6px;font-size:18px}.che-report p{margin:6px 0}
+#che-report .che-rdue{color:#0f2133}#che-report .che-rdue.late{color:#a3361f}#che-report .che-rextra{border-left:3px solid #c98a2e;padding-left:10px}
+.che-rbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}.che-rmsg{color:#445;font-size:14px}
+.che-report .che-mbtn{font:600 15px system-ui,-apple-system,"Segoe UI",sans-serif;background:#0f2133;color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+@media print{.che-rbtns{display:none!important}}
 .che-steps{max-width:1200px;margin:36px auto 44px;padding:0 16px;display:flex;gap:12px;font:15px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;box-sizing:border-box;clear:both}
 .che-steps a{flex:0 1 50%;display:block;border:1px solid #c7d2dc;border-radius:10px;padding:12px 16px;background:#fff;color:#0f2133;text-decoration:none;font-weight:600;box-shadow:0 2px 8px rgba(15,33,51,.06)}
 .che-steps a:hover{border-color:#0f2133}.che-steps small{display:block;color:#5a6b7c;font-weight:500;font-size:13px;margin-bottom:2px}
@@ -653,6 +661,59 @@
       const t = document.getElementById(h.slice(1)); setTimeout(() => { if (t && t.offsetParent !== null) t.scrollIntoView(); else window.scrollTo(0, 0); }, 0); }; });
   }
 
+  /* ---------- lab report: the instructor's write-up instructions and the student's data ----------
+     Instructions and due dates come from the class settings (report.all for every lab, report.labs[id]
+     for one lab). Reports are handed in on Moodle, not here. Each lab page may set window.CHE_DATA to a
+     function returning its recorded data as CSV text, or as [{title, csv}] sections. */
+  const DEFAULT_REPORT = 'Write a lab report on this exercise using your own data from this lab. Follow the report format your instructor gives you, and hand it in on Moodle within one week of doing the lab.';
+  function reportInfo(lab) {
+    const r = S.report || {}, l = (r.labs || {})[lab] || {};
+    return { all: String(r.all || '').trim() || DEFAULT_REPORT, extra: String(l.text || '').trim(), due: l.due || '' };
+  }
+  const richText = t => esc(t).replace(/https?:\/\/[^\s<]+[^\s<.,;:)]/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/\n/g, '<br>');
+  function reportHTML(lab, manual) {
+    const ri = reportInfo(lab), due = ri.due ? new Date(ri.due) : null, late = due && due < new Date();
+    return `${manual ? '<h2>Lab report</h2>' : '<h3>Lab report</h3>'}
+      ${due ? `<p class="che-rdue${late ? ' late' : ''}"><b>Due ${esc(fmtWhen(due))}</b>${late ? ' (past)' : ''}</p>` : ''}
+      <p>${richText(ri.all)}</p>${ri.extra ? `<p class="che-rextra"><b>For this lab:</b><br>${richText(ri.extra)}</p>` : ''}
+      ${manual ? '' : '<div class="che-rbtns"><button type="button" class="che-mbtn" data-dl>Download my data</button><span class="che-rmsg" aria-live="polite"></span></div>'}`;
+  }
+  function dataSections() {
+    let d = null; try { d = typeof window.CHE_DATA === 'function' ? window.CHE_DATA() : null; } catch (e) { d = null; }
+    if (typeof d === 'string') d = [{ title: 'Data', csv: d }];
+    if (Array.isArray(d)) return d.filter(x => x && String(x.csv || '').trim());
+    /* fallback: every table on the page except the symbols table */
+    const q = v => { v = String(v ?? '').replace(/\s+/g, ' ').trim(); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    return [...document.querySelectorAll('main table, body > table, section table')].filter(t => !t.closest('.che-nom,#che-nom,.che-modal') && t.rows.length > 1)
+      .map((t, i) => ({ title: 'Table ' + (i + 1), csv: [...t.rows].map(r => [...r.cells].map(c => q(c.querySelector('input') ? c.querySelector('input').value : c.textContent)).join(',')).join('\n') }));
+  }
+  function downloadData(btn) {
+    const msg = btn && btn.parentNode.querySelector('.che-rmsg'), secs = dataSections();
+    if (!secs.length) { if (msg) msg.textContent = 'No data recorded yet. Take some readings on the rig first.'; return; }
+    const st = DB.student || {}, L = LABS[LAB];
+    const head = [S.course, `Exercise ${exNo(LAB)}: ${L.title}`, `Student: ${st.name || ''}`, `Student ID: ${st.id || ''}`, `Class: ${st.cls || ''}`, `Downloaded: ${new Date().toLocaleString()}`].map(x => '# ' + String(x).replace(/[\r\n]+/g, ' '));
+    const body = secs.map(x => (secs.length > 1 || x.title !== 'Data' ? '# ' + x.title + '\n' : '') + String(x.csv).trim()).join('\n\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + head.join('\n') + '\n\n' + body + '\n'], { type: 'text/csv' }));
+    a.download = `CHE2003-Ex${String(exNo(LAB)).replace(/[^A-Za-z0-9.]+/g, '')}-${(st.id || 'data').replace(/[^A-Za-z0-9-]/g, '')}.csv`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    if (msg) msg.textContent = 'Saved. Open the file in Excel for your report.';
+  }
+  function renderReport() {
+    if (!LAB) return;
+    if (MANUAL) {
+      const box = document.getElementById('che-nom') || document.getElementById('che-manual-confirm'); if (!box) return;
+      let sec = document.getElementById('che-report');
+      if (!sec) { sec = document.createElement('section'); sec.id = 'che-report'; box.parentNode.insertBefore(sec, box); }
+      sec.innerHTML = reportHTML(LAB, true); return;
+    }
+    const nav = document.querySelector('.che-steps'); if (!nav) return;
+    let sec = document.getElementById('che-report');
+    if (!sec) { sec = document.createElement('section'); sec.id = 'che-report'; sec.className = 'che-report'; nav.parentNode.insertBefore(sec, nav); }
+    sec.innerHTML = reportHTML(LAB, false);
+    sec.querySelector('[data-dl]').onclick = e => downloadData(e.currentTarget);
+  }
+
   /* ---------- manual pages ---------- */
   function renderManualEnd() {
     const box = document.getElementById('che-manual-confirm'); if (!box) return;
@@ -670,7 +731,7 @@
   }
 
   window.CHE = { settings: S, site: SITE, hubOn, signIn, checkClass, refreshClass, classInfo: () => (DB.cls && DB.student && DB.cls.code === DB.student.cls ? DB.cls : null), LABS, UNITS, LAB_IDS, exNo, avail, fmtWhen, manualRead, student, setStudent, signOut, score, rec, pct, prePassed, isLocked, isInstructor,
-    storeOn, outbox, flush, submit, showSymbols, recoveryCode, showRecovery, backup, NOMEN, quizMinutes: k => Math.round(tLimit(k) / 60000), fmtDur, subState, subMark, showSubmit, ensureStudent, toast, esc, BASE,
+    storeOn, outbox, flush, submit, showSymbols, reportInfo, downloadData, recoveryCode, showRecovery, backup, NOMEN, quizMinutes: k => Math.round(tLimit(k) / 60000), fmtDur, subState, subMark, showSubmit, ensureStudent, toast, esc, BASE,
     showCheckValues: () => !!S.showCheckValues || isInstructor(), all: () => DB };
 
   /* installable app: offline copies of every page (see sw.js) */
@@ -680,8 +741,8 @@
 
   if (LAB) {
     injectCSS();
-    const boot = () => { renderBar(); renderSteps(); window.addEventListener('hashchange', () => setTimeout(renderSteps, 0)); const b = blocked(); document.addEventListener('che:class', afterClass); refreshClass();
-      if (b) { blockedNow = true; blockPage(b); flush(false); return; } applyLocks(); syncLabId(); ensureStudent(); flush(false); if (MANUAL) { renderNomenclature(); renderManualEnd(); document.addEventListener('che:student', renderManualEnd); }
+    const boot = () => { renderBar(); renderSteps(); renderReport(); document.addEventListener('che:class', renderReport); window.addEventListener('hashchange', () => setTimeout(renderSteps, 0)); const b = blocked(); document.addEventListener('che:class', afterClass); refreshClass();
+      if (b) { blockedNow = true; blockPage(b); flush(false); return; } applyLocks(); syncLabId(); ensureStudent(); flush(false); if (MANUAL) { renderNomenclature(); renderReport(); renderManualEnd(); document.addEventListener('che:student', renderManualEnd); }
       /* labs redraw parts of locked sections; keep new content inert while locked */
       timerCSS(); setTimeout(tick, 0); /* runs after the lab's own script; a quiz whose time ran out while away is marked now */
       setInterval(() => { tick(); if (MANUAL || blockedNow) return; if ([...document.querySelectorAll(lockSel())].some(el => el.classList.contains('che-locked') && el.querySelector(':scope>:not(.che-lock):not([inert])'))) applyLocks(); }, 1000); };

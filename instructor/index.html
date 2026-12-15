@@ -30,7 +30,7 @@ nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:22px 0 
 @media (max-width:640px){nav.tabs{flex-wrap:wrap;gap:0}nav.tabs button{padding:8px 10px;font-size:14px}
  [id^="c-"] .tbl table,[id^="c-"] .tbl tbody,[id^="c-"] .tbl tr,[id^="c-"] .tbl td,[id^="c-"] .tbl th{display:block;width:auto}
  [id^="c-"] .tbl thead{display:none}[id^="c-"] .tbl tr{border-bottom:1px solid var(--line);padding:6px 0}[id^="c-"] .tbl td{border:0;padding:3px 8px}
- [id^="c-"] .tbl td input[type=datetime-local]{width:100%;box-sizing:border-box}[id^="c-"] .tbl td *{white-space:normal!important}
+ [id^="c-"] .tbl td input[type=datetime-local]{width:100%;box-sizing:border-box}[id^="c-"] .tbl .rtab td{white-space:normal}[id^="c-"] .tbl .rtab td:nth-child(2){min-width:0}[id^="c-"] .tbl .rtab td:first-child{font-weight:600}[id^="c-"] .tbl .rtab td:nth-child(3)::before{content:"Due (optional)";display:block;font-size:13px;color:#556}[id^="c-"] .tbl td *{white-space:normal!important}
  #pi-list table,#pi-list tbody,#pi-list tr,#pi-list td{display:block;width:auto}#pi-list thead{display:none}#pi-list tr{border-bottom:1px solid var(--line);padding:8px 0}#pi-list td{border:0;padding:2px 10px}#pi-list td:nth-child(2)::before{content:"Classes: "}#pi-list td:nth-child(4)::before{content:"Added "}#pi-list td:last-child{padding-top:6px}
  [id^="c-"] .tbl td:nth-child(3)::before{content:"Opens (optional)";display:block;font-size:12px;color:var(--mute)}
  [id^="c-"] .tbl td:nth-child(4)::before{content:"Closes (optional)";display:block;font-size:12px;color:var(--mute)}}
@@ -42,6 +42,7 @@ section.pane{display:none;padding:22px 0 60px}section.pane.on{display:block}
 p.note,.note{color:var(--mute);font-size:14px;margin:4px 0 10px}
 textarea,input[type=text],input[type=password],input[type=number],input[type=url]{font:inherit;padding:8px 10px;border:1px solid #a9b8c6;border-radius:8px;width:100%;background:#fff;color:var(--ink)}
 textarea{font:13px/1.45 "IBM Plex Mono",monospace;min-height:140px}
+[data-rall],[data-rtext]{font:inherit;min-height:0;resize:vertical}.rtab td:nth-child(2){min-width:260px}
 label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 20px}
@@ -258,6 +259,7 @@ function showTerm(){$('#term-now').textContent=TERM||'not named';$('#t-end').val
  $('#gb-term').innerHTML=`<option value="">${E(TERM||'Current term')}</option>`+TERMS.map(t=>`<option value="${E(t)}">${E(t)}</option>`).join('')}
 async function loadClasses(){$('#cl-list').innerHTML='<div class="card note">Loading classes…</div>';
  try{const j=await api('classes');if(!j.ok)throw j.error;CLASSES=j.classes;drawClasses();fillGbClasses()}catch(e){$('#cl-list').innerHTML='<div class="card status bad">Could not load your classes. Reload the page to try again.</div>'}}
+const REPORT_DEFAULT='Write a lab report on this exercise using your own data from this lab. Follow the report format your instructor gives you, and hand it in on Moodle within one week of doing the lab.';
 const defSettings=()=>({passMark:SITE.passMark,submitMark:SITE.submitMark??SITE.passMark,showCheckValues:!!SITE.showCheckValues,gating:Object.assign({},SITE.gating),labs:JSON.parse(JSON.stringify(SITE.labs||{})),quizMinutes:Object.assign({pre:30,post:30},SITE.quizMinutes||{})});
 function drawClasses(){const old=$('#cl-old').checked,list=CLASSES.filter(c=>old||c.active);
  $('#cl-list').innerHTML=list.length?list.map(classCard).join(''):`<div class="card note">${CLASSES.length?'No active classes.':'No classes yet. Create one above.'}</div>`;
@@ -265,7 +267,8 @@ function drawClasses(){const old=$('#cl-old').checked,list=CLASSES.filter(c=>old
   el.querySelector('[data-save]').onclick=()=>saveClass(c,el);
   el.querySelector('[data-copy]').onclick=e=>{navigator.clipboard?.writeText(c.code);e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy code',2000)};
   el.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>el.querySelectorAll(`[data-on]`).forEach(x=>x.checked=b.dataset.all==='1'))})}
-function classCard(c){const s=Object.assign(defSettings(),c.settings||{}),qm=Object.assign({pre:30,post:30},s.quizMinutes||{}),g=Object.assign({},SITE.gating,s.gating||{}),L=s.labs||{};
+function classCard(c){const s=Object.assign(defSettings(),c.settings||{}),qm=Object.assign({pre:30,post:30},s.quizMinutes||{}),g=Object.assign({},SITE.gating,s.gating||{}),L=s.labs||{},R=s.report||{},RL=R.labs||{};
+ const rrows=LABS.filter(k=>(L[k]||{}).on!==false).map(k=>{const a=RL[k]||{};return `<tr><td>${E(labName(k))}</td><td><textarea data-rtext="${k}" rows="2" maxlength="1000" aria-label="Extra instructions for ${E(labName(k))}">${E(a.text||'')}</textarea></td><td><input type="datetime-local" data-rdue="${k}" value="${E(a.due||'')}" aria-label="Due"></td></tr>`}).join('')||'<tr><td colspan="3" class="note">No labs released.</td></tr>';
  const rows=CHE.UNITS.map(u=>`<tr><th colspan="4" style="background:#f6f8fa">Unit ${u.n} · ${E(u.title)}</th></tr>`+LABS.filter(k=>LB[k].unit===u.n).map(k=>{const a=L[k]||{};
   return `<tr><td><label class="check" style="margin:0"><input type="checkbox" data-on="${k}" ${a.on!==false?'checked':''}><span>${E(labName(k))}</span></label></td>
    <td><label class="check" style="margin:0"><input type="checkbox" data-g="${k}" ${g[k]!==false?'checked':''}><span>Locked until pre-lab passed</span></label></td>
@@ -286,10 +289,19 @@ function classCard(c){const s=Object.assign(defSettings(),c.settings||{}),qm=Obj
    <div class="row" style="margin-top:0"><button type="button" class="sec small" data-all="1">Release all</button><button type="button" class="sec small" data-all="0">Hide all</button></div>
    <div class="tbl"><table><thead><tr><th>Released</th><th>Pre-lab lock</th><th>Opens (optional)</th><th>Closes (optional)</th></tr></thead><tbody>${rows}</tbody></table></div>
   </details>
+  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Lab write-ups: instructions and due dates</summary>
+   <p class="note">Students see these in a Lab report box at the bottom of each lab and at the end of its manual, with a Download my data button. Reports are handed in on Moodle. Links (https://…) become clickable.</p>
+   <label class="f" for="rall-${E(c.code)}">Instructions for every lab</label>
+   <textarea id="rall-${E(c.code)}" data-rall rows="4" maxlength="2000" placeholder="${E(REPORT_DEFAULT)}">${E(R.all||'')}</textarea>
+   <div class="tbl"><table class="rtab"><thead><tr><th>Lab</th><th>Extra instructions for this lab (optional)</th><th>Due (optional)</th></tr></thead><tbody>${rrows}</tbody></table></div>
+  </details>
   <div class="row"><button data-save>Save class</button><span class="status" data-st style="margin:0"></span></div></div>`}
 let openCls='';
 function readCard(el){const s={passMark:+el.querySelector('[data-pass]').value,submitMark:+el.querySelector('[data-sub]').value,showCheckValues:el.querySelector('[data-chk]').checked,gating:{},labs:{},
   quizMinutes:{pre:Math.max(0,Math.min(240,Math.round(+el.querySelector('[data-tpre]').value||0))),post:Math.max(0,Math.min(240,Math.round(+el.querySelector('[data-tpost]').value||0)))}};
+ s.report={all:el.querySelector('[data-rall]').value.trim().slice(0,2000),labs:{}};
+ LABS.forEach(k=>{const t=el.querySelector(`[data-rtext="${k}"]`),d=el.querySelector(`[data-rdue="${k}"]`),o=(((CLASSES.find(x=>el.id==='c-'+x.code)||{}).settings||{}).report||{}).labs||{};
+  const v=t?{text:t.value.trim().slice(0,1000),due:d.value}:(o[k]||null);if(v&&(v.text||v.due))s.report.labs[k]=v});
  LABS.forEach(k=>{s.gating[k]=el.querySelector(`[data-g="${k}"]`).checked;s.labs[k]={on:el.querySelector(`[data-on="${k}"]`).checked,open:el.querySelector(`[data-open="${k}"]`).value,close:el.querySelector(`[data-close="${k}"]`).value}});return s}
 async function saveClass(c,el){const out=el.querySelector('[data-st]'),s=readCard(el),bad=LABS.find(k=>s.labs[k].open&&s.labs[k].close&&s.labs[k].close<=s.labs[k].open);
  if(bad){out.textContent=`${labName(bad)} closes before it opens.`;out.className='status bad';return}

@@ -381,6 +381,7 @@ function panel(el,key,plotFn){
  return{render,add(run){(store.runs[key]=store.runs[key]||[]).push(run);if(store.runs[key].length>12)store.runs[key].shift();save();sel=store.runs[key].length-1;render()}};
 }
 
+window.CHE_DATA=()=>({'che2003-u2a-v1':['batch','tracer','eff'],'che2003-u2b-v1':['filt'],'che2003-u2c-v1':['par']}[KEY]||Object.keys(store.runs||{})).flatMap(k=>(store.runs[k]||[]).filter(r=>!r.demo).map((r,i)=>({title:'Run '+(i+1)+': '+r.label,csv:[...r.given.map(x=>'# '+x),r.cols.join(','),...r.rows.map(w=>w.join(','))].join('\n')})));
 /* ---------- animation helper ---------- */
 function animate(ms,draw,done,skipBtn){let stop=false,t0=null;const end=()=>{stop=true;draw(1);done()};
  if(reduce){end();return}
@@ -746,7 +747,7 @@ function route(){const h=location.hash.slice(1),r=ROUTES.includes(h)?h:'particle
 addEventListener('hashchange',route);
 
 /* ---------- first view: a demo run so the page opens mid-use ---------- */
-if(!(store.runs.tracer||[]).length){const r1=simTracer(2,false,10,60,3),r2=simTracer(2,true,10,60,3);delete r1.anim;delete r2.anim;(store.runs.tracer=[r1,r2]);}
+if(!(store.runs.tracer||[]).length){const r1=simTracer(2,false,10,60,3),r2=simTracer(2,true,10,60,3);delete r1.anim;delete r2.anim;r1.demo=r2.demo=true;(store.runs.tracer=[r1,r2]);}
 sedUI();filUI();drawPar(null,0);
 for(const k in sedPanels)sedPanels[k].render();filP.render();parP.render();
 sedUI();route();

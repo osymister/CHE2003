@@ -441,6 +441,7 @@ function render(){
  else{$('#fDl').textContent='Highest reading';const top=rows.filter(r=>r.h!=null||r.c!=null).pop();$('#fD').textContent=top?top.k+' bar':'–';$('#fD2').textContent='gauge';$('#headline').textContent='Results table'}
  drawCharts();postText()}
 
+window.CHE_DATA=()=>{const {rows,atm}=analyse();if(!rows.some(r=>r.h!=null||r.c!=null))return '';return ['gauge_bar,abs_bar,T_increasing_C,T_decreasing_C,T_mean_C,atm_bar',...rows.map(r=>[r.k,r.pa.toFixed(4),r.h??'',r.c??'',r.m==null?'':r.m.toFixed(2),atm.toFixed(4)].join(','))].join('\n')};
 $('#copy').onclick=async()=>{const {rows,atm}=analyse();
  const csv=['gauge_bar,abs_bar,T_increasing_C,T_decreasing_C,T_mean_C,atm_bar',...rows.map(r=>[r.k,r.pa.toFixed(4),r.h??'',r.c??'',r.m==null?'':r.m.toFixed(2),atm.toFixed(4)].join(','))].join('\n');
  try{await navigator.clipboard.writeText(csv);$('#copyMsg').textContent='Copied. Paste into Excel or your report.'}catch(e){$('#copyMsg').textContent='Copy was blocked by the browser. Select the table and copy it instead.'}};

@@ -328,6 +328,7 @@ function table(k){const c=COLS[k],rows=st[k];$('#'+k[0]+'-tab').innerHTML=`<thea
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function csv(k){const c=COLS[k],q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  return [`# CHE2003 Unit 1 virtual lab, ${({sim:'Lab 1 Simulation',visc:'Lab 2 Viscometry',rheo:'Lab 3 Rheology'})[k]}`,`# Student ID: ${st.id||'guest'}`,c.map(x=>q(x[1])).join(','),...st[k].map(r=>c.map(x=>q(r[x[0]])).join(','))].join('\n')}
+window.CHE_DATA=()=>(st['rheo']||[]).length?[{title:'Data',csv:csv('rheo').split('\n').filter(x=>!x.startsWith('#')).join('\n')}]:[];
 function showOvl(t){$('#ovl-t').value=t;$('#ovl').classList.add('on');$('#ovl-t').select()}
 $('#ovl-x').onclick=()=>$('#ovl').classList.remove('on');
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;

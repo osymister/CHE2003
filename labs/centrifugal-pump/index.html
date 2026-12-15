@@ -526,6 +526,7 @@ $('rec').addEventListener('submit',e=>{e.preventDefault();
 $('undo').addEventListener('click',()=>{S.rows.pop();save();renderTable()});
 let clrArm=false;$('clr').addEventListener('click',()=>{if(!clrArm){clrArm=true;$('clr').textContent='Tap again to clear';setTimeout(()=>{clrArm=false;$('clr').textContent='Clear all'},3000);return}
  S.rows=[];save();renderTable();clrArm=false;$('clr').textContent='Clear all'});
+window.CHE_DATA=()=>S.rows.length?['run,valve_pct,speed_rps,volume_L,time1_s,time2_s,rotameter_m3h,vnotch_Lmin,P1_bar,P2_psi,Wi_W,temp_C',...S.rows.map((r,k)=>[k+1,r.valve,r.N,r.V,r.t1,r.t2,r.R,r.W,r.P1,r.P2,r.Wi,r.T].map(x=>Number.isFinite(x)||typeof x=='number'&&!isNaN(x)?x:'').join(','))].join('\n'):'';
 $('copy').addEventListener('click',async()=>{const csv=['run,valve_pct,speed_rps,volume_L,time1_s,time2_s,rotameter_m3h,vnotch_Lmin,P1_bar,P2_psi,Wi_W,temp_C',...S.rows.map((r,k)=>[k+1,r.valve,r.N,r.V,r.t1,r.t2,r.R,r.W,r.P1,r.P2,r.Wi,r.T].map(x=>Number.isFinite(x)||typeof x=='number'&&!isNaN(x)?x:'').join(','))].join('\n');
  try{await navigator.clipboard.writeText(csv);$('recmsg').textContent='Table copied. Paste it into Excel or your report.'}catch(e){$('recmsg').textContent='Copy was blocked by the browser. Select the table and copy it by hand.'}});
 // example data: follows the manual's procedure at 60, 70 and 80 rps

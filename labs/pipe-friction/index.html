@@ -547,6 +547,7 @@ $('rec').addEventListener('submit',e=>{e.preventDefault();
 $('undo').addEventListener('click',()=>{S.rows.pop();save();renderTable()});
 let clrArm=false;$('clr').addEventListener('click',()=>{if(!clrArm){clrArm=true;$('clr').textContent='Tap again to clear';setTimeout(()=>{clrArm=false;$('clr').textContent='Clear all'},3000);return}
  S.rows=[];save();renderTable();clrArm=false;$('clr').textContent='Clear all'});
+window.CHE_DATA=()=>S.rows.length?['run,part,valve_pct,qty_mL,t_s,h1_mm,h2_mm,manometer,temp_C',...S.rows.map((r,k)=>[k+1,r.su,r.valve,r.q,r.t,r.h1,r.h2,r.su=='A'?'water':'mercury',r.T].join(','))].join('\n'):'';
 $('copy').addEventListener('click',async()=>{const csv=['run,part,valve_pct,qty_mL,t_s,h1_mm,h2_mm,manometer,temp_C',...S.rows.map((r,k)=>[k+1,r.su,r.valve,r.q,r.t,r.h1,r.h2,r.su=='A'?'water':'mercury',r.T].join(','))].join('\n');
  try{await navigator.clipboard.writeText(csv);$('recmsg').textContent='Table copied. Paste it into Excel or your report.'}catch(e){$('recmsg').textContent='Copy was blocked by the browser. Select the table and copy it by hand.'}});
 $('ex').addEventListener('click',()=>{let T=+L.T.toFixed(1);

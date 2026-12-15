@@ -365,7 +365,10 @@ async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)
 $('#log').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=+(b.dataset.show||b.dataset.copy);const x=S.log.find(r=>r.id===id);if(!x)return;
  if(b.dataset.show){lastTrace={dt:x.dt,tr:x.tr,id:x.id,lab:view};drawTrace();$('#trace').scrollIntoView({block:'center'})}
  else copy('time_s,conductivity_mS_per_cm\n'+x.tr.map((c,i)=>`${(i*x.dt).toFixed(2)},${c}`).join('\n'),`Trace #${id} copied`)};
-$('#bCopy').onclick=()=>{const rows=S.log.filter(x=>x.lab===view);const h='run,type,tank,T_m,D_m,impeller,baffles,fluid,N_rpm,torque_Nm,temp_C';copy(h+'\n'+rows.map(e=>{const g=geom(e.tank);return [e.id,e.kind,TK[e.tank].n,g.T,f3(g.D,4),IMP[e.imp].s,e.baff?'yes':'no',FL[e.fl].n,e.Nm,e.kind==='mix'?'':e.tq,e.temp].join(',')}).join('\n'),'Table copied as CSV')};
+window.CHE_DATA=()=>{const rows=S.log.filter(x=>x.lab===view);if(!rows.length)return [];const h='run,type,tank,Dt_m,D_m,impeller,baffles,fluid,N_rpm,torque_Nm,temp_C';
+ return [{title:'Runs',csv:h+'\n'+rows.map(e=>{const g=geom(e.tank);return [e.id,e.kind,TK[e.tank].n,g.T,f3(g.D,4),IMP[e.imp].s,e.baff?'yes':'no',FL[e.fl].n,e.Nm,e.kind==='mix'?'':e.tq,e.temp].join(',')}).join('\n')},
+  ...rows.filter(x=>x.tr&&x.tr.length).map(x=>({title:'Conductivity trace, run '+x.id,csv:'time_s,conductivity_mS_per_cm\n'+x.tr.map((c,i)=>`${(i*x.dt).toFixed(2)},${c}`).join('\n')}))]};
+$('#bCopy').onclick=()=>{const rows=S.log.filter(x=>x.lab===view);const h='run,type,tank,Dt_m,D_m,impeller,baffles,fluid,N_rpm,torque_Nm,temp_C';copy(h+'\n'+rows.map(e=>{const g=geom(e.tank);return [e.id,e.kind,TK[e.tank].n,g.T,f3(g.D,4),IMP[e.imp].s,e.baff?'yes':'no',FL[e.fl].n,e.Nm,e.kind==='mix'?'':e.tq,e.temp].join(',')}).join('\n'),'Table copied as CSV')};
 
 // ---------- charts ----------
 const NS='http://www.w3.org/2000/svg';
