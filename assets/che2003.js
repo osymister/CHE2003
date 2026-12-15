@@ -327,6 +327,11 @@
 #che-report .che-rdue{color:#0f2133}#che-report .che-rdue.late{color:#a3361f}#che-report .che-rextra{border-left:3px solid #c98a2e;padding-left:10px}
 .che-rbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}.che-rmsg{color:#445;font-size:14px}
 .che-report .che-mbtn{font:600 15px system-ui,-apple-system,"Segoe UI",sans-serif;background:#0f2133;color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+#che-report .che-rub{margin:10px 0}#che-report .che-rub summary{cursor:pointer;font-weight:600}
+#che-report .che-rubw{overflow-x:auto}#che-report .che-rub table{border-collapse:collapse;width:100%;margin-top:6px;font-size:14px}
+#che-report .che-rub th,#che-report .che-rub td{border:1px solid #c7d2dc;padding:6px 8px;text-align:left;vertical-align:top}
+#che-report .che-rub th{background:#eef2f6}#che-report .che-rub td:first-child{font-weight:600;white-space:nowrap}#che-report .che-rub .mk{text-align:right;white-space:nowrap}#che-report .che-rub .tot td{font-weight:700;background:#f6f8fa}.che-rnote{font-size:13px;color:#556}
+@media (max-width:420px){#che-report .che-rub td:first-child{white-space:normal}}
 @media print{.che-rbtns{display:none!important}}
 .che-steps{max-width:1200px;margin:36px auto 44px;padding:0 16px;display:flex;gap:12px;font:15px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;box-sizing:border-box;clear:both}
 .che-steps a{flex:0 1 50%;display:block;border:1px solid #c7d2dc;border-radius:10px;padding:12px 16px;background:#fff;color:#0f2133;text-decoration:none;font-weight:600;box-shadow:0 2px 8px rgba(15,33,51,.06)}
@@ -666,9 +671,23 @@
      for one lab). Reports are handed in on Moodle, not here. Each lab page may set window.CHE_DATA to a
      function returning its recorded data as CSV text, or as [{title, csv}] sections. */
   const DEFAULT_REPORT = 'Write a lab report on this exercise using your own data from this lab. Follow the report format your instructor gives you, and hand it in on Moodle within one week of doing the lab.';
+  /* rubric text: one criterion per line, "Criterion | marks | what is assessed". Default: the syllabus performance criteria. */
+  const DEFAULT_RUBRIC = 'Manipulation | 20 | Proper use of laboratory equipment\nOrganisation | 20 | Presentation of the laboratory report\nObservation | 20 | Accurate report of observations and collection of data\nInterpretation | 20 | Predictions and conclusions drawn from the data collected\nAttitude | 20 | Enthusiasm and perseverance, teamwork';
+  const parseRubric = t => String(t || '').split(/\n/).map(l => l.trim()).filter(Boolean).map(l => {
+    const p = l.split('|').map(x => x.trim()), m = p.length > 1 ? parseFloat(p[1]) : NaN;
+    return isFinite(m) ? { c: p[0], m, d: p.slice(2).join(' | ') } : { c: p[0], m: null, d: p.slice(1).join(' | ') };
+  });
   function reportInfo(lab) {
     const r = S.report || {}, l = (r.labs || {})[lab] || {};
-    return { all: String(r.all || '').trim() || DEFAULT_REPORT, extra: String(l.text || '').trim(), due: l.due || '' };
+    const rub = String(l.rubric || '').trim() || String(r.rubric || '').trim() || DEFAULT_RUBRIC;
+    return { all: String(r.all || '').trim() || DEFAULT_REPORT, extra: String(l.text || '').trim(), due: l.due || '', rubric: parseRubric(rub) };
+  }
+  function rubricHTML(rows) {
+    if (!rows.length) return '';
+    const marks = rows.every(x => x.m != null), tot = marks ? rows.reduce((a, x) => a + x.m, 0) : 0, n = v => +v.toFixed(2);
+    return `<details class="che-rub" open><summary>How your report is marked</summary><div class="che-rubw"><table><thead><tr><th>Criterion</th><th>What is assessed</th>${marks ? '<th class="mk">Marks</th>' : ''}</tr></thead><tbody>
+      ${rows.map(x => `<tr><td>${esc(x.c)}</td><td>${richText(x.d)}</td>${marks ? `<td class="mk">${n(x.m)}</td>` : ''}</tr>`).join('')}
+      ${marks ? `<tr class="tot"><td>Total</td><td></td><td class="mk">${n(tot)}</td></tr>` : ''}</tbody></table></div><p class="che-rnote">Your instructor marks the report on Moodle.</p></details>`;
   }
   const richText = t => esc(t).replace(/https?:\/\/[^\s<]+[^\s<.,;:)]/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/\n/g, '<br>');
   function reportHTML(lab, manual) {
@@ -676,6 +695,7 @@
     return `${manual ? '<h2>Lab report</h2>' : '<h3>Lab report</h3>'}
       ${due ? `<p class="che-rdue${late ? ' late' : ''}"><b>Due ${esc(fmtWhen(due))}</b>${late ? ' (past)' : ''}</p>` : ''}
       <p>${richText(ri.all)}</p>${ri.extra ? `<p class="che-rextra"><b>For this lab:</b><br>${richText(ri.extra)}</p>` : ''}
+      ${rubricHTML(ri.rubric)}
       ${manual ? '' : '<div class="che-rbtns"><button type="button" class="che-mbtn" data-dl>Download my data</button><span class="che-rmsg" aria-live="polite"></span></div>'}`;
   }
   function dataSections() {
@@ -731,7 +751,7 @@
   }
 
   window.CHE = { settings: S, site: SITE, hubOn, signIn, checkClass, refreshClass, classInfo: () => (DB.cls && DB.student && DB.cls.code === DB.student.cls ? DB.cls : null), LABS, UNITS, LAB_IDS, exNo, avail, fmtWhen, manualRead, student, setStudent, signOut, score, rec, pct, prePassed, isLocked, isInstructor,
-    storeOn, outbox, flush, submit, showSymbols, reportInfo, downloadData, recoveryCode, showRecovery, backup, NOMEN, quizMinutes: k => Math.round(tLimit(k) / 60000), fmtDur, subState, subMark, showSubmit, ensureStudent, toast, esc, BASE,
+    storeOn, outbox, flush, submit, showSymbols, reportInfo, DEFAULT_RUBRIC, downloadData, recoveryCode, showRecovery, backup, NOMEN, quizMinutes: k => Math.round(tLimit(k) / 60000), fmtDur, subState, subMark, showSubmit, ensureStudent, toast, esc, BASE,
     showCheckValues: () => !!S.showCheckValues || isInstructor(), all: () => DB };
 
   /* installable app: offline copies of every page (see sw.js) */
