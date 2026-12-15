@@ -1,7 +1,7 @@
 {
   "name": "CHE2003 Virtual Labs",
   "short_name": "CHE2003 Labs",
-  "description": "Virtual unit operations labs for CHE2003 Unit Operation Laboratory 1: lab manuals, simulated rigs and pre- and post-lab quizzes.",
+  "description": "Virtual unit operations labs for CHE2003 Unit Operations Laboratory 1: lab manuals, simulated rigs and pre- and post-lab quizzes.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

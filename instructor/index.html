@@ -350,7 +350,7 @@ $('#i-off').onclick=()=>{localStorage.removeItem('che2003-instructor');iState()}
 
 /* ---------- site settings (owner) ---------- */
 function fillSite(){$('#s-course').value=SITE.course;$('#s-hub').value=SITE.hubUrl||'';$('#s-pass').value=SITE.passMark;$('#s-sub').value=SITE.submitMark??SITE.passMark}
-function readSite(){const o=JSON.parse(JSON.stringify(SITE));o.course=$('#s-course').value.trim()||'CHE2003 Unit Operation Laboratory 1';o.hubUrl=$('#s-hub').value.trim();
+function readSite(){const o=JSON.parse(JSON.stringify(SITE));o.course=$('#s-course').value.trim()||'CHE2003 Unit Operations Laboratory 1';o.hubUrl=$('#s-hub').value.trim();
  o.passMark=Math.max(0,Math.min(100,+$('#s-pass').value||0));o.submitMark=Math.max(0,Math.min(100,+$('#s-sub').value||0));return o}
 function configText(s){const o={course:s.course,passMark:s.passMark,submitMark:s.submitMark,showCheckValues:!!s.showCheckValues,gating:{},labs:{},hubUrl:s.hubUrl||''};
  return `/* CHE2003 virtual labs: site settings.\n   Edited from the instructor portal (Site tab), or by hand on GitHub.\n   Everything here is public: never put a code or key in this file.\n   Per-class settings (pass marks, which labs are released and when) live in the gradebook, not here. */\nwindow.CHE_SETTINGS = ${JSON.stringify(o,null,2)};\n`}

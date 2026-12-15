@@ -10,7 +10,7 @@
   const BASE = me ? me.src.replace(/assets\/che2003\.js.*$/, '') : './';
 
   const DEFAULTS = {
-    course: 'CHE2003 Unit Operation Laboratory 1', term: '', passMark: 70,
+    course: 'CHE2003 Unit Operations Laboratory 1', term: '', passMark: 70,
     gating: {},
     showCheckValues: false, submitMark: null, hubUrl: '',
     quizMinutes: { pre: 30, post: 30 },  /* time limit per quiz attempt, 0 = untimed */

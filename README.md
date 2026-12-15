@@ -1,6 +1,6 @@
 # CHE2003 virtual labs
 
-Virtual unit operations labs for CHE2003 Unit Operation Laboratory 1 (BEng Chemical Engineering, Level 3). A static site for GitHub Pages with no server and no build step. It can be installed as an app (PWA) on phones, tablets and laptops.
+Virtual unit operations labs for CHE2003 Unit Operations Laboratory 1 (BEng Chemical Engineering, Level 3). A static site for GitHub Pages with no server and no build step. It can be installed as an app (PWA) on phones, tablets and laptops.
 
 Each lab has its own manual, laid out like the UTech lab sheets, and its own pre-lab and post-lab quizzes. The pre-lab quiz opens after the student confirms they have read the manual. The rig opens after they pass the pre-lab quiz.
 
