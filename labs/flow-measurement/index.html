@@ -181,6 +181,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <li>Each rig number gets its own small shifts in C<sub>d</sub>, K<sub>e</sub>, K<sub>b</sub>, rotameter calibration, tube offsets (±1.5 mm) and starting temperature (26 to 28.6 °C).</li>
     <li>Flow carries about 0.6 % unsteadiness, levels and float fluctuate more at high flow, and timing error comes from the student's own clicks. At 5× speed the stopwatch runs in simulated time.</li>
     <li>The 6.8 kg weight is an extra option for slow runs; the handout uses 13.6 kg.</li>
+    <li>Rotameter scale and the highest bench flow (about 0.5 L/s) follow a UTech class's readings (2026): 41 mm at 0.126 L/s and 196 mm at 0.507 L/s.</li>
    </ul>
   </details>
  </div>
@@ -356,7 +357,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
 const g=9.784,area=d=>Math.PI*d*d/4;
 const D1=0.0254,DT=0.0159,D2=0.0508,DO=0.0222,D3=0.0381;
-const A1=area(D1),AT=area(DT),A2=area(D2),AO=area(DO),A3=area(D3),BV=DT/D1,BO=DO/D2,QMAX=0.45e-3,TARE=2.0,TANKMAX=90;
+const A1=area(D1),AT=area(DT),A2=area(D2),AO=area(DO),A3=area(D3),BV=DT/D1,BO=DO/D2,QMAX=0.52e-3,TARE=2.0,TANKMAX=90;
 const TX=[80,142,204,266,328,390,452,514],H2Y=h=>392-h*0.92,R2Y=r=>425-r;
 const TAPS=[[75,470],[157,474],[228,470],[300,460],[358,460],[402,460],[505,460],[560,445]];
 const KEY='che2003-flow-h10-v1';
@@ -388,7 +389,8 @@ function rel(Q,T){
  const p1=0,p2=-dv,p3=-0.12*dv,p4=p3+vh*(1-(A1/A2)**2)-FP.ke*vh,p5=p4-hf(0.15),p6=p5-dO,p7=p5-lo-hf(0.25),p8=p7-((V3*V3-V2*V2)/(2*g)+FP.kb*vh);
  return{p:[p1,p2,p3,p4,p5,p6,p7,p8].map(x=>x*1000),cv,co,Re}}
 const valveQ=v=>QMAX*(v/100)**0.85;
-const rotR=Q=>Q<1e-8?0:FP.ra*270*(Q/0.5e-3)**0.92;
+/* rotameter scale fitted to UTech class data (2026): 41 mm at 0.126 L/s, 196 mm at 0.507 L/s */
+const rotR=Q=>Q<1e-8?0:FP.ra*194*(Q/0.5e-3)**1.12;
 
 // ---------- state ----------
 let S={seed:0,valve:0,M:null,rows:[],quiz:{pre:{},post:{}}};

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#0f2133">
+<link rel="icon" href="../../assets/icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CHE2003 Labs">
+<title>Sieve analysis of aggregates · CHE2003</title>
+<meta name="claude:search" content="An interactive virtual lab for sieve analysis of fine and coarse aggregate. Students split an oven-dried sample in a riffle box, weigh it, brush and stack the sieves, shake the nest, weigh the mass retained on each sieve, then find the cumulative percent passing, the fineness modulus and the grading curve against the specification envelope, and take pre-lab and post-lab quizzes.">
+<script src="../../config.js"></script>
+<script src="../../assets/che2003.js" data-lab="u2d"></script>
+<script src="quiz.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121519);--ink:light-dark(#15181c,#e9ecef);--mute:light-dark(#545c66,#a3acb6);
+--line:light-dark(#d9dde2,#2d343c);--panel:light-dark(#f2f4f6,#1b2026);
+--steel:#1d262e;--steel2:#27323c;--sink:#e7ebef;--smute:#9fb0bf;
+--hot:#d8412a;--brass:#c9962f;--cool:#2f7fc1;--ok:#1d8a5a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.dark{background:var(--steel);color:var(--sink)}
+.dark .mute{color:var(--smute)}
+.mute{color:var(--mute)}
+small,.small{font-size:14px}
+nav{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:14px;font-weight:500}
+nav a{color:var(--sink);text-decoration:none;border-bottom:2px solid transparent;padding:6px 0}
+nav a:hover,nav a:focus-visible{border-color:var(--brass)}
+header.band{padding-bottom:12px}
+.lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+@media(max-width:820px){.lab{grid-template-columns:minmax(0,1fr)}}
+#rig{width:100%;height:auto;display:block;max-height:80vh}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.read{background:var(--steel2);border-radius:8px;padding:10px 14px}
+.read b{display:block;font:700 clamp(26px,3.6vw,36px)/1.1 "Barlow Semi Condensed",sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.read span{font-size:14px;color:var(--smute)}
+.ctl{display:grid;gap:12px;background:var(--steel2);border-radius:8px;padding:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid transparent;cursor:pointer;background:var(--panel);color:var(--ink)}
+.dark button{background:#3a4652;color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+button[aria-pressed=true]{background:var(--hot);color:#fff}
+button.main,.dark button.main{background:var(--brass);color:#1a1405}
+.seg{display:inline-flex;border-radius:6px;overflow:hidden}
+.seg button{border-radius:0;min-width:52px}
+.dark .seg button[aria-pressed=true]{background:var(--brass);color:#1a1405}
+label{font-weight:500}
+input[type=range]{width:100%;accent-color:var(--hot);min-height:44px}
+input[type=number],select{font:16px Barlow,sans-serif;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input[type=number]{width:9em}
+#status{min-height:3.2em;font-size:15px;margin:0;color:var(--sink)}
+#status.warn{color:#ffb4a6}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:18px 0}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fig{background:var(--bg);padding:12px 14px}
+.fig b{display:block;font:700 clamp(26px,3.4vw,36px)/1.1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.fig span{font-size:14px;color:var(--mute)}
+.fig.hl b{color:var(--hot)}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:10px 0 20px}
+.charts.one{grid-template-columns:minmax(0,1fr)}
+@media(max-width:820px){.charts{grid-template-columns:minmax(0,1fr)}}
+.chart{background:var(--panel);border-radius:8px;padding:12px}
+.chart svg{width:100%;height:300px;display:block}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute)}
+.key i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:14px;vertical-align:bottom}
+td.e{color:var(--mute)}
+.atm{background:var(--panel);border-radius:8px;padding:14px 16px;margin:0 0 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:center}
+@media(max-width:700px){.atm{grid-template-columns:minmax(0,1fr)}}
+.atm p{margin:0}
+.quiz{display:grid;gap:18px;max-width:860px}
+.q{border-top:1px solid var(--line);padding-top:14px}
+.q p{font-weight:600;margin-bottom:8px}
+.q label{display:flex;gap:10px;align-items:flex-start;font-weight:400;padding:6px 0;cursor:pointer}
+.q input[type=radio]{width:20px;height:20px;margin-top:3px;accent-color:var(--brass);flex:none}
+.fb{font-size:15px;margin-top:6px;padding:8px 12px;border-radius:6px;display:none}
+.fb.show{display:block}
+.fb.good{background:light-dark(#e3f4ea,#14301f);color:light-dark(#145a3a,#9fe3bd)}
+.fb.bad{background:light-dark(#fbe7e3,#3a1a14);color:light-dark(#8a2a17,#ffb4a6)}
+.score{font:700 28px "Barlow Semi Condensed",sans-serif}
+.alt{background:var(--panel)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,40px)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+ol,ul{padding-left:1.3em;margin:0 0 12px}li{margin-bottom:6px;max-width:70ch}
+.warnbox{border-left:4px solid var(--hot);padding:8px 14px;background:light-dark(#fbe7e3,#3a1a14);border-radius:0 6px 6px 0;margin:0 0 14px;font-weight:600}
+.tag{display:inline-block;font-size:13px;font-weight:600;background:var(--brass);color:#1a1405;border-radius:4px;padding:1px 7px;margin-right:6px}
+</style>
+<style>
+#rig .sv{transition:transform .08s}
+#stack.shake{animation:shk .18s linear infinite}
+@keyframes shk{0%{transform:translate(0,0)}25%{transform:translate(2px,-1px)}50%{transform:translate(0,1px)}75%{transform:translate(-2px,-1px)}100%{transform:translate(0,0)}}
+@media(prefers-reduced-motion:reduce){#stack.shake{animation:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:64px;padding:8px 10px}
+.chips button[disabled]{opacity:.35;cursor:default}
+.dark .chips button.on{background:var(--brass);color:#1a1405}
+.step{border-top:1px solid #3a4652;padding-top:10px}
+.step h3{font-size:17px;margin-bottom:6px;color:var(--sink)}
+.stk{font-variant-numeric:tabular-nums;color:var(--smute);font-size:15px;margin:6px 0 0}
+td.ok{color:var(--ok)}td.no{color:var(--hot);font-weight:600}
+tr.sum td{font-weight:600;border-top:2px solid var(--line)}
+#c1{height:auto;max-height:440px}
+</style>
+</head>
+<body>
+<header class="band dark">
+<div class="wrap">
+<h1>Sieve analysis of aggregates</h1>
+<p class="mute" style="margin-top:8px">CHE2003 Unit 2, Lab 4: grain size distribution of a fine and a coarse aggregate by sieving. Follows the UTech Experiment 3 sheet, Grain size determination of aggregates by sieve analysis.</p>
+<nav class="scroll"><a href="#prelab">Pre-lab quiz</a><a href="#experiment">Experiment</a><a href="#results">Results</a><a href="#postlab">Post-lab quiz</a><a href="manual/">Lab manual</a><a href="#notes">Simulation notes</a></nav>
+</div>
+</header>
+
+<section class="band dark" id="experiment" style="padding-top:12px">
+<div class="wrap lab">
+<svg id="rig" viewBox="0 0 420 470" role="img" aria-label="Nest of sieves on a shaker, riffle sample splitter and electronic scale">
+<defs>
+<linearGradient id="gSv" x1="0" x2="1"><stop offset="0" stop-color="#8d99a5"/><stop offset=".45" stop-color="#d5dde4"/><stop offset="1" stop-color="#6f7b87"/></linearGradient>
+<linearGradient id="gBr" x1="0" x2="1"><stop offset="0" stop-color="#9c7322"/><stop offset=".5" stop-color="#e8c46b"/><stop offset="1" stop-color="#8a651c"/></linearGradient>
+<pattern id="pSand" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#c9a56a"/><circle cx="1.5" cy="1.5" r="1" fill="#a7844c"/><circle cx="4.5" cy="4" r="1.1" fill="#e0c18b"/></pattern>
+<pattern id="pGrav" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" fill="#8e8a82"/><ellipse cx="3.5" cy="3" rx="3" ry="2.2" fill="#b3aea3"/><ellipse cx="9" cy="7" rx="2.6" ry="2" fill="#6f6b64"/></pattern>
+</defs>
+<ellipse cx="120" cy="452" rx="100" ry="9" fill="#0e1418"/>
+<rect x="30" y="414" width="180" height="34" rx="4" fill="#39444e"/><rect x="30" y="414" width="180" height="6" fill="#56636e"/>
+<text x="120" y="437" fill="#c7d2db" font-size="12" text-anchor="middle" id="shLbl">Mechanical sieve shaker</text>
+<g id="stack"></g>
+<text x="120" y="24" fill="#9fb0bf" font-size="13" text-anchor="middle" id="stkLbl">Nest of sieves (empty)</text>
+<!-- riffle splitter -->
+<text x="330" y="24" fill="#9fb0bf" font-size="13" text-anchor="middle">Riffle splitter</text>
+<path d="M262 40 H398 L384 92 H276 Z" fill="url(#gSv)"/>
+<g fill="#4a5661"><rect x="282" y="44" width="10" height="44"/><rect x="302" y="44" width="10" height="44"/><rect x="322" y="44" width="10" height="44"/><rect x="342" y="44" width="10" height="44"/><rect x="362" y="44" width="10" height="44"/></g>
+<rect x="262" y="96" width="62" height="22" rx="3" fill="#56636e"/><rect x="336" y="96" width="62" height="22" rx="3" fill="#56636e"/>
+<rect id="trayFill" x="262" y="96" width="62" height="0" fill="url(#pSand)"/>
+<text x="293" y="134" fill="#c7d2db" font-size="12" text-anchor="middle">kept</text><text x="367" y="134" fill="#c7d2db" font-size="12" text-anchor="middle">returned</text>
+<text x="330" y="160" fill="#e6f2fb" font-size="14" text-anchor="middle" id="sampLbl">Bulk sample</text>
+<!-- scale -->
+<text x="330" y="244" fill="#9fb0bf" font-size="13" text-anchor="middle">Electronic scale</text>
+<rect x="268" y="268" width="124" height="10" rx="3" fill="#c7d2db"/>
+<rect x="286" y="278" width="88" height="10" fill="#56636e"/>
+<rect x="256" y="288" width="148" height="62" rx="6" fill="#2c353e" stroke="#56636e"/>
+<rect x="276" y="298" width="108" height="30" rx="3" fill="#0d1a12"/>
+<text x="378" y="321" fill="#8cf2a8" font-size="20" text-anchor="end" font-family="IBM Plex Mono,monospace" id="lcd">0.000</text>
+<text x="330" y="343" fill="#9fb0bf" font-size="11" text-anchor="middle">kg · tared · 0.001 kg</text>
+<text x="330" y="372" fill="#c7d2db" font-size="13" text-anchor="middle" id="balLbl">Nothing on the scale</text>
+</svg>
+
+<div>
+<p class="small mute" style="margin-bottom:12px">Split the oven-dried sample, weigh it, brush and stack the sieves from the largest aperture down to the pan, shake, then weigh what each sieve holds. Each reading you take is entered on the data sheet below.</p>
+<div class="ctl">
+<div class="row"><span class="small">Aggregate</span><div class="seg" role="group" aria-label="Aggregate" id="agg"><button data-a="fine" aria-pressed="true">Fine</button><button data-a="coarse" aria-pressed="false">Coarse</button></div><span class="small mute" id="seedLbl"></span></div>
+<div class="step"><h3>1 · Sample</h3>
+<div class="row"><button id="split">Split in riffle box</button><button id="bulk">Start again from the bulk</button></div>
+<div class="row" style="margin-top:8px"><button id="wSamp">Weigh the sample</button><button id="rInit" class="main">Record initial mass</button></div></div>
+<div class="step"><h3>2 · Sieves</h3>
+<div class="row"><button id="brush" aria-pressed="false">Brush the sieves clean</button></div>
+<p class="small" style="margin:8px 0 6px;color:var(--sink)">Tap the sieves in the order they go in the nest, top first.</p>
+<div class="chips" id="chips"></div>
+<p class="stk" id="stkTxt">Nest: empty</p>
+<div class="row" style="margin-top:6px"><button id="unstack">Clear the nest</button></div></div>
+<div class="step"><h3>3 · Shake</h3>
+<div><label for="tsh">Shaking time <span id="tshv">5 min</span></label><input type="range" id="tsh" min="1" max="10" step="1" value="5"></div>
+<div class="row"><button id="shake" class="main">Pour in and shake</button></div></div>
+<div class="step"><h3>4 · Weigh each sieve</h3>
+<p class="small" style="margin:0 0 6px;color:var(--sink)">Tap a sieve to put it on the scale and record its mass retained.</p>
+<div class="chips" id="wchips"></div></div>
+<p id="status" aria-live="polite">Fine aggregate selected. Start by splitting the bulk sample.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="results">
+<div class="wrap">
+<h2 id="headline">Data sheets</h2>
+<p class="mute">Laid out as in the UTech data sheets. The mass retained column holds the mass on each sieve on its own. Work out the cumulative percentages yourself from the formulas in the manual.</p>
+<div class="figs">
+<div class="fig"><span>Fine: initial mass</span><b id="fFi">–</b><span id="fFi2">kg</span></div>
+<div class="fig"><span>Coarse: initial mass</span><b id="fCi">–</b><span id="fCi2">kg</span></div>
+<div class="fig"><span>Sieves weighed</span><b id="fN">0 / 14</b><span>fine 8, coarse 6, with pans</span></div>
+<div class="fig hl"><span id="fMl">Fineness modulus</span><b id="fM">–</b><span id="fM2">&nbsp;</span></div>
+</div>
+<div class="charts one">
+<div class="chart"><h3>Grading curves against the specification envelopes</h3><svg id="c1" role="img" aria-label="Cumulative percent passing against sieve aperture, log scale"></svg>
+<div class="key"><span><i style="background:var(--hot)"></i>Fine sample</span><span><i style="background:var(--cool)"></i>Coarse sample</span><span><i style="background:var(--mute)"></i>Specification limits (dashed)</span></div></div>
+</div>
+<div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Fine aggregates sieve analysis test</h3><div class="row"><button id="copy">Copy as CSV</button><button id="clear">Clear readings</button></div></div>
+<div class="scroll"><table id="tF"><thead></thead><tbody></tbody></table></div>
+<h3 style="margin:22px 0 8px">Coarse aggregates sieve analysis test</h3>
+<div class="scroll"><table id="tC"><thead></thead><tbody></tbody></table></div>
+<p class="small mute" style="margin-top:8px" id="copyMsg"></p>
+</div>
+</section>
+
+<section class="band alt" id="prelab">
+<div class="wrap two">
+<div><h2>Pre-lab quiz</h2><p class="mute">Questions on sampling, the sieve nest and the fineness modulus. Pass it to open the experiment.</p></div>
+<div id="preQ"></div>
+</div>
+</section>
+
+<section class="band" id="postlab">
+<div class="wrap two">
+<div><h2>Post-lab quiz</h2><p class="mute">The first questions use your own data sheets. Numerical answers are accepted within 3 per cent.</p></div>
+<div id="postQ"></div>
+</div>
+</section>
+
+<section class="band alt" id="notes">
+<div class="wrap two">
+<div><h2>Procedure</h2>
+<h3>Fine aggregate</h3>
+<ol>
+<li>Obtain a representative sample of oven-dried fine aggregate by quartering and the riffle splitter.</li>
+<li>Weigh about 0.5 to 0.6 kg of the oven-dried sample. (The printed sheet says 0.600 kg; it has been corrected by hand to 500 g.)</li>
+<li>Stack the sieves in descending order of aperture, as listed on the data sheet, put the sample on the top sieve and cover it.</li>
+<li>Mount the nest on the mechanical shaker and shake for about 5 minutes.</li>
+<li>Weigh and record the mass retained on each sieve and in the pan.</li>
+</ol>
+<h3>Coarse aggregate</h3>
+<ol>
+<li>Obtain a representative sample of oven-dried coarse aggregate by quartering and the riffle splitter.</li>
+<li>Weigh about 1.5 kg of the sample.</li>
+<li>Stack the sieves in descending order, put the sample on the top sieve and cover it.</li>
+<li>Shake the nest vigorously by hand for about 5 minutes.</li>
+<li>Weigh and record the mass retained on each sieve and in the pan.</li>
+</ol>
+</div>
+<div><h2>Apparatus</h2>
+<ul>
+<li>Sieves, 200 mm diameter: 9.5, 4.75, 2.36, 1.18, 0.630, 0.315 and 0.150 mm for the fine aggregate; 25, 19, 9.5, 4.75 and 2.36 mm for the coarse aggregate; lid and pan.</li>
+<li>Mechanical sieve shaker (fine aggregate).</li>
+<li>Riffle-type sample splitter box.</li>
+<li>Electronic scale reading to 0.001 kg.</li>
+</ul>
+<h3 style="margin-top:18px">Simulation notes</h3>
+<ul>
+<li><span class="tag">Material</span>Your sand and stone are based on real UTech class data (2025 and 2026), shifted a little in size for each student ID, so every student has their own sample. One coarse aggregate is clean and gap graded; the other carries about 12 % of material finer than 2.36 mm.</li>
+<li><span class="tag">Splitting</span>Each pass through the riffle box keeps one half. The coarse fractions contain few stones, so two splits of the same bulk never match exactly.</li>
+<li><span class="tag">Sieving</span>Grains smaller than an aperture pass it over time; grains close to the aperture size pass slowest. A short shake, or too much material on one sieve, leaves undersize grains behind and makes the sample look coarser. Overload limits follow ASTM C136: 7 kg/m² of sieving area below 4.75 mm, and 2.5 × (aperture in mm) × (area in m²) kg at 4.75 mm and above.</li>
+<li><span class="tag">Losses</span>A little dust escapes during shaking. Sieves that are not brushed clean hold a few grams of stone from earlier tests, which can make the mass loss negative, as one class found.</li>
+<li><span class="tag">Scale</span>Tared for each sieve, reads to 0.001 kg with a small random error.</li>
+</ul></div>
+</div>
+</section>
+<script>
+{
+const $=s=>document.querySelector(s);
+const KEY='che2003-u2d-v1';
+const showCheck=()=>window.CHE?CHE.showCheckValues():true;
+const gaussR=r=>{let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const studentId=()=>{try{return (window.CHE&&CHE.student()&&CHE.student().id)||'guest'}catch(e){return 'guest'}};
+
+/* ---------- the two aggregates (UTech Experiment 3 data sheets) ---------- */
+const AG={
+ fine:{name:'Fine aggregate',bulk:2.4,target:[0.45,0.65],targetTxt:'about 0.5 to 0.6 kg',
+  sv:[9.5,4.75,2.36,1.18,0.63,0.315,0.15],
+  lbl:['9.5 (3/8″)','4.75 (No. 4)','2.36 (No. 8)','1.180 (No. 16)','0.630 (No. 30)','0.315 (No. 50)','0.150 (No. 100)'],
+  spec:[[100,100],[95,100],[80,100],[50,90],[25,65],[10,35],[2,10]],pan:[0,5],
+  /* UTech class data, cumulative % passing on 4.75 to 0.150 mm (0.600 kg samples).
+     2026: 99.67, 80.17, 54.83, 36.5, 20.33, 8.67. 2025: 99.5, 73.3, 55.3, 35.3, 15.8, 4.5 */
+  bases:[[[0.04,0],[0.075,2.4],[0.15,8.67],[0.315,20.33],[0.63,36.5],[1.18,54.83],[2.36,80.17],[4.75,99.67],[6.7,100]],
+   [[0.04,0],[0.075,1.0],[0.15,4.5],[0.315,15.8],[0.63,35.3],[1.18,55.3],[2.36,73.3],[4.75,99.5],[6.7,100]]],
+  s:[0.84,1.18],k:3.0,stone:2.36,shaker:'Mechanical sieve shaker',pat:'url(#pSand)'},
+ coarse:{name:'Coarse aggregate',bulk:6.0,target:[1.3,1.7],targetTxt:'about 1.5 kg',
+  sv:[25,19,9.5,4.75,2.36],
+  lbl:['25 (1″)','19 (3/4″)','9.5 (3/8″)','4.75 (No. 4)','2.36 (No. 8)'],
+  spec:[[100,100],[90,100],[25,60],[0,10],[0,5]],pan:null,
+  /* UTech class data, cumulative % passing on 19, 9.5, 4.75, 2.36 mm (1.500 kg samples).
+     2026: 96.27, 13.27, 0.13, 0.13 (gap graded, clean). 2025: 86.4, 33.5, 12.7, 12.3 (12 % finer than 2.36 mm) */
+  bases:[[[1.0,0],[2.36,0.1],[4.75,0.25],[6.7,2.5],[9.5,13.27],[12.5,42],[16,78],[19,96.27],[22.4,99.6],[26.5,100]],
+   [[0.06,0],[0.15,2],[0.6,6],[1.18,9.5],[2.36,12.3],[4.75,12.7],[6.7,20],[9.5,33.5],[12.5,52],[16,72],[19,86.4],[22.4,96],[26.5,100]]],
+  s:[0.9,1.12],k:2.4,stone:4.75,shaker:'Shaken by hand',pat:'url(#pGrav)'}
+};
+const NB=110,LD0=Math.log(0.03),LD1=Math.log(40),edge=i=>Math.exp(LD0+(LD1-LD0)*i/NB),dmid=i=>Math.exp(LD0+(LD1-LD0)*(i+.5)/NB);
+const RHO=2650,grain=d=>RHO*Math.PI/6*(d/1000)**3;
+
+let seedStr='',BULK={},RX;
+function curve(a,r){const base=a.bases[r()<0.5?0:1],s=a.s[0]+(a.s[1]-a.s[0])*r();
+ let pts=base.map(([d,p],i)=>[Math.log(d*s),i==0||i==base.length-1?p:Math.min(99.9,Math.max(0.05,p+(r()-.5)*5*p*(100-p)/2500))]);
+ for(let i=1;i<pts.length;i++)pts[i][1]=Math.max(pts[i][1],pts[i-1][1]+0.01);pts[pts.length-1][1]=100;
+ return ld=>{if(ld<=pts[0][0])return 0;if(ld>=pts[pts.length-1][0])return 100;let i=0;while(pts[i+1][0]<ld)i++;const f=(ld-pts[i][0])/(pts[i+1][0]-pts[i][0]);return pts[i][1]+f*(pts[i+1][1]-pts[i][1])}}
+function makeBulk(){seedStr=studentId();const r=mul(hash(seedStr+'|u2d'));
+ for(const k in AG){const P=curve(AG[k],r),m=[];for(let i=0;i<NB;i++)m.push(AG[k].bulk*(P(Math.log(edge(i+1)))-P(Math.log(edge(i))))/100);BULK[k]=m}
+ RX=mul(hash(seedStr+'|u2d|run|'+Date.now()));
+ $('#seedLbl').textContent='Sample no. '+String(hash(seedStr)%10000).padStart(4,'0')}
+
+/* ---------- saved data sheet ---------- */
+const blank=()=>({fine:{init:null,m:{}},coarse:{init:null,m:{}}});
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D||!D.fine||!D.coarse)D=blank();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+
+/* ---------- live rig ---------- */
+let agg='fine';
+const R={fine:null,coarse:null};
+const fresh=k=>({sample:BULK[k].slice(),splits:0,stack:[],brushed:false,ret:null,onBal:null,t:5,shaking:false,shook:null});
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const rr=()=>RX();
+function msg(t,w){const e=$('#status');e.textContent=t;e.className=w?'warn':''}
+
+function split(){const L=R[agg];if(!L.sample)return msg('The sample is already on the sieves. Start again from the bulk for a new test.',1);
+ const keep=L.sample.map((m,i)=>{if(m<=0)return 0;const n=m/grain(dmid(i));if(n<0.5)return rr()<0.5?m:0;
+  return Math.min(m,Math.max(0,m*(0.5+0.5/Math.sqrt(n)*gaussR(rr))))});
+ L.sample=keep;L.splits++;L.onBal=null;
+ const tot=sum(keep),a=AG[agg];
+ msg(`Split ${L.splits}: you keep about ${tot.toFixed(tot<1?2:1)} kg. Aim for ${a.targetTxt}.`);draw()}
+function weighSample(){const L=R[agg];if(!L.sample)return msg('The sample is on the sieves now. Weigh the sieves one at a time.',1);L.onBal='sample';draw();
+ msg(`Scale reads ${lcd().toFixed(3)} kg. Record it as the initial mass if this is the sample you will sieve.`)}
+function rInit(){const L=R[agg];if(L.onBal!=='sample')return msg('Put the sample on the scale first.',1);
+ const v=+lcd().toFixed(3),a=AG[agg];D[agg].init=v;D[agg].m={};save();render();
+ const lo=v<a.target[0],hi=v>a.target[1];
+ msg(`Initial mass ${v.toFixed(3)} kg recorded.`+(hi?' That is more than the sheet asks for: some sieves may be overloaded. Split again if you want a smaller sample.':lo?' That is less than the sheet asks for, so the coarse fractions will be poorly represented.':' Now brush and stack the sieves.'),hi||lo)}
+let noise=0;
+function lcd(){const L=R[agg];let v=0;if(L.onBal==='sample')v=sum(L.sample||[]);else if(L.onBal!=null&&L.ret)v=L.ret[L.onBal]||0;return Math.max(0,Math.round((v+noise)*1000)/1000)}
+
+function chips(){const a=AG[agg],L=R[agg],c=$('#chips');
+ const order=a.sv.map((s,i)=>i).concat([-1]);/* show in a fixed scrambled order */
+ const r=mul(hash(seedStr+agg+'|chips'));for(let i=order.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ c.innerHTML=order.map(i=>{const ap=i<0?0:a.sv[i],used=L.stack.includes(ap);return `<button data-ap="${ap}" ${used||L.ret?'disabled':''}>${i<0?'Pan':a.sv[i]+' mm'}</button>`}).join('');
+ const w=$('#wchips');w.innerHTML=L.ret?L.stack.map(ap=>{const done=D[agg].m[ap]!=null;return `<button data-w="${ap}" class="${done?'on':''}">${ap?ap+' mm':'Pan'}${done?' ✓':''}</button>`}).join(''):'<span class="small" style="color:var(--smute)">Shake the nest first.</span>';
+ $('#stkTxt').textContent='Nest, top to bottom: '+(L.stack.length?L.stack.map(ap=>ap?ap+' mm':'pan').join(' · '):'empty');
+ $('#brush').setAttribute('aria-pressed',L.brushed);$('#brush').textContent=L.brushed?'Sieves brushed clean':'Brush the sieves clean'}
+
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button[data-ap]');if(!b||b.disabled)return;const L=R[agg],ap=+b.dataset.ap;
+ if(L.stack.includes(0))return msg('The pan is already at the bottom of the nest. Clear the nest to restack.',1);
+ L.stack.push(ap);chips();draw();
+ const a=AG[agg],full=a.sv.every(s=>L.stack.includes(s))&&L.stack.includes(0);
+ if(full){const ok=L.stack.slice(0,-1).every((s,i,x)=>i==0||x[i-1]>s);msg(ok?'Nest complete, largest aperture at the top, pan at the bottom. Put the lid on and shake.':'The nest is complete but not in descending order of aperture. Clear it and restack, or shake and see what happens.',!ok)}});
+$('#wchips').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;const L=R[agg],ap=+b.dataset.w;L.onBal=ap;noise=0.0003*gaussR(Math.random);
+ const v=lcd();D[agg].m[ap]=v;save();render();chips();draw();
+ msg(`${ap?ap+' mm sieve':'Pan'}: ${v.toFixed(3)} kg recorded on the data sheet.`)});
+$('#unstack').onclick=()=>{const L=R[agg];if(L.ret)return msg('The nest holds the shaken sample. Start again from the bulk to restack.',1);L.stack=[];chips();draw();msg('Nest cleared.')};
+$('#brush').onclick=()=>{const L=R[agg];if(L.ret)return msg('Brush the sieves before the test, not after.',1);L.brushed=true;chips();msg('Sieves brushed: grains left in the mesh from earlier tests are removed.')};
+$('#split').onclick=split;$('#wSamp').onclick=()=>{noise=0.0003*gaussR(Math.random);weighSample()};$('#rInit').onclick=rInit;
+$('#bulk').onclick=()=>{R[agg]=fresh(agg);chips();draw();msg(`New ${AG[agg].bulk} kg bulk sample of oven-dried ${agg} aggregate. Split it down to ${AG[agg].targetTxt}.`)};
+$('#tsh').oninput=e=>{R[agg].t=+e.target.value;$('#tshv').textContent=e.target.value+' min'};
+document.querySelectorAll('#agg button').forEach(b=>b.onclick=()=>{agg=b.dataset.a;document.querySelectorAll('#agg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ $('#tsh').value=R[agg].t;$('#tshv').textContent=R[agg].t+' min';$('#shLbl').textContent=AG[agg].shaker;chips();draw();msg(`${AG[agg].name} selected.`)});
+
+/* ---------- the sieving model ---------- */
+function sieve(sample,stack,t,k,brushed,a){
+ let arr=sample.slice();const ret={};let lost=0;
+ for(const ap of stack){
+  if(ap===0){ret[0]=sum(arr);arr=arr.map(()=>0);continue}
+  let over=0;for(let i=0;i<NB;i++)if(dmid(i)>=ap)over+=arr[i];
+  const cap=ap>=4.75?2.5*ap*0.0285:7*0.0285,f=Math.max(1,over/cap)**1.3;
+  let r=0;arr=arr.map((m,i)=>{const d=dmid(i);if(d>=ap){r+=m;return 0}const x=m*Math.exp(-k*t*(1-(d/ap)**2)/f);r+=x;return m-x});
+  ret[ap]=r}
+ lost+=sum(arr);/* no pan: the fines fall through onto the shaker */
+ if(ret[0]!=null){let dust=0;sample.forEach((m,i)=>{if(dmid(i)<0.075)dust+=m});const dl=Math.min(ret[0],dust*0.05*Math.min(1,t/5));ret[0]-=dl;lost+=dl}
+ const top=stack.find(ap=>ap>0);if(top!=null){const sp=Math.min(ret[top],0.0004*rr());ret[top]-=sp;lost+=sp}
+ if(!brushed&&ret[a.stone]!=null){const st=0.001+0.002*rr();ret[a.stone]+=st;lost-=st}
+ return {ret,lost}}
+
+function shake(){const L=R[agg],a=AG[agg];
+ if(L.shaking)return;if(L.ret)return msg('This sample has been sieved. Weigh the sieves, or start again from the bulk.',1);
+ if(!L.stack.length)return msg('Stack the sieves first.',1);
+ if(D[agg].init==null)msg('You have not recorded an initial mass for this sample. Without it you cannot work out the percentages.',1);
+ L.shaking=true;L.onBal=null;draw();$('#stack').classList.add('shake');
+ setTimeout(()=>{$('#stack').classList.remove('shake');const o=sieve(L.sample,L.stack,L.t,a.k,L.brushed,a);L.ret=o.ret;L.sample=null;L.shaking=false;L.shook=L.t;
+  D[agg].m={};D[agg].t=L.t;D[agg].nest=L.stack.slice();save();render();chips();draw();
+  const miss=a.sv.filter(s=>!L.stack.includes(s));
+  msg(!L.stack.includes(0)?'There was no pan under the nest, so everything that passed the last sieve fell onto the shaker and was lost.':miss.length?`Shaken for ${L.t} min. The nest had no ${miss.join(', ')} mm sieve, so the data sheet will have gaps.`:`Shaken for ${L.t} min. Now weigh each sieve and the pan.`,!L.stack.includes(0)||miss.length)},matchMedia('(prefers-reduced-motion:reduce)').matches?300:2200)}
+$('#shake').onclick=shake;
+
+/* ---------- drawing the rig ---------- */
+function draw(){const L=R[agg],a=AG[agg],g=$('#stack'),n=L.stack.length;let s='';
+ const H=Math.min(40,300/Math.max(1,n+1)),y0=410-(n+1)*H;
+ s+=`<rect x="44" y="${y0}" width="152" height="${H*0.55}" rx="3" fill="url(#gSv)"/><text x="120" y="${y0+H*0.4}" font-size="11" text-anchor="middle" fill="#222">lid</text>`;
+ L.stack.forEach((ap,i)=>{const y=y0+H*(i+0.55),m=L.ret?L.ret[ap]||0:(i==0&&L.shaking?sum(L.sample||[]):0),fill=Math.min(H-8,(m/(agg=='fine'?0.25:0.9))*(H-8));
+  s+=`<rect x="40" y="${y}" width="160" height="${H}" rx="3" fill="url(#gSv)" stroke="#56636e"/><rect x="46" y="${y+4}" width="148" height="${H-8}" fill="#1d262e"/>`;
+  if(fill>0)s+=`<rect x="46" y="${y+H-4-fill}" width="148" height="${fill}" fill="${a.pat}"/>`;
+  s+=`<text x="206" y="${y+H/2+4}" font-size="12" fill="#c7d2db">${ap?ap+' mm':'pan'}</text>`});
+ g.innerHTML=s;
+ $('#stkLbl').textContent=n?`Nest of ${n} ${L.brushed?'clean ':''}sieve${n>1?'s':''}`:'Nest of sieves (empty)';
+ const tot=L.sample?sum(L.sample):0;$('#trayFill').setAttribute('height',L.sample?Math.min(22,22*tot/a.bulk*1.6+3):0);$('#trayFill').setAttribute('y',L.sample?118-Math.min(22,22*tot/a.bulk*1.6+3):118);
+ $('#trayFill').setAttribute('fill',a.pat);
+ $('#sampLbl').textContent=!L.sample?'Sample is on the sieves':L.splits?`Kept after ${L.splits} split${L.splits>1?'s':''}`:`Bulk sample, ${a.bulk} kg`;
+ $('#lcd').textContent=lcd().toFixed(3);
+ $('#balLbl').textContent=L.onBal==='sample'?'Sample on the scale':L.onBal==null?'Nothing on the scale':(L.onBal?L.onBal+' mm sieve contents':'Pan contents')}
+
+/* ---------- analysis ---------- */
+function analyse(k){const a=AG[k],d=D[k],init=d.init,list=a.sv.concat([0]);let cum=0,rows=[],all=true;
+ list.forEach((ap,i)=>{const m=d.m[ap];if(m==null)all=false;cum+=m||0;const cr=init?cum/init*100:null;
+  rows.push({ap,lbl:ap?a.lbl[i]:'Pan',m,cum,cr,cp:cr==null?null:100-cr,spec:ap?a.spec[i]:(a.pan||null)})});
+ const tot=list.reduce((x,ap)=>x+(d.m[ap]||0),0),loss=init!=null&&all?init-tot:null;
+ let fm=null;
+ if(init&&all){const cr=ap=>rows.find(r=>r.ap===ap).cr;
+  if(k=='fine')fm=a.sv.reduce((x,ap)=>x+cr(ap),0)/100;
+  else{const c236=cr(2.36);fm=(cr(19)+cr(9.5)+cr(4.75)+c236*5)/100}}
+ return {rows,init,all,loss,fm,tot}}
+
+const f3=v=>v==null?'–':v.toFixed(3),f2=v=>v==null?'–':v.toFixed(2);
+function table(k,id){const {rows,init,loss,fm,all}=analyse(k),chk=showCheck();
+ $(id+' thead').innerHTML=`<tr><th style="text-align:left">Sieve size (aperture), mm</th><th>Mass retained (kg)</th>${chk?'<th>Cumulative mass retained (kg)</th><th>Percent cumulative mass retained (%)</th><th>Percent cumulative mass passing (%)</th>':''}<th>Specification percent passing</th></tr>`;
+ let b=rows.map(r=>{const inS=r.spec&&r.cp!=null&&r.m!=null?(r.cp>=r.spec[0]-1e-9&&r.cp<=r.spec[1]+1e-9):null;
+  return `<tr><td style="text-align:left">${r.lbl}</td><td class="${r.m==null?'e':''}">${f3(r.m)}</td>${chk?`<td>${r.m==null?'–':f3(r.cum)}</td><td>${r.m==null||r.cr==null?'–':f2(r.cr)}</td><td class="${inS==null?'':inS?'ok':'no'}">${r.m==null||r.cp==null?'–':f2(r.cp)}</td>`:''}<td>${r.spec?(r.spec[0]==r.spec[1]?r.spec[0]:r.spec[0]+' – '+r.spec[1]):'–'}</td></tr>`}).join('');
+ const span=chk?5:1;
+ b+=`<tr class="sum"><td style="text-align:left">Initial mass (kg)</td><td>${f3(init)}</td>${chk?'<td colspan="3"></td>':''}<td></td></tr>`;
+ b+=`<tr class="sum"><td style="text-align:left">Mass loss (kg)</td><td>${chk?f3(loss):'<span class="mute">you work it out</span>'}</td>${chk?'<td colspan="3"></td>':''}<td></td></tr>`;
+ b+=`<tr class="sum"><td style="text-align:left">FM${k=='coarse'?' (standard sieve series)':''}</td><td>${chk?f2(fm):'<span class="mute">you work it out</span>'}</td>${chk?'<td colspan="3"></td>':''}<td></td></tr>`;
+ $(id+' tbody').innerHTML=b}
+
+function chart(){const svg=$('#c1'),W=800,H=380,ml=46,mr=12,mt=10,mb=40,x0=Math.log10(0.1),x1=Math.log10(40);
+ const X=d=>ml+(Math.log10(d)-x0)/(x1-x0)*(W-ml-mr),Y=p=>mt+(100-p)/100*(H-mt-mb);
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);let s='';
+ for(const d of [0.1,0.2,0.5,1,2,5,10,20]){s+=`<line x1="${X(d)}" x2="${X(d)}" y1="${mt}" y2="${H-mb}" stroke="var(--line)"/><text x="${X(d)}" y="${H-mb+16}" font-size="12" text-anchor="middle" fill="var(--mute)">${d}</text>`}
+ for(let p=0;p<=100;p+=20){s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)"/><text x="${ml-6}" y="${Y(p)+4}" font-size="12" text-anchor="end" fill="var(--mute)">${p}</text>`}
+ s+=`<text x="${(ml+W-mr)/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="var(--mute)">Sieve aperture (mm), log scale</text><text x="12" y="${(mt+H-mb)/2}" font-size="12" text-anchor="middle" fill="var(--mute)" transform="rotate(-90 12 ${(mt+H-mb)/2})">Cumulative % passing</text>`;
+ for(const k of ['fine','coarse']){const a=AG[k],col=k=='fine'?'var(--hot)':'var(--cool)';
+  for(const j of [0,1]){s+=`<polyline fill="none" stroke="${col}" stroke-opacity=".55" stroke-dasharray="5 4" stroke-width="1.5" points="${a.sv.map((d,i)=>X(d)+','+Y(a.spec[i][j])).join(' ')}"/>`}
+  const {rows}=analyse(k),pts=rows.filter(r=>r.ap&&r.m!=null&&r.cp!=null);
+  if(pts.length>1)s+=`<polyline fill="none" stroke="${col}" stroke-width="2.5" points="${pts.map(r=>X(r.ap)+','+Y(r.cp)).join(' ')}"/>`;
+  pts.forEach(r=>s+=`<circle cx="${X(r.ap)}" cy="${Y(r.cp)}" r="4.5" fill="${col}"/>`)}
+ svg.innerHTML=s}
+
+function render(){table('fine','#tF');table('coarse','#tC');chart();
+ const F=analyse('fine'),C=analyse('coarse'),chk=showCheck();
+ $('#fFi').textContent=F.init==null?'–':F.init.toFixed(3);$('#fCi').textContent=C.init==null?'–':C.init.toFixed(3);
+ const n=Object.keys(D.fine.m).length+Object.keys(D.coarse.m).length;$('#fN').textContent=n+' / 14';
+ if(chk){$('#fMl').textContent='Fineness modulus, fine';$('#fM').textContent=F.fm==null?'–':F.fm.toFixed(2);$('#fM2').textContent=F.fm==null?'weigh every fine sieve':F.fm<2.3?'very fine sand':F.fm>3.1?'very coarse sand':'within 2.3 to 3.1'}
+ else{$('#fMl').textContent='Fine sieves weighed';$('#fM').textContent=Object.keys(D.fine.m).length+' / 8';$('#fM2').textContent='work out FM yourself'}
+ $('#headline').textContent=F.all&&C.all?'Both data sheets are complete':'Data sheets';
+ $('#copyMsg').textContent=chk?'Green: inside the specification limits. Red: outside them.':'Compute the cumulative percentages, the mass loss and the fineness modulus in your report.';
+ if(window.CHE)CHE.refreshQuiz('post')}
+
+const csvOf=k=>{const {rows,init}=analyse(k);return ['sieve_mm,mass_retained_kg',...rows.map(r=>(r.ap||'pan')+','+(r.m==null?'':r.m.toFixed(3))),'initial_mass_kg,'+(init==null?'':init.toFixed(3))].join('\n')};
+window.CHE_DATA=()=>{if(D.fine.init==null&&D.coarse.init==null&&!Object.keys(D.fine.m).length&&!Object.keys(D.coarse.m).length)return '';return [{title:'Fine aggregate',csv:csvOf('fine')},{title:'Coarse aggregate',csv:csvOf('coarse')}]};
+$('#copy').onclick=async()=>{const csv='Fine aggregate\n'+csvOf('fine')+'\n\nCoarse aggregate\n'+csvOf('coarse');
+ try{await navigator.clipboard.writeText(csv);$('#copyMsg').textContent='Copied. Paste into Excel or your report.'}catch(e){$('#copyMsg').textContent='Copy was blocked by the browser. Select the table and copy it instead.'}};
+$('#clear').onclick=e=>{const b=e.currentTarget;if(b.dataset.c){D=blank();save();render();chips();b.textContent='Clear readings';delete b.dataset.c}else{b.dataset.c=1;b.textContent='Tap again to clear';setTimeout(()=>{b.textContent='Clear readings';delete b.dataset.c},3000)}};
+
+/* ---------- numeric post-lab questions on the student's own data ---------- */
+window.CHE_NUM=k=>{const F=analyse('fine'),C=analyse('coarse'),cp=(A,ap)=>{const r=A.rows.find(r=>r.ap===ap);return A.init&&r&&r.m!=null?r.cp:null};
+ if(k==='fm')return {text:'From your fine aggregate data sheet, what is the fineness modulus?'+(F.fm==null?' (Record the initial mass and weigh all eight fine-aggregate positions first.)':''),unit:'',ref:F.fm,explain:'FM = Σ cumulative % retained on the 0.150 to 9.5 mm sieves ÷ 100.'};
+ if(k==='p118'){const v=cp(F,1.18);return {text:'What percentage of your fine aggregate passed the 1.18 mm (No. 16) sieve?'+(v==null?' (Weigh the fine sieves first.)':''),unit:'%',ref:v,explain:'100 − cumulative % retained on the 1.18 mm sieve.'}}
+ if(k==='p95'){const v=cp(C,9.5);return {text:'What percentage of your coarse aggregate passed the 9.5 mm (3/8″) sieve? Is it inside the 25 to 60 % specification?'+(v==null?' (Weigh the coarse sieves first.)':''),unit:'%',ref:v,explain:'100 − cumulative % retained on the 9.5 mm sieve.'}}
+ return {text:'Using the standard sieve series (37.5, 19, 9.5, 4.75, 2.36, 1.18, 0.600, 0.300 and 0.150 mm), what is the fineness modulus of your coarse aggregate? Assume all material in the pan would pass every finer sieve.'+(C.fm==null?' (Weigh all the coarse sieves first.)':''),unit:'',ref:C.fm,explain:'Nothing is retained at 37.5 mm; the cumulative % retained at 2.36 mm is repeated for 1.18, 0.600, 0.300 and 0.150 mm. The 25 mm sieve is not in the standard series.'}};
+
+makeBulk();R.fine=fresh('fine');R.coarse=fresh('coarse');
+document.addEventListener('che:student',()=>{if(studentId()!==seedStr){makeBulk();R.fine=fresh('fine');R.coarse=fresh('coarse');chips();draw()}});
+chips();draw();render();
+}
+</script>
+</body>
+</html>

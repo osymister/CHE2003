@@ -268,7 +268,7 @@ ol,ul{padding-left:1.3em;margin:0 0 12px}li{margin-bottom:6px;max-width:70ch}
 <li><span class="tag">Heater</span>2 kW, adjustable. The lab sheet does not give the rating.</li>
 <li><span class="tag">Heat</span>Boiler and water hold about 23 kJ/K; lagging loses about 4 W/K to a 26 to 30 °C room.</li>
 <li><span class="tag">Gauge</span>0 to 25 bar dial with a hidden zero error up to ±0.05 bar and small needle flutter.</li>
-<li><span class="tag">Thermometer</span>Hidden calibration error up to ±0.5 °C and a 10 s lag in the pocket, so readings run low while heating and high while cooling.</li>
+<li><span class="tag">Thermometer</span>Hidden calibration error up to ±0.5 °C and a 40 s lag in the pocket, so readings run low while heating and high while cooling. UTech classes (2024 to 2026) read up to 9 °C apart (typically 0 to 2 °C above 8 bar g) at the same pressure going up and coming down; the mean stayed within about 1 to 2.5 % of the steam tables.</li>
 <li><span class="tag">Air</span>Air left in the boiler adds its partial pressure. Steaming through the open cock removes it over about a minute.</li>
 <li><span class="tag">Water</span>The level does not fall during the run.</li>
 </ul></div>
@@ -316,7 +316,7 @@ function step(dt){
  const ps=psat(S.T),Tk=S.T+273.15;
  if(S.cock&&ps<D.patm&&mdot==0)S.A=Math.max(0,(D.patm-ps)/Tk);
  else if(mdot>0)S.A*=Math.exp(-dt*mdot/0.018);
- S.Tm+=(S.T-S.Tm)*(1-Math.exp(-dt/10));
+ S.Tm+=(S.T-S.Tm)*(1-Math.exp(-dt/40));
  S.t+=dt;
 }
 const gaugeTrue=()=>Math.max(-0.15,(P()-D.patm)/100+D.goff);

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="../../../manifest.webmanifest">
+<meta name="theme-color" content="#0f2133">
+<link rel="icon" href="../../../assets/icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CHE2003 Labs">
+<title>Lab manual: Flow through fixed and fluidised beds · CHE2003</title>
+<link rel="stylesheet" href="../../../assets/manual.css">
+<script src="../../../config.js"></script>
+<script src="../../../assets/che2003.js" data-lab="u2e" data-manual="1"></script>
+</head>
+<body>
+<article class="manual">
+<p class="hdr">CHE2003 Unit Operations Laboratory 1 · Unit 2: Mechanical separation</p>
+<h1>LABORATORY EXERCISE 2.5<span>FLOW THROUGH FIXED AND FLUIDISED BEDS</span></h1>
+<h2>Object</h2>
+<ol class="alpha">
+ <li data-l="a">To investigate the upward flow of water through a bed of solid particles.</li>
+ <li data-l="b">To determine the effect of the superficial velocity on the pressure drop across the bed, the bed height and the bed voidage.</li>
+ <li data-l="c">To find the minimum fluidising velocity from the experimental data and compare it with the Ergun equation.</li>
+</ol>
+
+<h2>Theory</h2>
+<p>When a fluid flows up through a bed of particles, the pressure drop caused by friction rises with the flow. At low flows the particles do not move relative to one another (a <b>fixed</b> or packed bed). The relation between pressure drop and superficial velocity <i>U</i> = <i>Q</i>/<i>A</i> is given by the Ergun equation, which adds a viscous (laminar) and an inertial (turbulent) term:</p>
+<div class="eq"><span class="frac"><span>Δ<i>P</i></span><span><i>H</i></span></span> = 150 <span class="frac"><span>μ<i>U</i>(1 − ε)²</span><span>ε³(ψ<i>d</i>)²</span></span> + 1.75 <span class="frac"><span>ρ<i>U</i>²(1 − ε)</span><span>ε³ ψ<i>d</i></span></span> <span class="n">(1)</span></div>
+<p>At low Reynolds number only the first term matters; with 180 in place of 150 it is the Carman–Kozeny equation. ψ is the sphericity (1 for a perfect sphere).</p>
+<p>As the flow rises, a point is reached where the upward drag on the particles equals their weight less buoyancy. The bed is then <b>fluidised</b>: the particles are lifted apart and the bed expands. From then on the pressure drop stays close to the buoyant weight of the bed per unit area,</p>
+<div class="eq">Δ<i>P</i> = <span class="frac"><span><i>m g</i></span><span><i>A</i></span></span>(1 − <span class="frac"><span>ρ</span><span>ρ<sub>p</sub></span></span>) = <i>H</i>(1 − ε)(ρ<sub>p</sub> − ρ)<i>g</i> <span class="n">(2)</span></div>
+<p>The superficial velocity at which this happens is the <b>minimum fluidising velocity</b> <i>U</i><sub>mf</sub>. It rises with particle size and density and depends on the fluid's density and viscosity. Setting (1) equal to (2) at ε = ε<sub>mf</sub> gives <i>U</i><sub>mf</sub>; without ε<sub>mf</sub> and ψ, the Wen and Yu correlation is a common estimate:</p>
+<div class="eq">Re<sub>mf</sub> = <span class="frac"><span>ρ<i>U</i><sub>mf</sub><i>d</i></span><span>μ</span></span> = (33.7² + 0.0408 Ar)<sup>½</sup> − 33.7, &nbsp; Ar = <span class="frac"><span>ρ(ρ<sub>p</sub> − ρ)<i>g d</i>³</span><span>μ²</span></span> <span class="n">(3)</span></div>
+<p>A freshly tapped bed is packed more closely than one that has settled out of the fluidised state, and its particles interlock, so on increasing flow the pressure drop often overshoots (2) just before the bed breaks up. On decreasing flow the bed settles at the looser voidage ε<sub>mf</sub>, with no overshoot. Read <i>U</i><sub>mf</sub> from the decreasing-flow data.</p>
+<p>A liquid-fluidised bed of glass beads expands smoothly (particulate fluidisation). The expansion follows the Richardson–Zaki equation, with <i>n</i> between about 2.4 and 4.8 depending on the particle Reynolds number:</p>
+<div class="eq"><span class="frac"><span><i>U</i></span><span><i>u</i><sub>i</sub></span></span> = ε<sup><i>n</i></sup> <span class="n">(4)</span></div>
+<p>The voidage of the bed at any height follows from its mass: ε = 1 − <i>m</i>/(ρ<sub>p</sub><i>AH</i>).</p>
+
+<h2>Apparatus</h2>
+<div class="spec">
+ <span>Column</span><span>transparent, 1 inch nominal (26.6 mm bore), 1 m tall, mesh distributor at the base, millimetre scale beside it</span>
+ <span>Bed</span><span>0.165 kg of glass beads, <i>d</i> = 4 mm, density 2500 kg/m³; packed height about 200 mm</span>
+ <span>Water circuit</span><span>sump tank, centrifugal pump, bypass valve back to the tank, main control valve, rotameter 0 to 10 L/min (check it with a bucket and stopwatch)</span>
+ <span>Manometers</span><span>two U-tubes across the bed, tapped just above the distributor and above the expanded bed: carbon tetrachloride (ρ<sub>m</sub> = 1600 kg/m³) for the fixed bed and low flows, mercury (ρ<sub>m</sub> = 13 600 kg/m³) when the CCl₄ runs off its scale</span>
+ <span>Other</span><span>thermometer, measuring cylinder, bucket, stopwatch</span>
+</div>
+<p class="vl">In the virtual lab you start the pump, set the control valve, choose the manometer and read the rotameter, manometer limbs, bed scale and thermometer. The bead size, shape and packing vary a little from student to student.</p>
+
+<h2>Variables</h2>
+<p>Independent: superficial velocity <i>U</i>. Dependent: pressure drop across the bed Δ<i>P</i>, bed height <i>H</i>, voidage ε, and <i>U</i><sub>mf</sub>. Controlled: particle size, type and density, column diameter, bed mass, fluid and its temperature.</p>
+
+<h2>Procedure</h2>
+<ol>
+ <li>Check that the bed is packed and all lines and tappings are connected. Tap the column so the bed settles. Read the packed bed height <i>H</i><sub>0</sub>.</li>
+ <li>With the pump off, drain the water held in the packed bed into a measuring cylinder to find the void volume. Refill and repack the bed.</li>
+ <li>Start the pump with the main control valve closed and the bypass open, then open the control valve slowly. At each flow wait for steady readings, then record the rotameter, which manometer you used, both limbs and the bed height. Change from the CCl₄ to the mercury manometer when the CCl₄ reading goes off scale.</li>
+ <li>Take at least three readings in the fixed-bed region, two near incipient fluidisation and three or more in the fluidised region.</li>
+ <li>Close the valve in steps and repeat the readings down to zero flow.</li>
+ <li>Record the water temperature at the start and at the end.</li>
+</ol>
+
+<h2>Results</h2>
+<p>Tabulate for each reading: direction of flow, <i>Q</i> (L/min), <i>U</i> (mm/s), <i>h</i><sub>1</sub>, <i>h</i><sub>2</sub> and Δ<i>P</i>, <i>H</i> (mm) and ε.</p>
+
+<h2>Treatment of Results</h2>
+<ol class="alpha">
+ <li data-l="a">Calculate the column area <i>A</i> = π<i>D</i>²/4 and the superficial velocity <i>U</i> = <i>Q</i>/<i>A</i> for each reading.</li>
+ <li data-l="b">Convert the manometer readings to pressure drop, Δ<i>P</i> = (ρ<sub>m</sub> − ρ)<i>g</i>(<i>h</i><sub>1</sub> − <i>h</i><sub>2</sub>), with ρ<sub>m</sub> = 1600 kg/m³ for CCl₄ or 13 600 kg/m³ for mercury and ρ the water density at the measured temperature.</li>
+ <li data-l="c">Find the packed voidage ε<sub>0</sub> = <i>V</i><sub>voids</sub>/(<i>A H</i><sub>0</sub>), and compare it with 1 − <i>m</i>/(ρ<sub>p</sub><i>AH</i><sub>0</sub>).</li>
+ <li data-l="d">Plot log Δ<i>P</i> against log <i>U</i> for increasing and decreasing flow. Mark the value from equation (2). Find <i>U</i><sub>mf</sub> where the decreasing-flow fixed-bed line meets the fluidised plateau.</li>
+ <li data-l="e">Plot <i>H</i> against <i>U</i>. Calculate ε for each fluidised reading and plot log <i>U</i> against log ε to find <i>n</i> and <i>u</i><sub>i</sub> in equation (4).</li>
+ <li data-l="f">Compare your fixed-bed data with the Ergun equation (1) and your <i>U</i><sub>mf</sub> with the Ergun and Wen–Yu predictions. What sphericity makes the Ergun equation fit?</li>
+</ol>
+
+<h2>Questions for Discussion</h2>
+<ol>
+ <li>Why does the pressure drop stop rising once the bed is fluidised?</li>
+ <li>Explain the difference between the increasing-flow and decreasing-flow curves.</li>
+ <li>How would <i>U</i><sub>mf</sub> change with smaller beads, with sand of the same size, or with warmer water?</li>
+ <li>Name two industrial uses of fluidised beds and the property of the bed each relies on.</li>
+ <li>Identify the main sources of error, including the void-volume measurement.</li>
+</ol>
+
+<h2>Safety</h2>
+<ul>
+ <li>Check connections for leaks before starting the pump; keep water away from electrical parts.</li>
+ <li>Open the control valve slowly. A sudden surge can lift the bed up the column.</li>
+ <li>Never raise the flow so far that beads are carried over the top of the column.</li>
+ <li>Carbon tetrachloride is toxic and mercury vapour is poisonous. Do not open the manometers; report any leak or spill to the technician at once.</li>
+</ul>
+
+<h2>Origin of this Exercise</h2>
+<p>The UTech Laboratory 5 exercise "Flow through a fluidised bed" used a 1 inch column of 4 mm glass beads with carbon tetrachloride and mercury manometers; in 2025 it was run on the NITK Unit Operations virtual lab. This page follows that set-up. In 2026, students also wrote plan-and-design proposals for a fixed and fluidised bed apparatus (about J$98 000 including shipping and fittings).</p>
+<div id="che-manual-confirm"></div>
+</article>
+</body>
+</html>

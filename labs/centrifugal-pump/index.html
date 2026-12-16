@@ -180,11 +180,11 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <details class="card">
    <summary>Model notes for instructors</summary>
    <ul class="note">
-    <li>Pump curves are built to obey the affinity laws in speed: H = a N² + b N Q − c Q², shaft power ∝ N³ f(Q/N). Shut-off head is about 12, 16.5 and 21.5 m at 60, 70 and 80 rps; peak η<sub>o</sub> is about 0.37 to 0.39 near 0.6 to 0.8 L/s. Efficiency rises slightly with speed (a Reynolds-number effect), so affinity predictions are close but not exact.</li>
-    <li>The motor slips about 5 % per 400 W of shaft load, so speed must be retrimmed after each valve change.</li>
-    <li>Each rig number shifts head (±3 %), power (±3 %), true η<sub>em</sub> (0.83 to 0.87), gauge zeros, rotameter calibration (±3 %), V-notch coefficient (±5 %) and the starting temperature (25 to 29 °C). Pump heat warms the sump slowly.</li>
+    <li>Pump curves are built to obey the affinity laws in speed: H = a N² + b N Q − c Q², shaft power ∝ N³ f(Q/N). Fitted to UTech class data from this bench (2024 to 2026): shut-off delivery pressure about 7.5 psi at 60 rps and 10 psi at 70 rps (manometric head about 6 and 8 m), run-out about 0.42 and 0.56 L/s with the valve fully open, input power about 40 to 95 W at 60 rps and 57 to 140 W at 70 rps, peak η<sub>o</sub> about 0.21 to 0.23 near 0.3 L/s. Efficiency rises slightly with speed (a Reynolds-number effect), so affinity predictions are close but not exact.</li>
+    <li>The motor slips about 5 % per 150 W of shaft load, so speed must be retrimmed after each valve change.</li>
+    <li>Each rig number shifts head (±3 %), power (±3 %), true η<sub>em</sub> (0.83 to 0.87), gauge zeros, rotameter calibration (slope −7 to 0 %, zero offset 0.35 to 0.45 m³/h: like the real bench rotameter, it reads well below the timed flow and shows nothing below about 0.1 L/s), V-notch coefficient (±5 %) and the starting temperature (25 to 29 °C). Pump heat warms the sump slowly.</li>
     <li>Gauge needles, rotameter float and channel level fluctuate; the wattmeter and speed display update about twice a second. Timing error comes from the student's own clicks.</li>
-    <li>Equipment values are typical of a Cussons P6100 bench, not measurements of the UTech rig.</li>
+    <li>Head, power and rotameter behaviour follow readings taken by UTech classes on this bench. Other equipment values are typical of a Cussons P6100 bench.</li>
    </ul>
   </details>
  </div>
@@ -404,17 +404,18 @@ const rhoT=T=>wprop(T,1),pvT=T=>wprop(T,4);
 $('props').innerHTML=WT.map(r=>`<tr><td>${r[0]}</td><td>${r[1].toFixed(1)}</td><td>${r[2].toFixed(3)}</td><td>${r[3].toFixed(3)}</td><td>${r[4]}</td></tr>`).join('');
 
 // ---------- pump and system model (Q in L/s, N in rps) ----------
-const h0=16.5,h1=1.5,h2=8.5,p0=120,p1=200,p2=40,HST=1.0,KP=5.5,ZS=0.25,KSUC=2.5;
+/* fitted to UTech class data (P6100 bench, 2024 to 2026): shut-off about 7 to 7.5 psi at 60 rps and 10 psi at 70 rps, run-out 0.42 and 0.56 L/s, peak overall efficiency 21 to 23 % */
+const h0=7.9,h1=-2.15,h2=8.42,p0=48.5,p1=125,p2=0,HST=1.0,KP=9.6,ZS=0.25,KSUC=2.5;
 let FP;
 function rigFrom(seed){const r=mulberry(seed),u=(a,b)=>a+(b-a)*r();
- return{fh:u(.97,1.03),fp:u(.97,1.03),ecm:u(.83,.87),z1:u(-.01,.01),z2:u(-.4,.4),kr:u(.97,1.03),kw:u(.95,1.05),T0:u(25,29)}}
+ return{fh:u(.97,1.03),fp:u(.97,1.03),ecm:u(.83,.87),z1:u(-.01,.01),z2:u(-.4,.4),kr:u(.93,1.05),ro:u(.25,.45),kw:u(.95,1.05),T0:u(25,29)}}
 const headQ=(Q,N)=>{const r=N/70;return FP.fh*(h0*r*r+h1*r*Q-h2*Q*Q)};
 const shaftW=(Q,N)=>{if(N<1)return 0;const r=N/70;return Math.max(0,FP.fp*(p0*r**3+p1*r*r*Q-p2*r*Q*Q)*(70/N)**0.06)};
 const sysK=v=>v<=0?Infinity:KP/((v/100)**1.3)**2;
 function opQ(N,v){const K=sysK(v);if(!isFinite(K)||N<1)return 0;const r=N/70,a=FP.fh*h2+K,b=FP.fh*h1*r,c=FP.fh*h0*r*r-HST;if(c<=0)return 0;return(b+Math.sqrt(b*b+4*a*c))/(2*a)}
 function gaugesTrue(Q,N,T){const rho=rhoT(T),v=Q/1000/AS,P1=(rho*G*ZS-KSUC*rho*v*v/2)/1e5;
  const P2=(P1*1e5+rho*G*headQ(Q,N)-rho*G*ZG)/PSI;return{P1,P2:N<1&&Q<=0?(P1*1e5+rho*G*0-rho*G*ZG)/PSI:P2}}
-const slipN=(knob,Q,N)=>knob*(1-0.05*shaftW(Q,N)/400);
+const slipN=(knob,Q,N)=>knob*(1-0.05*shaftW(Q,N)/150);
 const qToH=Qlpm=>Qlpm<=0?0:1000*(Qlpm/60000/1.392)**0.4; // mm over a 90° notch
 
 // ---------- state ----------
@@ -461,12 +462,12 @@ function step(dt){
  const knob=S.on?S.knob:0,Nt=slipN(knob,L.Q,L.N);L.N+=(Nt-L.N)*(1-Math.exp(-dt/(S.on?1.0:2.5)));if(L.N<0.05&&!S.on)L.N=0;
  const Qt=opQ(L.N,S.valve);L.Q+=(Qt-L.Q)*(1-Math.exp(-dt/0.6));
  L.n+=-L.n*dt/0.8+0.004*Math.sqrt(2*dt/0.8)*gauss();
- const Q=Math.max(0,L.Q*(1+L.n)),qn=Math.min(1,Q/1.3);L.Qi=Q;
+ const Q=Math.max(0,L.Q*(1+L.n)),qn=Math.min(1,Q/0.6);L.Qi=Q;
  L.Qc+=(Q-L.Qc)*(1-Math.exp(-dt/4));
  const ou=(x,tau,amp)=>x-x*dt/tau+amp*Math.sqrt(2*dt/tau)*gauss();
  L.j1=ou(L.j1,.25,.003+.006*qn);L.j2=ou(L.j2,.25,.12+.3*qn);L.jr=ou(L.jr,.4,.015+.035*qn);L.jw=ou(L.jw,.6,.3);
  const gt=gaugesTrue(Q,L.N,L.T);
- DISP.P1=gt.P1+FP.z1+L.j1;DISP.P2=Math.max(-.5,gt.P2+FP.z2+L.j2);DISP.rot=Math.max(0,FP.kr*Q*3.6+(Q>0.02?L.jr:0));
+ DISP.P1=gt.P1+FP.z1+L.j1;DISP.P2=Math.max(-.5,gt.P2+FP.z2+L.j2);DISP.rot=Math.max(0,FP.kr*(Q*3.6-FP.ro)+(Q*3.6>FP.ro?L.jr:0));
  DISP.wlev=Math.max(0,qToH(L.Qc*60*FP.kw)+(L.Qc>0.02?L.jw:0));
  const inflow=L.Qc;L.V=L.ball?Math.max(0,L.V+inflow*dt-2.5*dt):Math.min(45,L.V+inflow*dt);
  L.Wi=shaftW(Q,L.N)/FP.ecm;L.T+=dt*L.Wi/(120*4180);

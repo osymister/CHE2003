@@ -2,7 +2,7 @@
    Pages and config.js: network first, so updates arrive at once, with the saved copy offline.
    Everything else on this site: saved copy first, refreshed in the background.
    The gradebook (Google) is never cached. */
-const VERSION = 'b84f0cbcd2ec';
+const VERSION = '4e6936af97a7';
 const CACHE = 'che2003-' + VERSION;
 const FILES = [
   './config.js',
@@ -43,12 +43,18 @@ const FILES = [
   './labs/u2-filtration/',
   './labs/u2-filtration/quiz.js',
   './labs/u2-filtration/manual/',
+  './labs/u2-fluidised-bed/',
+  './labs/u2-fluidised-bed/quiz.js',
+  './labs/u2-fluidised-bed/manual/',
   './labs/u2-particle-size/',
   './labs/u2-particle-size/quiz.js',
   './labs/u2-particle-size/manual/',
   './labs/u2-sedimentation/',
   './labs/u2-sedimentation/quiz.js',
   './labs/u2-sedimentation/manual/',
+  './labs/u2-sieve-analysis/',
+  './labs/u2-sieve-analysis/quiz.js',
+  './labs/u2-sieve-analysis/manual/',
   './labs/u4-power-mixing/',
   './labs/u4-power-mixing/quiz.js',
   './labs/u4-power-mixing/manual/',
