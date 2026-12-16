@@ -72,6 +72,7 @@ header #me{color:#cfe2f5;font-size:14px}
 .code{font:600 22px "IBM Plex Mono",monospace;letter-spacing:.06em;color:var(--navy);margin:2px 0 6px}
 .newcode{border:2px solid var(--ok);background:var(--okbg);border-radius:10px;padding:12px 14px;margin:12px 0}
 input[type=datetime-local]{font:inherit;font-size:13.5px;padding:5px 6px;border:1px solid #a9b8c6;border-radius:6px}
+.mk h2{font-size:19px;margin:18px 0 4px}.mk h3{font-size:15.5px;margin:16px 0 4px}.mk dl.qa dt{font-weight:600;margin-top:8px}.mk dl.qa dd{margin:2px 0 6px 0}
 .guide h2{font-size:19px;margin:22px 0 6px}.guide h2:first-child{margin-top:0}.guide li{margin:4px 0}.guide table{margin:8px 0 14px}.guide td,.guide th{white-space:normal}
 </style>
 </head>
@@ -124,6 +125,7 @@ input[type=datetime-local]{font:inherit;font-size:13.5px;padding:5px 6px;border:
 <div id="portal" hidden>
 <nav class="tabs" role="tablist">
  <button role="tab" data-t="guide" aria-selected="true">Instructor guide</button>
+ <button role="tab" data-t="marking" aria-selected="false">Marking guides</button>
  <button role="tab" data-t="classes" aria-selected="false">Classes</button>
  <button role="tab" data-t="grades" aria-selected="false">Gradebook</button>
  <button role="tab" data-t="people" aria-selected="false" data-owner hidden>Instructors</button>
@@ -201,6 +203,17 @@ input[type=datetime-local]{font:inherit;font-size:13.5px;padding:5px 6px;border:
 <!-- ========== GUIDE ========== -->
 <section class="pane on" id="p-guide"><div class="card guide" id="guide"><p class="note">Loading…</p></div></section>
 
+<!-- ========== MARKING GUIDES ========== -->
+<section class="pane" id="p-marking"><div class="card guide">
+ <h2>Marking guides</h2>
+ <p>One guide per lab for whoever marks the reports: what each section of the standard report rubric should contain for that lab, the results to expect, model answers to the manual's discussion questions and the mistakes students usually make. Students cannot see these pages. To give a guide to a TA or lab technologist, print it or save it as a PDF, or ask the course owner to issue them their own instructor code.</p>
+ <div class="row" style="align-items:flex-end;flex-wrap:wrap;gap:10px">
+  <div style="flex:1 1 260px"><label class="f" for="mk-lab">Lab</label><select id="mk-lab"></select></div>
+  <button class="sec" id="mk-print">Print or save as PDF</button><button class="sec" id="mk-all">Print all labs</button>
+ </div>
+ <div id="mk-body" class="mk" style="margin-top:14px"><p class="note">Loading…</p></div>
+</div></section>
+
 <!-- ========== THIS BROWSER ========== -->
 <section class="pane" id="p-browser">
  <div class="card">
@@ -244,10 +257,23 @@ function st(sel,t,ok){const e=$(sel);e.textContent=t;e.className='status '+(ok?'
 const LABS=CHE.LAB_IDS,LB=CHE.LABS;
 const labName=k=>`${LB[k].unit===3?'Ex '+LB[k].ex:'Ex '+CHE.exNo(k)} · ${LB[k].title}`;
 
+
+/* ---------- marking guides ---------- */
+let MK=null;
+async function loadMarking(){if(MK)return;const sel=$('#mk-lab');
+ try{const j=await api('marking');if(!j.ok||!j.labs)throw 0;MK=j.labs}catch(e){$('#mk-body').innerHTML='<p class="status bad">Could not load the marking guides. The gradebook script may need updating: re-paste it and deploy a new version.</p>';return}
+ const ks=LABS.filter(k=>MK[k]);sel.innerHTML=ks.map(k=>`<option value="${k}">${E(labName(k))}</option>`).join('')+Object.keys(MK).filter(k=>!ks.includes(k)).map(k=>`<option value="${k}">${E(k)}</option>`).join('');
+ sel.onchange=()=>{$('#mk-body').innerHTML=MK[sel.value]||''};sel.onchange()}
+function printMk(keys){if(!MK)return;const w=window.open('','_blank');if(!w)return;
+ const css='body{font:14px/1.5 system-ui,sans-serif;color:#122;max-width:760px;margin:24px auto;padding:0 16px}h1{font-size:20px}h2{font-size:18px;margin:0 0 4px;border-bottom:2px solid #1d3a56}h3{font-size:15px;margin:14px 0 4px}.note{color:#445}dl dt{font-weight:600;margin-top:6px}dl dd{margin:2px 0 4px 0}section{page-break-after:always}section:last-child{page-break-after:auto}li{margin:2px 0}';
+ w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Marking guide · ${E(SITE.course)}</title><style>${css}</style></head><body><h1>${E(SITE.course)}: marking guide</h1><p class="note">Report rubric: title page 5, objective 5, theory 5, experimental technique 5, results 15, sample calculations 15, analysis or discussion 40, conclusions 5, references 5. For markers only; do not share with students.</p>${keys.map(k=>`<section>${MK[k]}</section>`).join('')}</body></html>`);
+ w.document.close();w.focus();setTimeout(()=>w.print(),300)}
+$('#mk-print').onclick=()=>printMk([$('#mk-lab').value]);
+$('#mk-all').onclick=()=>printMk([...$('#mk-lab').options].map(o=>o.value));
 /* ---------- tabs ---------- */
-const TABS=['guide','classes','grades','people','browser','site'];
+const TABS=['guide','marking','classes','grades','people','browser','site'];
 function tab(t){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));history.replaceState(null,'','#'+t);
- if(t==='grades'&&!GB.loaded)loadGrades();if(t==='people')loadPeople();if(t==='guide')loadGuide()}
+ if(t==='grades'&&!GB.loaded)loadGrades();if(t==='people')loadPeople();if(t==='guide')loadGuide();if(t==='marking')loadMarking()}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 
 /* ---------- talking to the gradebook script ---------- */

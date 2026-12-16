@@ -137,26 +137,26 @@ CHE.mountQuiz({
 "w": "H = Δp/(ρg) = 100 000/(997 × 9.784) ≈ 10.3 m."
 },
 {
-"q": "The delivery gauge reads 30 psi. In bar this is about",
+"q": "The delivery gauge reads 7.5 psi. In bar this is about",
 "o": [
-"0.30 bar",
-"435 bar",
-"2.07 bar",
-"1.38 bar"
+"0.52 bar",
+"0.075 bar",
+"109 bar",
+"0.34 bar"
 ],
-"a": 2,
-"w": "30 × 0.068 948 ≈ 2.07 bar."
+"a": 0,
+"w": "7.5 × 0.068 948 ≈ 0.52 bar."
 },
 {
-"q": "Δp = 2.0 bar and Q = 0.50 L/s. The hydraulic power W_h is",
+"q": "Δp = 0.50 bar and Q = 0.30 L/s. The hydraulic power W_h is",
 "o": [
-"1000 W",
-"10 W",
-"4 W",
-"100 W"
+"1.5 W",
+"150 W",
+"15 W",
+"0.6 W"
 ],
-"a": 3,
-"w": "W_h = ΔpQ = 2.0 × 10⁵ × 0.50 × 10⁻³ = 100 W."
+"a": 2,
+"w": "W_h = ΔpQ = 0.50 × 10⁵ × 0.30 × 10⁻³ = 15 W."
 },
 {
 "q": "The shaft power W_SH is found from the wattmeter reading W_i as",
@@ -231,7 +231,7 @@ CHE.mountQuiz({
 "w": "Wₕ = ρgHₘQ is zero at Q = 0 and rises, but as Hₘ falls the curve flattens and would turn down near the maximum flow."
 },
 {
-"q": "Your peak overall efficiency is probably about 35 to 40 %. The main reason it is this low is:",
+"q": "Your peak overall efficiency is probably only about 20 to 25 %. The main reason it is this low is:",
 "o": [
 "The wattmeter is wrong",
 "Small pumps have large relative losses: leakage past the impeller, disc friction and hydraulic losses, and η_em is only an assumed value",
@@ -239,7 +239,7 @@ CHE.mountQuiz({
 "The flow is laminar"
 ],
 "a": 1,
-"w": "Small bench pumps are seldom above 40 to 50 % efficient. Using an assumed η_em = 0.85 also hides how the motor efficiency changes with load."
+"w": "Small bench pumps have large relative losses, and this close-coupled pump is far from its best size. Using an assumed η_em = 0.85 also hides how the motor efficiency changes with load."
 },
 {
 "q": "When you scale the best efficiency point from the lowest to the highest speed with the affinity laws, the efficiency your data give there is close to, but not exactly, the low-speed maximum. Why?",
@@ -308,37 +308,37 @@ CHE.mountQuiz({
 "w": "Reaction-time error is a fixed fraction of a second, so a longer collection time and a repeat timing make it relatively smaller."
 },
 {
-"q": "The wattmeter reads 400 W and W_h = 120 W. With η_em = 0.85, η_o is about",
+"q": "The wattmeter reads 80 W and W_h = 15 W. With η_em = 0.85, η_o is about",
 "o": [
-"35 %",
-"30 %",
+"19 %",
+"22 %",
 "26 %",
 "85 %"
 ],
-"a": 0,
-"w": "W_SH = 0.85 × 400 = 340 W; η_o = 120/340 ≈ 0.35."
+"a": 1,
+"w": "W_SH = 0.85 × 80 = 68 W; η_o = 15/68 ≈ 0.22."
 },
 {
-"q": "At 60 rps the head at a point is 12 m. At 50 rps the corresponding head is about",
+"q": "At 60 rps the head at a point is 6.0 m. At 50 rps the corresponding head is about",
 "o": [
-"10 m",
-"6.9 m",
-"8.3 m",
-"14.4 m"
-],
-"a": 2,
-"w": "12 × (50/60)² ≈ 8.3 m."
-},
-{
-"q": "The best efficiency flow is 1.0 L/s at 60 rps. At 45 rps it is about",
-"o": [
-"0.56 L/s",
-"0.75 L/s",
-"1.33 L/s",
-"0.42 L/s"
+"5.0 m",
+"4.2 m",
+"3.5 m",
+"7.2 m"
 ],
 "a": 1,
-"w": "Q ∝ N: 1.0 × 45/60 = 0.75 L/s."
+"w": "6.0 × (50/60)² ≈ 4.2 m."
+},
+{
+"q": "The best efficiency flow is 0.25 L/s at 60 rps. At 45 rps it is about",
+"o": [
+"0.14 L/s",
+"0.33 L/s",
+"0.19 L/s",
+"0.25 L/s"
+],
+"a": 2,
+"w": "Q ∝ N: 0.25 × 45/60 ≈ 0.19 L/s."
 },
 {
 "q": "Doubling the speed multiplies the shaft power at a corresponding point by",
@@ -352,15 +352,15 @@ CHE.mountQuiz({
 "w": "W ∝ N³."
 },
 {
-"q": "A run has η_o = 0.30 and W_SH = 500 W. The hydraulic power is",
+"q": "A run has η_o = 0.20 and W_SH = 60 W. The hydraulic power is",
 "o": [
-"1667 W",
-"500 W",
-"30 W",
-"150 W"
+"12 W",
+"300 W",
+"60 W",
+"3 W"
 ],
-"a": 3,
-"w": "W_h = η_o × W_SH = 150 W."
+"a": 0,
+"w": "W_h = η_o × W_SH = 0.20 × 60 = 12 W."
 },
 {
 "q": "At high flow the manometric head falls away quickly because",

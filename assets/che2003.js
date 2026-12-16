@@ -134,7 +134,7 @@
     if (j.ok) { DB.cls = Object.assign(j.cls, { at: Date.now() }); save(); applyClass(); document.dispatchEvent(new CustomEvent('che:class')); ensureCode(); }
     else if (j.error === 'class') { DB.cls = null; st.cls = ''; save(); applyClass(); document.dispatchEvent(new CustomEvent('che:class')); }
   }
-  const needsClass = () => hubOn() && !!DB.student && !DB.student.cls;
+  const needsClass = () => hubOn() && !isInstructor() && !!DB.student && !DB.student.cls;
   applyClass();
   const clean = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 40);
   function setStudent(first, last, id, cls) {
@@ -148,7 +148,8 @@
   /* Sign in from a form: checks the class code with the gradebook first. Resolves to '' or an error message. */
   async function signIn(first, last, id, code, rc) {
     if (!clean(first) || !clean(last) || !String(id || '').replace(/[^A-Za-z0-9-]/g, '')) return 'Enter your first and last name and a student ID (letters and digits only).';
-    if (!hubOn()) { setStudent(first, last, id); return ''; }
+    /* instructor preview: any ID, kept in this browser only, to see that student's data and check values */
+    if (!hubOn() || isInstructor()) { setStudent(first, last, id); return ''; }
     if (!cleanCls(code)) return 'Enter the class code your instructor gave you.';
     const j = await checkClass(code);
     if (!j.ok) return j.error === 'offline' ? 'Could not check the class code: you seem to be offline. Connect to the internet and try again.' : 'That class code was not found. Check it with your instructor.';
@@ -439,12 +440,12 @@
       <form><div style="display:flex;gap:10px"><div style="flex:1"><label for="che-f">First name</label><input id="che-f" autocomplete="given-name" required value="${esc(st.first || '')}"></div>
       <div style="flex:1"><label for="che-l">Last name</label><input id="che-l" autocomplete="family-name" required value="${esc(st.last || '')}"></div></div>
       <label for="che-i">Student ID</label><input id="che-i" autocomplete="off" inputmode="numeric" required value="${esc(st.id || '')}" placeholder="e.g. 2201234">
-      ${hubOn() ? `<label for="che-c">Class code</label><input id="che-c" autocomplete="off" autocapitalize="characters" spellcheck="false" required value="${esc(st.cls || '')}" placeholder="from your instructor, e.g. SYM-25S2-K7QMX">
+      ${hubOn() && !isInstructor() ? `<label for="che-c">Class code</label><input id="che-c" autocomplete="off" autocapitalize="characters" spellcheck="false" required value="${esc(st.cls || '')}" placeholder="from your instructor, e.g. SYM-25S2-K7QMX">
       <label for="che-r">Recovery code <span style="font-weight:400;color:#556">(only if you have used the labs before)</span></label><input id="che-r" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. K7QA-M3XP">` : ''}
       <p class="err" aria-live="polite"></p><div class="row">${force && DB.student ? '<button type="button" class="sec" data-x>Cancel</button>' : ''}<button type="submit">Continue</button></div></form>`);
     m.dataset.k = 'who';
     const f = m.querySelector('form');
-    f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector('[type=submit]'); b.disabled = true; m.querySelector('.err').textContent = hubOn() ? 'Checking…' : '';
+    f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector('[type=submit]'); b.disabled = true; m.querySelector('.err').textContent = hubOn() && !isInstructor() ? 'Checking…' : '';
       const err = await signIn(f.querySelector('#che-f').value, f.querySelector('#che-l').value, f.querySelector('#che-i').value, (f.querySelector('#che-c') || {}).value, (f.querySelector('#che-r') || {}).value);
       b.disabled = false; m.querySelector('.err').textContent = err; if (err) return;
       if (switched) { switched = false; location.reload(); return; }
