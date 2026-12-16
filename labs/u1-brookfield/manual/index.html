@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="../../../manifest.webmanifest">
+<meta name="theme-color" content="#0f2133">
+<link rel="icon" href="../../../assets/icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../../assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CHE2003 Labs">
+<title>Lab manual: Rotational viscometry with a Brookfield viscometer · CHE2003</title>
+<link rel="stylesheet" href="../../../assets/manual.css">
+<script src="../../../config.js"></script>
+<script src="../../../assets/che2003.js" data-lab="u1d" data-manual="1"></script>
+</head>
+<body>
+<article class="manual">
+<p class="hdr">CHE2003 Unit Operations Laboratory 1 · Unit 1: Transport phenomena</p>
+<h1>LABORATORY EXERCISE 1.4<span>ROTATIONAL VISCOMETRY WITH A BROOKFIELD VISCOMETER</span></h1>
+<h2>Object</h2>
+<ol class="alpha">
+ <li data-l="a">To measure the viscosity of Newtonian liquids with a Brookfield rotational viscometer, choosing a spindle and speed that keep the reading on scale.</li>
+ <li data-l="b">To show how the apparent viscosity of shear-thinning liquids depends on spindle speed, and to find their flow index.</li>
+ <li data-l="c">To find the effect of temperature on the viscosity of glycerol.</li>
+</ol>
+
+<h2>Theory</h2>
+<p>A Brookfield viscometer turns a spindle immersed in the sample at a set speed <i>N</i> (rpm). A calibrated spring measures the viscous drag torque, and the instrument shows it as a percentage of its full-scale torque. For a given spindle and speed, the viscosity is proportional to this reading:</p>
+<div class="eq">μ (cP) = (% torque) × factor, &nbsp; factor = <span class="frac"><span>(full scale at 60 rpm) × 60</span><span>100 <i>N</i></span></span> <span class="n">(1)</span></div>
+<p>The full scale at 60 rpm for the LV series is 10 cP for the UL adapter, 100 cP for LV-1, 500 cP for LV-2, 2000 cP for LV-3 and 10 000 cP for LV-4. It is inversely proportional to speed. Note that (1) gives a <b>viscosity</b>, not a shear stress (1 cP = 1 mPa·s).</p>
+<p>The accuracy is ±1 % of full scale, so readings below 10 % torque carry large errors and readings above 100 % are off scale (the display shows EEEE). Choose a spindle and speed that give 10 to 100 %.</p>
+<p>The shear rate is only well defined for cylindrical geometries. With the UL adapter, γ̇ = 1.223<i>N</i> s⁻¹ and the shear stress is τ = μγ̇. With the disc spindles LV-2 and LV-3 in a beaker the shear rate varies over the disc, so for a non-Newtonian liquid you report an <b>apparent viscosity</b> μ<sub>a</sub> at a stated spindle, speed and temperature.</p>
+<p>For a power-law liquid, τ = <i>K</i>γ̇<sup><i>n</i></sup>, the torque in any fixed geometry is proportional to <i>N</i><sup><i>n</i></sup>. A plot of log(% torque) against log <i>N</i> on one spindle is a straight line of slope <i>n</i>. A Newtonian liquid has <i>n</i> = 1; a shear-thinning one has <i>n</i> &lt; 1.</p>
+<p>The viscosity of liquids falls with temperature. The Andrade (Arrhenius) equation describes it:</p>
+<div class="eq">μ = <i>A</i> e<sup><i>E</i>/<i>RT</i></sup> <span class="n">(2)</span></div>
+<p>so ln μ against 1/<i>T</i> (kelvin) is a straight line of slope <i>E</i>/<i>R</i>.</p>
+
+<h2>Apparatus</h2>
+<div class="spec">
+ <span>Viscometer</span><span>Brookfield LV series (dial or DV-E digital), spindles LV-1 to LV-4, guard leg, laboratory stand</span>
+ <span>UL adapter</span><span>cylindrical spindle in a 16 mL tube, for liquids below about 15 cP</span>
+ <span>Temperature</span><span>circulating water bath, 20 to 40 °C; thermometer reading to 0.1 °C</span>
+ <span>Samples</span><span>distilled water, palm olein (cooking oil), glycerol 99 %, dishwashing liquid, xanthan gum 0.5 % in water; 600 mL low-form beakers</span>
+</div>
+<p class="vl">In the virtual lab you choose the sample, spindle, speed and bath temperature, lower the spindle, start the motor and read the % torque. Your samples differ a few per cent from one student to another.</p>
+
+<h2>Variables</h2>
+<p>Independent: spindle speed <i>N</i>, sample, temperature. Dependent: % torque, viscosity μ or apparent viscosity μ<sub>a</sub>, flow index <i>n</i>. Controlled: spindle, immersion depth, container, temperature for each set.</p>
+
+<h2>Procedure</h2>
+<ol>
+ <li>Level the viscometer using its bubble. Fill a 600 mL beaker (or the UL tube) with the sample and stand it in the bath. Wait for it to reach the bath temperature.</li>
+ <li>Estimate the viscosity and pick a spindle and speed that should read 10 to 100 %. Use the UL adapter for water.</li>
+ <li>Attach the spindle and guard leg, and lower the spindle until the sample reaches the groove on its shaft.</li>
+ <li>Start the motor. Wait until the reading is steady (two or three revolutions; longer at low speed) and record % torque, spindle, speed and temperature.</li>
+ <li>For water, palm olein and glycerol take readings at three or more speeds. For the dishwashing liquid and xanthan gum, keep one spindle and take five or more speeds.</li>
+ <li>Repeat glycerol at two or more further bath temperatures.</li>
+ <li>Stop the motor before raising the spindle or changing spindles. Clean and dry each spindle between samples.</li>
+</ol>
+
+<h2>Results</h2>
+<p>Tabulate for each reading: sample, temperature, spindle, <i>N</i> (rpm), % torque, factor and μ or μ<sub>a</sub> (cP).</p>
+
+<h2>Treatment of Results</h2>
+<ol class="alpha">
+ <li data-l="a">Calculate the factor and the viscosity for every reading from equation (1). Mark any reading below 10 %.</li>
+ <li data-l="b">For the Newtonian samples, average μ over the on-scale speeds and compare it with literature values at the same temperature.</li>
+ <li data-l="c">Plot log(% torque) against log <i>N</i> for the dishwashing liquid and the xanthan gum. Find the flow index <i>n</i> from each slope. Plot μ<sub>a</sub> against <i>N</i>.</li>
+ <li data-l="d">For the water readings with the UL adapter, find γ̇ = 1.223<i>N</i> and τ = μγ̇.</li>
+ <li data-l="e">Plot ln μ against 1/<i>T</i> for glycerol and find <i>E</i> from the slope.</li>
+</ol>
+
+<h2>Questions for Discussion</h2>
+<ol>
+ <li>Why does the factor depend on speed, and why must readings stay between 10 and 100 %?</li>
+ <li>Why can't a single shear stress be quoted for a disc spindle in a beaker?</li>
+ <li>Which of your samples are Newtonian? How does your data show it?</li>
+ <li>Give one process where the shear-thinning of a liquid matters, and say why.</li>
+ <li>Identify the main sources of error, including temperature control and immersion depth.</li>
+</ol>
+
+<h2>Safety</h2>
+<ul>
+ <li>Never run the motor with the spindle in air. Do not bend or drop spindles.</li>
+ <li>Clean up oil and glycerol spills at once; they make the floor slippery.</li>
+ <li>Keep water from the bath away from the viscometer electrics.</li>
+</ul>
+
+<h2>Origin of this Exercise</h2>
+<p>This exercise was built from a plan-and-design proposal written by CHE2003 students in 2026 for a Brookfield viscometer. Their plan was sound in outline; this version corrects three points. It converts % torque to viscosity with the speed-dependent factor (they multiplied by a fixed multiplier and called it a shear stress). It uses the UL adapter for water, which is far below the LV spindle range. It treats palm oil and Palmolive dishwashing liquid as two different samples.</p>
+<div id="che-manual-confirm"></div>
+</article>
+</body>
+</html>

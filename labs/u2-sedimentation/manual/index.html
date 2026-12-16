@@ -29,6 +29,9 @@
 <p>A <b>dilute</b> suspension of discrete particles settles <b>selectively</b>: each particle falls at its own velocity and no sharp interface forms. A particle of diameter <i>d</i> that obeys Stokes' law settles at</p>
 <div class="eq"><i>u</i><sub>t</sub> = <span class="frac"><span><i>g d</i>² (ρ<sub>p</sub> − ρ)</span><span>18 μ</span></span> <span class="n">(2)</span></div>
 <p>If a sample is taken at depth <i>h</i> after time <i>t</i>, every particle with <i>u</i><sub>t</sub> &gt; <i>h</i>/<i>t</i> has fallen past the sampling point. The ratio of the concentration at the pipette to the starting concentration is therefore the mass fraction of particles finer than the Stokes diameter that settles at <i>h</i>/<i>t</i>.</p>
+<p>A suspension of <b>uniform</b>, non-flocculated particles at higher concentration settles as a block with a sharp top interface, but each particle is slowed by the upflow of displaced liquid around its neighbours. This is <b>hindered settling</b>. The Richardson–Zaki equation gives the interface velocity in terms of the voidage ε = 1 − φ, where φ is the volume fraction of solids:</p>
+<div class="eq"><i>u</i> = <i>u</i><sub>t</sub> ε<sup><i>n</i></sup> <span class="n">(2a)</span></div>
+<p><i>n</i> is about 4.65 at low particle Reynolds number and falls to 2.4 at high Re. The sediment builds up from the bottom while the interface falls, and the two meet when settling ends. To make up a suspension of volume fraction φ in a volume <i>V</i>, weigh out <i>m</i> = φρ<sub>p</sub><i>V</i> of solids and make up to <i>V</i> with water. In a 1 L cylinder of 50 mm bore the suspension stands 4<i>V</i>/(π<i>D</i>²) = 509 mm high.</p>
 <h3>Residence time distribution</h3>
 <p>The nominal residence time of a tank of volume <i>V</i> fed at volumetric flow <i>Q</i> is</p>
 <div class="eq">t<sub>h</sub> = <span class="frac"><span><i>V</i></span><span><i>Q</i></span></span> <span class="n">(3)</span></div>
@@ -45,7 +48,7 @@
 <h2>Apparatus</h2>
 <div class="spec">
  <span>Settling cylinder</span><span>1 L, initial height <i>H</i><sub>0</sub> = 350 mm, scale read to ±1 mm; 10 mL pipette with its tip 200 mm below the surface</span>
- <span>Suspensions</span><span>flocculated CaCO₃ slurry (concentrated); silica flour in water, ρ<sub>p</sub> = 2650 kg/m³ (dilute)</span>
+ <span>Suspensions</span><span>flocculated CaCO₃ slurry (concentrated); silica flour in water, ρ<sub>p</sub> = 2650 kg/m³ (dilute); uniform glass beads, 100 µm, ρ<sub>p</sub> = 2500 kg/m³, at 2 to 30 % by volume in a 1 L cylinder of 50 mm bore</span>
  <span>Model settling tank</span><span>800 mm long × 200 mm wide × 250 mm deep (40 L), removable inlet baffle</span>
  <span>Feed</span><span>pump with flow control, L/min</span>
  <span>Tracer</span><span>NaCl pulse; conductivity probe at the outlet, 1850 µS/cm per g/L NaCl</span>
@@ -57,6 +60,7 @@
 <h2>Procedure</h2>
 <h3>Part A, batch settling</h3>
 <p>Fill the cylinder to 350 mm with the CaCO₃ slurry, mix it by inverting, stand it upright and start the clock. Read the height of the sludge line at regular intervals until it stops moving. Repeat for at least three concentrations. Then settle the dilute silica suspension: no interface forms, so withdraw a 10 mL pipette sample 200 mm below the surface at set times, dry and weigh it.</p>
+<p><b>Hindered settling.</b> Make up suspensions of the glass beads at five or more volume fractions between 2 and 30 % (<i>m</i> = φρ<sub>p</sub><i>V</i>). For each, mix by inverting, stand the cylinder upright, start the clock and read the top interface and the sediment surface every 10 s until they meet.</p>
 <h3>Part B, tracer study</h3>
 <p>Set the flow and run the tank until it is steady. Note the background conductivity. Add the NaCl pulse at the inlet and log the outlet conductivity every 30 s (or 1 min) for at least three nominal residence times. Repeat without and with the inlet baffle, and at a second flow rate.</p>
 <h3>Part C, settling efficiency</h3>
@@ -65,6 +69,7 @@
 <h2>Treatment of Results</h2>
 <ol class="alpha">
  <li data-l="a">Plot interface height against time for each slurry. Find the initial settling rate and plot the solids flux <i>cu</i> against <i>c</i>.</li>
+ <li data-l="b">For the glass beads, find the interface velocity <i>u</i> for each φ from the straight part of the height–time line. Plot log <i>u</i> against log ε: the slope is <i>n</i> and the intercept at ε = 1 gives <i>u</i><sub>t</sub>. Compare <i>u</i><sub>t</sub> with the terminal velocity of a single 100 µm bead.</li>
  <li data-l="b">From the pipette data plot % finer against the Stokes diameter from equation (2) with <i>u</i><sub>t</sub> = <i>h</i>/<i>t</i>.</li>
  <li data-l="c">For each tracer run calculate t<sub>h</sub>, <i>E</i>(<i>t</i>), <i>t</i><sub>m</sub>, the active volume fraction, the Morrill index and <i>N</i><sub>s</sub>. Compare runs with and without the baffle.</li>
  <li data-l="d">Calculate the settling efficiency (6) for each run and compare it with the ideal Hazen efficiency at the same overflow rate (5). Use your tracer results to explain the difference.</li>

@@ -179,6 +179,28 @@ CHE.mountQuiz({
 ],
 "a": 3,
 "w": "The interface falls at a constant rate at first, then slows in compression."
+},
+{
+"q": "For uniform particles in hindered settling, the Richardson–Zaki equation says the interface velocity is",
+"o": [
+"u = u<sub>t</sub> ε<sup>n</sup>, with ε = 1 − φ",
+"u = u<sub>t</sub> φ<sup>n</sup>",
+"u = u<sub>t</sub>/ε",
+"independent of concentration"
+],
+"a": 0,
+"w": "n is about 4.65 at low Reynolds number. Plotting against φ instead of ε does not give a straight line on log axes."
+},
+{
+"q": "To make 1 L of a 10 % by volume suspension of glass beads (ρ<sub>p</sub> = 2500 kg/m³) you need",
+"o": [
+"25 g",
+"100 g",
+"250 g",
+"2500 g"
+],
+"a": 2,
+"w": "m = φρ<sub>p</sub>V = 0.10 × 2500 × 0.001 = 0.25 kg."
 }
 ],
 "title": "Pre-lab quiz"
@@ -318,6 +340,28 @@ CHE.mountQuiz({
 ],
 "a": 0,
 "w": "Lower u₀ = Q/A means more particles have u_t at or above u₀."
+},
+{
+"q": "A 1 L measuring cylinder has a 50 mm bore. The suspension in it stands about",
+"o": [
+"300 mm high",
+"509 mm high",
+"1000 mm high",
+"127 mm high"
+],
+"a": 1,
+"w": "H = 4V/(πD²) = 4 × 0.001/(π × 0.05²) = 0.509 m. Use the measured height, not an assumed one."
+},
+{
+"q": "Your plot of log u against log ε for the glass beads is a straight line of slope 4.4. This means",
+"o": [
+"n = 4.4, close to the low-Reynolds-number value of 4.65",
+"the beads are flocculated",
+"u<sub>t</sub> = 4.4 mm/s",
+"the cylinder is too narrow"
+],
+"a": 0,
+"w": "The intercept at ε = 1 (log ε = 0) gives u<sub>t</sub>."
 }
 ],
 "title": "Post-lab quiz"

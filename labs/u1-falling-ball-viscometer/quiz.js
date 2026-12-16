@@ -179,6 +179,17 @@ CHE.mountQuiz({
 ],
 "a": 0,
 "w": "Slower falls are easier to time and keep the run in the Stokes region."
+},
+{
+"q": "A design uses a 14 mm steel ball in a 250 mL measuring cylinder of 37 mm bore. The main problems are",
+"o": [
+"none: a bigger ball is easier to time",
+"β = d/D ≈ 0.38, beyond the range of the Faxén correction, and in thin liquids Re<sub>p</sub> is far above the Stokes limit",
+"the ball is too light to sink",
+"the cylinder is too tall"
+],
+"a": 1,
+"w": "Keep β below about 0.1 and Re<sub>p</sub> below about 0.3: a small ball in a wide tube."
 }
 ]
 },
@@ -317,6 +328,17 @@ CHE.mountQuiz({
 ],
 "a": 3,
 "w": "μ ∝ 1/u_t from equation (2); a faster fall means a lower viscosity."
+},
+{
+"q": "You dropped a 14 mm steel ball in the 250 mL cylinder and the corrected viscosity came out far from the reference. The best fix is",
+"o": [
+"apply the Faxén correction twice",
+"use a small ball (1/16 to 1/8 in) in the 40 mm tube, or a wider container",
+"time over a longer distance",
+"raise the bath temperature"
+],
+"a": 1,
+"w": "Equations (2) and (4) only hold for small β and low Re<sub>p</sub>; timing more carefully cannot fix a model that does not apply."
 }
 ]
 }

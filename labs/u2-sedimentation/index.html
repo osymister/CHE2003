@@ -159,8 +159,8 @@ textarea{width:100%;min-height:120px;font:13px "IBM Plex Mono",monospace;backgro
   <div class="rig"><svg id="sedSvg" viewBox="0 0 640 290" role="img" aria-label="Apparatus"></svg></div>
   <form class="ctl" id="sedForm">
    <div data-for="batch" class="f"><label for="sb_type">Suspension</label>
-    <select id="sb_type"><option value="zone">Flocculated CaCO₃ slurry (concentrated)</option><option value="sel">Silica flour in water (dilute)</option></select></div>
-   <div data-for="batch" class="f"><label for="sb_c">Initial concentration, g/L <output id="sb_co"></output></label>
+    <select id="sb_type"><option value="zone">Flocculated CaCO₃ slurry (concentrated)</option><option value="sel">Silica flour in water (dilute)</option><option value="rz">Uniform glass beads, 100 µm (hindered settling)</option></select></div>
+   <div data-for="batch" class="f"><label for="sb_c"><span id="sb_cl">Initial concentration, g/L</span> <output id="sb_co"></output></label>
     <input id="sb_c" type="range" min="20" max="120" step="10" value="60"></div>
    <div data-for="batch" class="f"><label for="sb_dur">Observation time, min <output id="sb_duro"></output></label>
     <input id="sb_dur" type="range" min="10" max="120" step="5" value="40"></div>
@@ -416,10 +416,12 @@ function sedUI(){
  for(const b of document.querySelectorAll('#sedExp button'))b.setAttribute('aria-pressed',b.dataset.e===sedExp);
  for(const el of document.querySelectorAll('#sedForm [data-for]'))el.hidden=!el.dataset.for.split(' ').includes(sedExp);
  const t=$('#sb_type').value;
- $('#sb_c').min=t==='zone'?20:1;$('#sb_c').max=t==='zone'?120:5;$('#sb_c').step=t==='zone'?10:0.5;
+ $('#sb_c').min=t==='zone'?20:t==='rz'?2:1;$('#sb_c').max=t==='zone'?120:t==='rz'?30:5;$('#sb_c').step=t==='zone'?10:t==='rz'?2:0.5;
+ $('#sb_cl').textContent=t==='rz'?'Solids volume fraction, %':'Initial concentration, g/L';
+ $('#sb_dur').min=t==='rz'?2:10;$('#sb_dur').max=t==='rz'?15:120;$('#sb_dur').step=t==='rz'?1:5;$('#sb_duro').textContent=$('#sb_dur').value;
  $('#sb_co').textContent=$('#sb_c').value;
  const Q=+$('#st_q').value;
- $('#sedHint').textContent=sedExp==='batch'?(t==='zone'?'Read the height of the sludge line (interface) against time.':'No sharp interface forms. A 10 mL pipette sample is taken 200 mm below the surface at set times and dried.')
+ $('#sedHint').textContent=sedExp==='batch'?(t==='rz'?'Uniform beads settle as a block: read the falling top interface and the rising sediment against time. Make up several suspensions from 2 to 30 % solids by volume.':t==='zone'?'Read the height of the sludge line (interface) against time.':'No sharp interface forms. A 10 mL pipette sample is taken 200 mm below the surface at set times and dried.')
   :sedExp==='tracer'?`Theoretical residence time tₕ = V/Q = ${fx(TK.V/Q,1)} min. The salt pulse goes in at the inlet at t = 0 and the probe logs outlet conductivity.`
   :`Overflow rate Q/A = ${fx(Q/60000/A_TANK*1000,3)} mm/s. Samples are taken after the tank has run for 3tₕ (${fx(3*TK.V/Q,0)} min) so it is at steady state.`;
  const p=sedPanels[sedExp];if(p)p.render();
@@ -427,13 +429,22 @@ function sedUI(){
  drawSed(sedExp,null,0);
 }
 $('#sedExp').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sedExp=b.dataset.e;sedUI()}});
-$('#sb_type').addEventListener('change',()=>{sedUI();$('#sb_c').value=$('#sb_type').value==='zone'?60:2;$('#sb_dur').value=$('#sb_type').value==='zone'?40:120;$('#sb_duro').textContent=$('#sb_dur').value;sedUI()});
+$('#sb_type').addEventListener('change',()=>{sedUI();sedUI();const ty=$('#sb_type').value;$('#sb_c').value=ty==='zone'?60:ty==='rz'?10:2;$('#sb_dur').value=ty==='zone'?40:ty==='rz'?6:120;$('#sb_duro').textContent=$('#sb_dur').value;sedUI()});
 for(const id of ['#sb_c','#st_q','#st_baf'])$(id).addEventListener('input',sedUI);
 bindOut('#sb_dur','#sb_duro');bindOut('#st_q','#st_qo',v=>(+v).toFixed(2));bindOut('#st_dur','#st_duro');
 
 /* --- sims --- */
 function simBatch(type,C0,dur){
  const H0=350;
+ if(type==='rz'){const phi=C0/100,rp=2500,d=100e-6*gp('rzd',0.04),Hc0=509,pm=0.60*gp('rzpm',0.02);
+  let ut=g*(rp-RHO25)*d*d/(18*MU25);for(let i=0;i<30;i++){const Re=RHO25*ut*d/MU25;ut=g*(rp-RHO25)*d*d/(18*MU25*(1+0.15*Re**0.687))}
+  const Re=RHO25*ut*d/MU25,c=0.043*(RHO25*(rp-RHO25)*g*d**3/MU25**2)**0.57,n=(4.8+2.4*c)/(1+c),u=ut*(1-phi)**n,sr=u*phi/(pm-phi),tc=Hc0/1000/(u+sr),Hf=Hc0*phi/pm;
+  const top=t=>t<tc?Hc0-u*1000*t:Hf,bot=t=>t<tc?sr*1000*t:Hf,times=[];for(let t=0;t<=dur*60+1e-6;t+=10)times.push(t);
+  const rows=times.map(t=>[t,t===0?Hc0:Math.round(top(t)+0.8*nrm()),t===0?0:Math.round(Math.max(0,bot(t)+0.8*nrm()))]);
+  const mass=phi*rp*1;
+  const check=`<table><tbody><tr><td>Terminal velocity of one bead (Schiller–Naumann)</td><td>${fx(ut*1000,2)} mm/s, Re = ${fx(Re,2)}</td></tr><tr><td>Richardson–Zaki n (Khan–Richardson)</td><td>${fx(n,2)}</td></tr><tr><td>Voidage ε = 1 − φ</td><td>${fx(1-phi,2)}</td></tr><tr><td>Interface velocity u = u<sub>t</sub>ε<sup>n</sup> (model)</td><td>${fx(u*1000,3)} mm/s</td></tr><tr><td>Sediment rise rate, final height</td><td>${fx(sr*1000,3)} mm/s, ${fx(Hf,0)} mm</td></tr></tbody></table><p class="note">Plot log u against log ε for all your runs: the slope is n and the intercept at ε = 1 is u<sub>t</sub>.</p>`;
+  return{kind:'rz',label:`Beads φ = ${C0} %`,given:[`Uniform glass beads, nominal d = 100 µm, ρ<sub>p</sub> = 2500 kg/m³, volume fraction φ = ${C0} %: ${fx(mass*1000,0)} g of beads made up to 1.000 L with water (m = φρ<sub>p</sub>V)`,`1 L measuring cylinder, 50 mm bore, so the suspension height H₀ = 4V/(πD²) = 509 mm. Water 25 °C (ρ = ${fx(RHO25,1)} kg/m³, μ = ${sig(MU25,3)} Pa·s)`,`Top interface and sediment surface read by eye from the cylinder scale (±1 mm)`],
+   cols:['t (s)','Top interface (mm)','Sediment surface (mm)'],rows,check,anim:{type,top,bot,dur:dur*60,H0:Hc0}}}
  if(type==='zone'){
   const vh=6*gp('v0',0.12)*Math.exp(-0.032*C0),Cc=150*gp('cc',0.08),Cu=320*gp('cu',0.06),lag=25*gp('lag',0.3);
   const Hc=H0*Math.min(0.97,C0/Cc),Hi=H0*C0/Cu,Hl=H0-vh*lag/2,tc=lag+(Hl-Hc)/vh;
@@ -442,7 +453,7 @@ function simBatch(type,C0,dur){
   const rows=times.map(t=>[fx(t/60,1),t===0?H0:Math.round(H(t)+0.8*nrm())]);
   const lin=times.filter(t=>t>lag&&t<tc).map(t=>t);
   const check=`<table><tbody><tr><td>Hindered settling velocity (model)</td><td>${fx(vh,3)} mm/s</td></tr><tr><td>Critical height, time</td><td>${fx(Hc,0)} mm at ${fx(tc/60,1)} min</td></tr><tr><td>Final sludge height</td><td>${fx(Hi,0)} mm</td></tr><tr><td>Solids flux c·u</td><td>${fx(C0*vh*3.6,1)} kg m⁻² h⁻¹</td></tr></tbody></table><p class="note">${lin.length<3?'Few points in the constant-rate zone: use shorter intervals or lower concentration.':''}</p>`;
-  return{label:`CaCO₃ ${C0} g/L`,given:[`Flocculated CaCO₃ slurry, c₀ = ${C0} g/L, 1 L cylinder, initial height H₀ = 350 mm, water 25 °C`,`Interface height read by eye from the cylinder scale (±1 mm)`],
+  return{kind:'zone',label:`CaCO₃ ${C0} g/L`,given:[`Flocculated CaCO₃ slurry, c₀ = ${C0} g/L, 1 L cylinder, initial height H₀ = 350 mm, water 25 °C`,`Interface height read by eye from the cylinder scale (±1 mm)`],
    cols:['t (min)','Interface height (mm)'],rows,check,anim:{type,H,dur:dur*60,H0}};
  }
  const {d50,sg}=psdClasses();const h=0.2;
@@ -450,7 +461,7 @@ function simBatch(type,C0,dur){
  const frac=t=>lncdf(dStokes(h/(t*60)),d50,sg);
  const rows=sched.map(t=>{const m=C0*10*frac(t)*(1+0.02*nrm())+0.15*nrm();return[fx(t,1),fx(Math.max(0,m),1),fx(Math.max(0,m)/10,3)]});
  const check=`<table><thead><tr><th>t (min)</th><th>d<sub>St</sub> (µm)</th><th>% finer (model)</th></tr></thead><tbody>${sched.map(t=>`<tr><td>${t}</td><td>${fx(dStokes(h/(t*60))*1e6,1)}</td><td>${fx(100*frac(t),1)}</td></tr>`).join('')}</tbody></table><p class="note">d<sub>St</sub> = √(18μh/(gΔρt)), h = 0.200 m, μ = ${sig(MU25,3)} Pa·s, ρ<sub>p</sub> = 2650 kg/m³. Model d₅₀ for this group = ${fx(d50*1e6,1)} µm.</p>`;
- return{label:`Silica ${C0} g/L`,given:[`Silica flour (ρ = 2650 kg/m³) dilute suspension, c₀ = ${C0} g/L, cylinder height 350 mm, water 25 °C (ρ = ${fx(RHO25,1)} kg/m³, μ = ${sig(MU25,3)} Pa·s)`,`10 mL pipette samples withdrawn 200 mm below the surface, dried and weighed`],
+ return{kind:'sel',label:`Silica ${C0} g/L`,given:[`Silica flour (ρ = 2650 kg/m³) dilute suspension, c₀ = ${C0} g/L, cylinder height 350 mm, water 25 °C (ρ = ${fx(RHO25,1)} kg/m³, μ = ${sig(MU25,3)} Pa·s)`,`10 mL pipette samples withdrawn 200 mm below the surface, dried and weighed`],
   cols:['t (min)','Dry solids in 10 mL (mg)','Concentration (g/L)'],rows,check,anim:{type,frac,dur:dur*60,d50,sg}};
 }
 function simTracer(Q,baf,M,dt,mult){
@@ -506,10 +517,14 @@ function drawSed(exp,a,p){
  svgSed.setAttribute('viewBox','0 0 640 290');svgSed.innerHTML=s;
 }
 function drawCyl(a,p){
- const type=a?a.type:$('#sb_type').value,yT=25,yB=270,k=(yB-yT)/350,x0=270,x1=370;let s='';
+ const type=a?a.type:$('#sb_type').value,HS=type==='rz'?509:350,yT=25,yB=270,k=(yB-yT)/HS,x0=type==='rz'?290:270,x1=type==='rz'?350:370;let s='';
  const t=a?p*a.dur:0;
  s+=`<rect x="${x0}" y="${yT}" width="${x1-x0}" height="${yB-yT}" fill="var(--water)" fill-opacity=".14"/>`;
- if(type==='zone'){const H=a?a.H(t):350,Hy=yB-H*k,Hi=a?a.H(1e6):120;
+ if(type==='rz'){const H=a?a.top(t):509,B=a?a.bot(t):0,Hy=yB-H*k,By=yB-B*k;
+  s+=`<rect x="${x0}" y="${Hy}" width="${x1-x0}" height="${yB-Hy}" fill="var(--sed)" fill-opacity=".45"/><rect x="${x0}" y="${By}" width="${x1-x0}" height="${yB-By}" fill="var(--sed)"/>`;
+  s+=`<line x1="${x1}" x2="${x1+30}" y1="${Hy}" y2="${Hy}" stroke="var(--ink)"/><text x="${x1+34}" y="${Hy+4}">Top interface, ${fx(H,0)} mm</text>`;
+  if(B>3&&H-B>25)s+=`<text x="${x1+34}" y="${By+4}">Sediment, ${fx(B,0)} mm</text>`;else if(B>3)s+=`<text x="${x1+34}" y="${By+20}">Settled bed</text>`}
+ else if(type==='zone'){const H=a?a.H(t):350,Hy=yB-H*k,Hi=a?a.H(1e6):120;
   s+=`<rect x="${x0}" y="${Hy}" width="${x1-x0}" height="${yB-Hy}" fill="var(--sed)" fill-opacity=".8"/>`;
   const cz=Math.min(H,Hi*1.15+ (a?20*(1-p):0));s+=`<rect x="${x0}" y="${yB-cz*k}" width="${x1-x0}" height="${cz*k}" fill="var(--sed)"/>`;
   s+=`<line x1="${x1}" x2="${x1+30}" y1="${Hy}" y2="${Hy}" stroke="var(--ink)"/><text x="${x1+34}" y="${Hy+4}">Sludge line, ${fx(H,0)} mm</text>`;
@@ -519,20 +534,21 @@ function drawCyl(a,p){
   const sl=a?Math.min(14,14*p):0;s+=`<rect x="${x0}" y="${yB-sl}" width="${x1-x0}" height="${sl}" fill="var(--sed)"/>`;
   const yp=yT+200*k;s+=`<line x1="${x1-18}" x2="${x1-18}" y1="4" y2="${yp}" stroke="var(--ink)" stroke-width="3"/><text x="${x1+14}" y="${yp+4}">Pipette tip, 200 mm below surface</text><text x="${x1+14}" y="${yT+30}">Gradual clearing,</text><text x="${x1+14}" y="${yT+48}">no sharp interface</text>`}
  s+=`<path d="M${x0} ${yT-10}V${yB}H${x1}V${yT-10}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
- for(let h=0;h<=350;h+=50)s+=`<line x1="${x0-10}" x2="${x0}" y1="${yB-h*k}" y2="${yB-h*k}" stroke="var(--ink)"/><text x="${x0-14}" y="${yB-h*k+4}" text-anchor="end">${h}</text>`;
- s+=`<text x="${x0-14}" y="12" text-anchor="end">mm</text><text x="20" y="282" class="ro">t = ${fx(t/60,1)} min</text>`;
+ for(let h=0;h<=HS;h+=50)s+=`<line x1="${x0-10}" x2="${x0}" y1="${yB-h*k}" y2="${yB-h*k}" stroke="var(--ink)"/><text x="${x0-14}" y="${yB-h*k+4}" text-anchor="end">${h}</text>`;
+ s+=`<text x="${x0-14}" y="12" text-anchor="end">mm</text><text x="20" y="282" class="ro">t = ${type==='rz'?fx(t,0)+' s':fx(t/60,1)+' min'}</text>`;
  svgSed.setAttribute('viewBox','0 0 640 290');svgSed.innerHTML=s;
 }
 
 /* --- panels --- */
 function mkSedPanel(key,fn){const el=document.createElement('div');el.className='out';$('#sedOut').append(el);const P=panel(el,key,fn);P.el=el;return P}
-sedPanels.batch=mkSedPanel('batch',(R,sel)=>{const r=R[sel];
- if(r&&r.cols.length===3)return{series:R.filter(x=>x.cols.length===3).map(x=>({name:x.label,pts:x.rows.map(w=>[+w[0],+w[2]])})),opts:{xl:'Time (min, log scale)',yl:'Concentration at 200 mm (g/L)',logx:true}};
- return{series:R.filter(x=>x.cols.length===2).map(x=>({name:x.label,pts:x.rows.map(w=>[+w[0],+w[1]])})),opts:{xl:'Time (min)',yl:'Interface height (mm)'}}});
+sedPanels.batch=mkSedPanel('batch',(R,sel)=>{const r=R[sel],kd=x=>x.kind||(x.cols.length===3?'sel':'zone');
+ if(r&&kd(r)==='rz')return{series:R.filter(x=>kd(x)==='rz').map(x=>({name:x.label,pts:x.rows.map(w=>[+w[0],+w[1]])})),opts:{xl:'Time (s)',yl:'Top interface height (mm)'}};
+ if(r&&kd(r)==='sel')return{series:R.filter(x=>kd(x)==='sel').map(x=>({name:x.label,pts:x.rows.map(w=>[+w[0],+w[2]])})),opts:{xl:'Time (min, log scale)',yl:'Concentration at 200 mm (g/L)',logx:true}};
+ return{series:R.filter(x=>kd(x)==='zone').map(x=>({name:x.label,pts:x.rows.map(w=>[+w[0],+w[1]])})),opts:{xl:'Time (min)',yl:'Interface height (mm)'}}});
 sedPanels.tracer=mkSedPanel('tracer',R=>({series:R.map(x=>({name:x.label,pts:x.rows.map(w=>[+w[0]/x.meta.tau,+w[1]]),dots:false})),opts:{xl:'t/tₕ (dimensionless time)',yl:'Outlet conductivity (µS/cm)'}}));
 sedPanels.eff=mkSedPanel('eff',R=>({series:[{name:'With baffle',pts:R.filter(x=>x.meta.baf).map(x=>[x.meta.Q,100*x.meta.eta]).sort((a,b)=>a[0]-b[0])},{name:'No baffle',pts:R.filter(x=>!x.meta.baf).map(x=>[x.meta.Q,100*x.meta.eta]).sort((a,b)=>a[0]-b[0])}],opts:{xl:'Flow rate (L/min)',yl:'Settling efficiency (%)',xr:[0.75,4.25],yr:[0,100]}}));
 $('#sedReport').innerHTML=`<ul>
-<li><b>A.</b> Plot interface height against time for at least three slurry concentrations. Get the initial settling rate from the straight part and plot solids flux c·u against c. Contrast this with the silica run: describe what you saw, and use the pipette data to find % finer against Stokes diameter. Explain sludge-line against selective settling (outcome 2.2).</li>
+<li><b>A.</b> Plot interface height against time for at least three slurry concentrations. Get the initial settling rate from the straight part and plot solids flux c·u against c. Contrast this with the silica run: describe what you saw, and use the pipette data to find % finer against Stokes diameter. For the uniform glass beads, run five or more volume fractions from 2 to 30 %, find the interface velocity u from each straight line, and plot log u against log ε to get the Richardson–Zaki n and u<sub>t</sub>; compare u<sub>t</sub> with the terminal velocity of one bead. Explain sludge-line against selective settling (outcome 2.2).</li>
 <li><b>B.</b> Convert conductivity to concentration, then to E(t) and F(t). Report t̄, t̄/t<sub>h</sub>, tᵢ/t<sub>h</sub>, tₚ/t<sub>h</sub>, t₁₀, t₅₀, t₉₀, the Morrill index and the dead-volume fraction, with and without the baffle at the same flow. Say what each tells you about short-circuiting and mixing (outcome 2.3).</li>
 <li><b>C.</b> Work out the suspended solids at the inlet and outlet from the paper masses, then the settling efficiency with and without the baffle at two or more flows. Compare with the ideal (Hazen) efficiency from the overflow rate and the feed size distribution, and link the gap to your tracer results (outcome 2.4).</li></ul>`;
 
