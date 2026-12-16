@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s),E=CHE.esc,SITE=CHE.site;
 $('#course').textContent=SITE.course;
 function st(sel,t,ok){const e=$(sel);e.textContent=t;e.className='status '+(ok?'ok':'bad')}
 const LABS=CHE.LAB_IDS,LB=CHE.LABS;
-const labName=k=>`${LB[k].unit===3?'Ex '+LB[k].ex:'Ex '+CHE.exNo(k)} · ${LB[k].title}`;
+const labName=k=>`Ex ${CHE.exNo(k)} · ${LB[k].title}`;
 
 
 /* ---------- marking guides ---------- */

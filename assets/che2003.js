@@ -59,13 +59,13 @@
       path: 'labs/u2-sieve-analysis/', pre: '#prelab', quiz: '#prelab', tq: { pre: '#prelab', post: '#postlab' }, ...QB, lock: '#experiment,#results,#postlab' },
     u2e: { unit: 2, n: 5, title: 'Flow through fixed and fluidised beds', sub: 'Bed pressure drop and expansion against superficial velocity; Ergun equation, minimum fluidising velocity',
       path: 'labs/u2-fluidised-bed/', pre: '#prelab', quiz: '#prelab', tq: { pre: '#prelab', post: '#postlab' }, ...QB, lock: '#experiment,#results,#postlab' },
-    u3f: { unit: 3, n: 1, ex: 4, title: 'Flow measuring apparatus', sub: 'Venturi, orifice and rotameter, with enlargement and bend losses, on a hydraulic bench',
-      path: 'labs/flow-measurement/', ...U3, lock: '#v-rig,#v-analysis,#v-postlab' },
-    u3m: { unit: 3, n: 2, ex: 1, title: 'Marcet boiler', sub: 'Saturation pressure and temperature of steam, Clausius-Clapeyron',
+    u3m: { unit: 3, n: 1, hx: 1, title: 'Marcet boiler', sub: 'Saturation pressure and temperature of steam, Clausius-Clapeyron',
       path: 'labs/marcet-boiler/', pre: '#prelab', quiz: '#prelab', tq: { pre: '#prelab', post: '#postlab' }, ...QB, lock: '#experiment,#results,#postlab' },
-    u3l: { unit: 3, n: 3, ex: 8, title: 'Laminar and turbulent flow in a pipe', sub: 'Friction loss in a 3 mm smooth pipe, transition and critical Reynolds number',
+    u3f: { unit: 3, n: 2, hx: 4, title: 'Flow measuring apparatus', sub: 'Venturi, orifice and rotameter, with enlargement and bend losses, on a hydraulic bench',
+      path: 'labs/flow-measurement/', ...U3, lock: '#v-rig,#v-analysis,#v-postlab' },
+    u3l: { unit: 3, n: 3, hx: 8, title: 'Laminar and turbulent flow in a pipe', sub: 'Friction loss in a 3 mm smooth pipe, transition and critical Reynolds number',
       path: 'labs/pipe-friction/', ...U3, lock: '#v-rig,#v-analysis,#v-postlab' },
-    u3p: { unit: 3, n: 4, ex: 9, title: 'Centrifugal pump characteristics', sub: 'Head, hydraulic power and efficiency at 60, 70 and 80 rps, affinity laws',
+    u3p: { unit: 3, n: 4, hx: 9, title: 'Centrifugal pump characteristics', sub: 'Head, hydraulic power and efficiency at 60, 70 and 80 rps, affinity laws',
       path: 'labs/centrifugal-pump/', ...U3, lock: '#v-rig,#v-analysis,#v-postlab' },
     u4a: { ...U4, unit: 4, n: 1, title: 'Mixing scale-up', sub: 'Geometric, kinematic and dynamic similarity; scale-up rules between two baffled tanks',
       path: 'labs/u4-scale-up/', lock: '#rigband,section[data-v="scaleup"],section[data-v="postlab"]' },
@@ -75,7 +75,7 @@
   const LAB_IDS = Object.keys(LABS);
   const fillGating = () => LAB_IDS.forEach(k => { if (S.gating[k] == null) S.gating[k] = true; });
   fillGating();
-  const exNo = k => LABS[k].ex || (LABS[k].unit + '.' + LABS[k].n);
+  const exNo = k => LABS[k].unit + '.' + LABS[k].n;  /* unit-based; hx = number of the UTech lab handout */
 
   /* ---------- availability set by the instructor ----------
      'open' | 'off' (not released) | 'soon' (before its open time) | 'closed' (after its close time) */
@@ -628,7 +628,7 @@
   /* ---------- nomenclature: one symbol, one meaning, across every manual, rig and quiz ----------
      [symbol (HTML), meaning, SI unit, labs it appears in ('*' = all)] */
   const NOMEN = [
-    ['<i>A</i>, <i>A</i><sub>1</sub>, <i>A</i><sub>2</sub>', 'Cross-sectional or membrane area (Exercise 4: inlet and throat areas)', 'm²', 'u2a u2b u2e u3f u3l'],
+    ['<i>A</i>, <i>A</i><sub>1</sub>, <i>A</i><sub>2</sub>', 'Cross-sectional or membrane area (Exercise 3.2: inlet and throat areas)', 'm²', 'u2a u2b u2e u3f u3l'],
     ['<i>B</i>', 'Gap between the parallel plates', 'm', 'u1a'],
     ['<i>c</i>', 'Concentration of solids (mass per volume of liquid or filtrate)', 'kg/m³', 'u2a u2b'],
     ['<i>C</i>', 'Impeller clearance above the tank base', 'm', 'u4a u4b'],
@@ -645,8 +645,8 @@
     ['<i>g</i>', 'Acceleration due to gravity: 9.81, or 9.784 at UTech as in the Unit 3 handouts', 'm/s²', '*'],
     ['<i>G</i>', 'Solids flux, <i>c u</i>', 'kg m⁻² s⁻¹', 'u2a'],
     ['<i>h</i>', 'Height, depth or head of liquid (manometer and tapping readings)', 'm', 'u2a u3f u3l u3p'],
-    ['<i>h</i><sub>f</sub>, <i>h</i><sub>e</sub>, <i>h</i><sub>b</sub>', 'Head loss: friction, enlargement, bend (Exercises 4 and 8)', 'm', 'u3f u3l'],
-    ['<i>h</i><sub>f</sub>, <i>h</i><sub>g</sub>, <i>h</i><sub>fg</sub>', 'Exercise 1 only (as in its handout): specific enthalpy of saturated liquid, of saturated vapour, of vaporisation', 'J/kg', 'u3m'],
+    ['<i>h</i><sub>f</sub>, <i>h</i><sub>e</sub>, <i>h</i><sub>b</sub>', 'Head loss: friction, enlargement, bend (Exercises 3.2 and 3.3)', 'm', 'u3f u3l'],
+    ['<i>h</i><sub>f</sub>, <i>h</i><sub>g</sub>, <i>h</i><sub>fg</sub>', 'Exercise 3.1 only (as in its handout): specific enthalpy of saturated liquid, of saturated vapour, of vaporisation', 'J/kg', 'u3m'],
     ['<i>H</i>, <i>H</i><sub>0</sub>, <i>H</i><sub>mf</sub>', 'Liquid height in a tank or settling cylinder; bed height in Exercise 2.5 (0 packed, mf at minimum fluidisation)', 'm', 'u2a u2e u4a u4b'],
     ['FM', 'Fineness modulus, Σ cumulative % retained on the standard sieves ÷ 100', '–', 'u2d'],
     ['<i>H</i><sub>m</sub>', 'Manometric (total) head of a pump', 'm', 'u3p'],
@@ -665,7 +665,7 @@
     ['<i>P</i>, <i>P</i><sub>1</sub>, <i>P</i><sub>2</sub>', 'Pressure (1 suction, 2 delivery)', 'Pa', 'u3p'],
     ['<i>P</i><sub>v</sub>', 'Vapour pressure', 'Pa', 'u3p'],
     ['Δ<i>P</i>', 'Pressure difference (transmembrane pressure in Exercise 2.2; across the bed in Exercise 2.5)', 'Pa', 'u2b u2e u3p'],
-    ['<i>p</i>', 'Pressure in Exercise 1 (as in its handout: abs, gauge, atm) and in pressure gradients such as d<i>p</i>/d<i>x</i>', 'Pa', 'u1a u3m'],
+    ['<i>p</i>', 'Pressure in Exercise 3.1 (as in its handout: abs, gauge, atm) and in pressure gradients such as d<i>p</i>/d<i>x</i>', 'Pa', 'u1a u3m'],
     ['<i>W</i>', 'Power (<i>W</i><sub>h</sub> hydraulic, <i>W</i><sub>SH</sub> shaft, <i>W</i><sub>i</sub> electrical input); impeller power in Unit 4', 'W', 'u3p u4a u4b'],
     ['<i>q</i>', 'Flow rate per unit width', 'm²/s', 'u1a'],
     ['<i>Q</i>', 'Volumetric flow rate', 'm³/s', 'u2a u2e u3f u3l u3p'],
@@ -694,7 +694,7 @@
     ['γ̇', 'Shear rate', 's⁻¹', 'u1a u1c u1d'],
     ['Γ', 'Torque (Γ<sub>dry</sub>: bearing friction torque)', 'N·m', 'u1c u4a u4b'],
     ['η', 'Efficiency (settling efficiency; pump η<sub>o</sub> overall, η<sub>em</sub> electrical-mechanical)', '–', 'u2a u3p'],
-    ['θ', 'Water temperature in Exercise 8 (as in its handout)', '°C', 'u3l'],
+    ['θ', 'Water temperature in Exercise 3.3 (as in its handout)', '°C', 'u3l'],
     ['θ<sub>95</sub>', 'Mixing time to 95 % uniformity', 's', 'u4a u4b'],
     ['λ', 'Darcy friction factor, 4<i>f</i>', '–', 'u3l'],
     ['μ', 'Dynamic viscosity', 'Pa·s', '*'],
