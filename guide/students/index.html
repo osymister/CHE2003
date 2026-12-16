@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#0f2133">
@@ -21,7 +22,7 @@
  <p class="k">CHE2003 virtual labs</p>
  <h1>Student guide</h1>
  <p>How to sign in, unlock each lab, keep your data safe and get your quiz scores to your instructor. Each lab also has its own instructions inside it.</p>
- <nav><a href="../../">Front page</a><a href="../install/">Install the app</a><a href="javascript:print()">Print this guide</a></nav>
+ <nav><a href="../../">Front page</a><a href="../install/">Install the app</a><a href="#" id="print-guide">Print this guide</a></nav>
 </div></header>
 <div class="layout">
 <aside class="toc"><b>Contents</b>
@@ -48,7 +49,7 @@
 <p>The first time you sign in with a class code, the site shows you a personal <b>recovery code</b> (it looks like K7QA-M3XP). Write it down or take a screenshot, and keep it to yourself. You can see it again on the front page with the <b>Recovery code</b> button.</p>
 <p>On another phone, tablet or laptop, sign in with the same name, student ID and class code, and type your recovery code in the <b>Recovery code</b> box. Your submitted grades, the manuals you have read and your lab progress come back. Without the code, the site will not let anyone else sign in with your student ID. If you lose it, ask your instructor for a new one; the old one stops working.</p>
 <p>If you share a computer, press <b>Not you?</b> on the front page before handing it over. Your progress is saved to the gradebook, then your scores, readings and recovery code are removed from that computer, so the next student cannot see them or sign in as you. Sign in again later with your student ID and recovery code to get everything back. (If the computer is offline, your work is set aside on it and comes back the next time you sign in there.)</p>
-<p>Your scores are sent with your recovery code, so nobody else can submit a score under your student ID. If your instructor uses a class list, only the student IDs on it can join the class.</p>
+<p>Your scores are sent with your recovery code, so nobody else can submit a score under your student ID. Your name and class in the gradebook come from your first sign-in, so type your name as it appears on your student record. Only the student IDs on your class list can join the class.</p>
 
 <h2 id="manual">Lab manual</h2>
 <p>Each lab has its own manual, laid out like the UTech lab sheets: object, theory, apparatus, procedure, treatment of results and questions. Open it with <b>📘 Lab manual</b> in the top bar. The pre-lab quiz is based on the manual and stays locked until you press <b>I have read this manual</b> at the end of it. You can print the manual, and you can still read it after a lab has closed.</p>
@@ -129,7 +130,9 @@
  <dt>I passed the pre-lab quiz but the lab is still locked.</dt><dd>Reload the page. Check the top bar shows your pre-lab score in green, and that your score reached the pass mark.</dd>
  <dt>My scores have disappeared.</dt><dd>You are probably in a different browser, computer or student ID. Press <b>Not you?</b> and sign in again with your <a href="#recovery">recovery code</a> to bring them back. Scores you already submitted are safe with your instructor either way.</dd>
  <dt>It says my student ID has been used before.</dt><dd>Enter your recovery code. If you never saw one or lost it, ask your instructor for a new one. If you have never used the labs, someone may have typed your ID by mistake: tell your instructor.</dd>
- <dt>It says "Too many wrong recovery codes".</dt><dd>Wait an hour, or ask your instructor for a new code (that also lifts the block).</dd>
+ <dt>It says "Too many wrong recovery codes".</dt><dd>Wait 15 minutes, or ask your instructor for a new code (that also lifts the block). Scores you submit from a device you are already signed in on are not affected.</dd>
+ <dt>A score says "Not accepted".</dt><dd>The gradebook checks each score: the lab must be open for your class (scores done offline are still accepted for 48 hours after the close time), you must be within the number of attempts your class allows, and the quiz must match the lab. The message says which check failed. If you think it is wrong, tell your instructor.</dd>
+ <dt>It says my ID is not on the class list.</dt><dd>Check that you typed your student ID exactly as on your ID card. If it is right, ask your instructor to add it to the class list.</dd>
  <dt>I typed my ID wrongly.</dt><dd>Press <b>Change</b> and enter the right one. Tell your instructor the wrong ID you used, so they can match the scores that were sent under it.</dd>
  <dt>My submission says "Waiting to send".</dt><dd>You were offline. Connect to the internet and reload the page; it changes to "Submitted" once sent.</dd>
  <dt>There is no Submit to instructor button.</dt><dd>Sign in with your class code first. If you are signed in, your instructor has not connected the gradebook yet.</dd>
@@ -143,6 +146,6 @@
 <p>Treat the virtual rig like the real one. Record what you observe, do your own analysis, and take the quizzes yourself under your own ID. Your quiz results are part of your assessed lab work.</p>
 </main>
 </div>
-<script>const _s=window.CHE_SETTINGS||{};document.querySelectorAll('.pm').forEach(e=>e.textContent=_s.passMark??70);document.querySelectorAll('.sm').forEach(e=>e.textContent=_s.submitMark??_s.passMark??70)</script>
+<script src="page.js"></script>
 </body>
 </html>

@@ -97,7 +97,22 @@
   DB.scores = DB.scores || {};
   DB.codes = DB.codes || {};
   function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { } }
-  const isInstructor = () => { try { return localStorage.getItem(IKEY) === '1'; } catch (e) { return false; } };
+  /* Instructor preview: the portal stores a preview token ("P." + 32 characters) issued by the gradebook to a
+     logged-in instructor. Pages start in preview and check the token with the gradebook straight away; a token
+     that is not confirmed (wrong, expired or offline) turns preview off and reloads. Without a gradebook
+     (first-time setup only) the old on/off switch still works. Preview never submits scores. */
+  const PV = (() => { try { return localStorage.getItem(IKEY) || ''; } catch (e) { return ''; } })();
+  let IV = /^P\.[A-Z0-9]{32}$/.test(PV) && (() => { try { return sessionStorage.getItem('che2003-pv-off') !== PV; } catch (e) { return true; } })();
+  const isInstructor = () => IV || (PV === '1' && !hubOn());
+  function verifyPreview() {
+    if (!IV) return;
+    if (!hubOn()) { IV = false; return; }
+    hubPost({ action: 'preview', auth: PV }).then(j => {
+      if (j && j.ok) return;
+      try { if (j && j.error === 'login') localStorage.removeItem(IKEY); else sessionStorage.setItem('che2003-pv-off', PV); } catch (e) { }
+      location.reload();
+    });
+  }
 
   /* older saves held one "name" field: split it so first/last name both exist */
   if (DB.student && DB.student.name && !DB.student.last) { const p = DB.student.name.split(' '); DB.student.last = p.length > 1 ? p.pop() : ''; DB.student.first = p.join(' '); }
@@ -160,12 +175,12 @@
     const busy = 'The gradebook is busy. Wait a minute and try again.', off = 'Could not reach the gradebook: you seem to be offline.';
     if (rc) {
       const r = await hubPost({ action: 'restore', id: sid, code: rc, cls: j.cls.code });
-      if (!r.ok) return r.error === 'offline' ? off : r.error === 'busy' ? busy : r.error === 'locked' ? 'Too many wrong recovery codes. Wait an hour, or ask your instructor for a new code.' : r.error === 'unknown' ? 'No one has signed in with that student ID yet. Leave the recovery code empty.' : 'That recovery code does not match this student ID. Check it, or ask your instructor for a new one.';
+      if (!r.ok) return r.error === 'offline' ? off : r.error === 'busy' ? busy : r.error === 'locked' ? 'Too many wrong recovery codes. Wait 15 minutes, or ask your instructor for a new code.' : r.error === 'unknown' ? 'No one has signed in with that student ID yet. Leave the recovery code empty.' : 'That recovery code does not match this student ID. Check it, or ask your instructor for a new one.';
       if (!same) await leave();
       setStudent(first, last, id, j.cls); DB.codes[key] = rc; mergeRestore(r); unstash(key); save(); switched = !same; return '';
     }
     const r = await hubPost({ action: 'register', id: sid, cls: j.cls.code, first: clean(first), last: clean(last) });
-    if (!r.ok) return r.error === 'offline' ? off : r.error === 'busy' ? busy : r.error === 'roster' ? 'This student ID is not on the class list for that class code. Check your ID, or ask your instructor to add you.' : 'Could not sign you in. Check the class code with your instructor.';
+    if (!r.ok) return r.error === 'offline' ? off : r.error === 'busy' ? busy : r.error === 'roster' ? 'This student ID is not on the class list for that class code. Check your ID, or ask your instructor to add you.' : r.error === 'full' ? 'This class is full. Ask your instructor to add a class list.' : 'Could not sign you in. Check the class code with your instructor.';
     if (r.exists) return 'This student ID has been used before, on this or another device. Enter your recovery code (you were shown it the first time you signed in). Lost it? Ask your instructor for a new one.';
     if (!same) await leave();
     setStudent(first, last, id, j.cls); DB.codes[key] = r.code; save(); switched = !same; setTimeout(() => showRecovery(r.code, true), 50); return '';
@@ -176,6 +191,7 @@
     try { const r = await fetch(S.hubUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) }); return await r.json(); }
     catch (e) { return { ok: false, error: 'offline' }; }
   }
+  verifyPreview();
   function recoveryCode() { return DB.student ? DB.codes[DB.student.id.toUpperCase()] || '' : ''; }
   function showRecovery(code, isNew) {
     code = code || recoveryCode(); if (!code) return;
@@ -320,6 +336,7 @@
     return outbox().some(x => x.k === r.sub.k) ? 'pending' : 'sent';
   }
   function submit(lab, kind) {
+    if (isInstructor()) { toast('Instructor preview: scores are not sent to the gradebook.'); return false; }
     if (!DB.student || !canSubmit(lab, kind)) return false;
     const st = DB.student, r = rec(lab, kind), k = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
     r.sub = { k, best: r.best, at: Date.now() }; save();
@@ -331,18 +348,20 @@
   }
   let flushing = false;
   async function flush(announce) {
-    if (flushing || !storeOn()) return 0; const q = outbox(); if (!q.length) return 0; flushing = true;
-    let ok = false, j_rej = false, j_ref = false, j_busy = false;
+    if (flushing || !storeOn() || isInstructor()) return 0; const q = outbox(); if (!q.length) return 0; flushing = true;
+    let ok = false, j_rej = false, j_ref = false, j_busy = false, j_why = '';
     try {
       const r = await fetch(S.hubUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ items: q.map(x => Object.assign({ k: x.k }, x.v)) }) });
       const j = await r.json();
       if (j && j.ok) { const done = new Set(j.done || []); setOutbox(outbox().filter(x => !done.has(x.k))); ok = true;
         if ((j.rejected || []).length) { ok = false; j_rej = true; announce = true; refreshClass(); }
-        if ((j.refused || []).length) { ok = false; j_ref = true; announce = true; } }
+        if ((j.refused || []).length) { ok = false; announce = true; const w = j.why || {}, rs = j.refused.map(k => w[k] || 'code');
+          const RULE = { closed: 'this lab is not open for your class (it may have closed)', attempts: 'you have used more attempts than your class allows', total: 'the quiz did not match this lab', lab: 'the quiz did not match this lab', busy: 'too many submissions today; try again tomorrow' };
+          const rule = rs.find(r => RULE[r]); if (rule) j_why = RULE[rule]; else j_ref = true; } }
       else if (j && j.error === 'busy') j_busy = true;
     } catch (e) { }
     flushing = false; renderBar(); document.dispatchEvent(new CustomEvent('che:sent'));
-    if (announce) toast(ok ? 'Sent. Your instructor now has this score.' : j_ref ? 'Not accepted: the gradebook could not confirm your recovery code. Press Not you? on the front page, sign in again with your student ID and recovery code, then resubmit.' : j_busy ? 'The gradebook is busy. Your score is saved here and will be sent the next time you open a lab online.' : j_rej ? 'Not accepted: your class code is no longer active. Ask your instructor for the current code, then sign in again with it and resubmit.' : 'Saved, but not sent yet: no connection to the gradebook. It sends by itself the next time you open a lab online on this computer.');
+    if (announce) toast(ok ? 'Sent. Your instructor now has this score.' : j_why ? `Not accepted: ${j_why}. Ask your instructor if this is wrong.` : j_ref ? 'Not accepted: the gradebook could not confirm your recovery code. Press Not you? on the front page, sign in again with your student ID and recovery code, then resubmit.' : j_busy ? 'The gradebook is busy. Your score is saved here and will be sent the next time you open a lab online.' : j_rej ? 'Not accepted: your class code is no longer active. Ask your instructor for the current code, then sign in again with it and resubmit.' : 'Saved, but not sent yet: no connection to the gradebook. It sends by itself the next time you open a lab online on this computer.');
     return ok;
   }
   window.addEventListener('online', () => flush(false));
