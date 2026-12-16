@@ -101,7 +101,7 @@ input[type=datetime-local]{font:inherit;font-size:13.5px;padding:5px 6px;border:
  <h2>Instructor login</h2>
  <p class="note">Enter the instructor code you were given. The course owner issues and revokes codes.</p>
  <form id="gate-f"><label class="f" for="gate-k">Instructor code</label><input type="password" id="gate-k" autocomplete="current-password" spellcheck="false">
- <label class="check"><input type="checkbox" id="gate-rem"><span>Keep me logged in on this computer (leave off on shared computers)</span></label>
+ <label class="check"><input type="checkbox" id="gate-rem"><span>Keep me logged in on this computer for 30 days (leave off on shared computers)</span></label>
  <div class="row"><button type="submit">Log in</button></div></form>
  <p class="status" id="gate-st"></p>
  <details id="rq" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><summary style="cursor:pointer;font-weight:600">No code yet? Request instructor access</summary>
@@ -253,7 +253,11 @@ document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>tab(b.data
 /* ---------- talking to the gradebook script ---------- */
 const CK='che2003-ic';
 let code=sessionStorage.getItem(CK)||localStorage.getItem(CK)||'',ME=null,TERM='',TERMS=[],CLASSES=[];
-async function api(action,data){const r=await fetch(SITE.hubUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,auth:code},data||{}))});return r.json()}
+async function api(action,data){const r=await fetch(SITE.hubUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,auth:code},data||{}))});const j=await r.json();
+ /* session ended (expired, code changed or revoked): back to the login box */
+ if(j&&j.error==='login'&&ME&&action!=='me'){sessionStorage.removeItem(CK);localStorage.removeItem(CK);location.reload()}
+ if(j&&j.error==='busy')j.error='The gradebook is busy. Wait a minute and try again.';
+ return j}
 const okUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u)||/^http:\/\/localhost:\d+\/$/.test(u);
 
 /* ---------- first-time setup ---------- */
@@ -267,13 +271,20 @@ $('#su-test').onclick=async()=>{const u=$('#su-url').value.trim();
  catch(e){st('#su-st','No answer from that link. Check that "Who has access" is Anyone, and that you copied the Web app URL, not the editor URL.')}};
 
 /* ---------- login ---------- */
-async function login(c,quiet){code=c;
- try{const j=await api('login');if(!j.ok){if(!quiet)st('#gate-st',j.error==='setup'?'The gradebook script has no OWNER_CODE set yet.':'That code was not accepted.');return false}
-  ME=j.me;TERM=j.term||'';TERMS=j.terms||[];return true}
+/* The code is sent once, at login, and swapped for a session token; only the token is kept
+   (for this tab, or 30 days with "Keep me logged in"). */
+function keepToken(t,remember){code=t;sessionStorage.setItem(CK,t);if(remember)localStorage.setItem(CK,t);else localStorage.removeItem(CK)}
+async function login(c,quiet,remember){
+ try{const r=await fetch(SITE.hubUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',code:c,auth:c,remember:!!remember})});const j=await r.json();
+  if(!j.ok){if(!quiet)st('#gate-st',j.error==='setup'?'The gradebook script has no OWNER_CODE set yet.':j.error==='busy'?'The gradebook is busy. Wait a minute and try again.':'That code was not accepted.');return false}
+  /* an older gradebook script has no session tokens: keep working with the code until it is redeployed */
+  keepToken(j.token||c,remember);ME=j.me;TERM=j.term||'';TERMS=j.terms||[];return true}
  catch(e){if(!quiet)st('#gate-st','Could not reach the gradebook. Check your connection.');return null}}
+async function resume(){
+ try{const j=await api('me');if(!j.ok)return false;ME=j.me;TERM=j.term||'';TERMS=j.terms||[];return true}catch(e){return null}}
 $('#gate-f').onsubmit=async e=>{e.preventDefault();const c=$('#gate-k').value.trim();if(!c)return;st('#gate-st','Checking…',1);
- if(await login(c)){sessionStorage.setItem(CK,c);if($('#gate-rem').checked)localStorage.setItem(CK,c);else localStorage.removeItem(CK);$('#gate-k').value='';openPortal()}};
-$('#logout').onclick=()=>{sessionStorage.removeItem(CK);localStorage.removeItem(CK);location.hash='';location.reload()};
+ if(await login(c,false,$('#gate-rem').checked)){$('#gate-k').value='';openPortal()}};
+$('#logout').onclick=async()=>{try{await api('logout')}catch(e){}sessionStorage.removeItem(CK);localStorage.removeItem(CK);location.hash='';location.reload()};
 function openPortal(){$('#gate').hidden=true;$('#portal').hidden=false;$('#me').hidden=$('#logout').hidden=false;
  $('#me').textContent=ME.name+(ME.owner?' (course owner)':'');document.querySelectorAll('[data-owner]').forEach(e=>e.hidden=!ME.owner);
  showTerm();loadClasses();fillSite();iState();if(ME.owner&&token)connect();if(ME.owner)loadRequests();
@@ -316,6 +327,10 @@ function classCard(c){const s=Object.assign(defSettings(),c.settings||{}),qm=Obj
    <div class="row" style="margin-top:0"><button type="button" class="sec small" data-all="1">Release all</button><button type="button" class="sec small" data-all="0">Hide all</button></div>
    <div class="tbl"><table><thead><tr><th>Released</th><th>Pre-lab lock</th><th>Opens (optional)</th><th>Closes (optional)</th></tr></thead><tbody>${rows}</tbody></table></div>
   </details>
+  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Class list (optional): ${(s.roster||[]).length?`${(s.roster||[]).length} student IDs`:'anyone with the code can join'}</summary>
+   <p class="note">Paste the student IDs of this class (one per line, or separated by commas or spaces, for example from your grade sheet). When the list is not empty, only these IDs can join with the class code, so nobody can sign in under a made-up or someone else's unregistered ID. Students who already joined are not affected. Leave it empty to let anyone with the code join.</p>
+   <textarea data-roster rows="4" maxlength="12000" style="font:inherit;min-height:0" aria-label="Student IDs in this class">${E((s.roster||[]).join('\n'))}</textarea>
+  </details>
   <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Lab write-ups: instructions and due dates</summary>
    <p class="note">Students see these in a Lab report box at the bottom of each lab and at the end of its manual, with a Download my data button. Reports are handed in on Moodle. Links (https://…) become clickable.</p>
    <label class="f" for="rall-${E(c.code)}">Instructions for every lab</label>
@@ -330,6 +345,7 @@ function classCard(c){const s=Object.assign(defSettings(),c.settings||{}),qm=Obj
 let openCls='';
 function readCard(el){const s={passMark:+el.querySelector('[data-pass]').value,submitMark:+el.querySelector('[data-sub]').value,showCheckValues:el.querySelector('[data-chk]').checked,gating:{},labs:{},
   quizMinutes:{pre:Math.max(0,Math.min(240,Math.round(+el.querySelector('[data-tpre]').value||0))),post:Math.max(0,Math.min(240,Math.round(+el.querySelector('[data-tpost]').value||0)))}};
+ s.roster=[...new Set(el.querySelector('[data-roster]').value.toUpperCase().split(/[^A-Z0-9-]+/).filter(Boolean))].slice(0,500);
  const rb=el.querySelector('[data-rrub]').value.trim().slice(0,3000);
  s.report={all:el.querySelector('[data-rall]').value.trim().slice(0,2000),rubric:rb===CHE.DEFAULT_RUBRIC?'':rb,labs:{}};
  LABS.forEach(k=>{const t=el.querySelector(`[data-rtext="${k}"]`),d=el.querySelector(`[data-rdue="${k}"]`),o=(((CLASSES.find(x=>el.id==='c-'+x.code)||{}).settings||{}).report||{}).labs||{};
@@ -522,7 +538,10 @@ $('#gb-raw').onclick=()=>dlXlsx(GB.raw,'che2003-all-submissions-'+new Date().toI
 /* ---------- start ---------- */
 (async()=>{
  if(!CHE.hubOn()){$('#setup').hidden=false;return}
- if(code&&await login(code,true)){openPortal();return}
+ if(code&&/^T\./.test(code)&&await resume()){openPortal();return}
+ /* a code kept by an older version of this page: swap it for a token, then forget it */
+ if(code&&!/^T\./.test(code)){const rem=!!localStorage.getItem(CK);sessionStorage.removeItem(CK);localStorage.removeItem(CK);if(await login(code,true,rem)){openPortal();return}}
+ sessionStorage.removeItem(CK);localStorage.removeItem(CK);
  code='';$('#gate').hidden=false;$('#gate-k').focus();
 })();
 
