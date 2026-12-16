@@ -89,6 +89,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="../../config.js"></script>
 <script src="../../assets/che2003.js" data-lab="u3f"></script>
+<script src="quiz.js"></script>
 </head>
 <body>
 <header class="band">
@@ -187,8 +188,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 
 <!-- PRE-LAB -->
 <section id="v-prelab" class="view band"><div class="wrap grid2">
- <div><h2>Pre-lab quiz</h2><p class="mute">Answer before you run the rig. Each question locks after one try and shows the reasoning.</p><div id="q-pre"></div></div>
- <div class="card soft" style="border:0"><p class="mute" style="margin:0">Your score</p><p class="score" id="s-pre">0 / 0</p><p class="note" id="d-pre"></p><button id="r-pre">Reset quiz</button></div>
+ <div><h2>Pre-lab quiz</h2><p class="mute">Answer before you run the rig. Submit the whole quiz to see your score.</p><div id="q-pre"></div></div>
 </div></section>
 
 <!-- RIG -->
@@ -348,7 +348,6 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 <!-- POST-LAB -->
 <section id="v-postlab" class="view band"><div class="wrap grid2">
  <div><h2>Post-lab quiz</h2><p class="mute">Take this after your analysis. It asks you to interpret what the rig showed.</p><div id="q-post"></div></div>
- <div class="card soft" style="border:0"><p class="mute" style="margin:0">Your score</p><p class="score" id="s-post">0 / 0</p><p class="note" id="d-post"></p><button id="r-post">Reset quiz</button></div>
 </div></section>
 </main>
 
@@ -583,32 +582,8 @@ $('chk').addEventListener('click',()=>{const k=+$('crun').value,r=S.rows[k];if(!
   return `<p style="margin:4px 0">${n}: ${e<=tol?'<span class="ok">correct</span>':`<span class="bad">off by ${fx(e*100,1)} %</span>`}</p>`}).join('')});
 
 // ---------- quizzes ----------
-const QZ={pre:[
- ['The Venturi inlet is 25.4 mm and its throat 15.9 mm. How does the throat velocity compare with the inlet velocity?',['About 1.6 times','About 2.55 times','About 4 times','The same'],1,'Continuity: V₂/V₁ = A₁/A₂ = (25.4/15.9)² ≈ 2.55.'],
- ['Flow through a differential meter is proportional to what power of the manometer differential Δh?',['Δh¹','Δh²','Δh^½','Δh^⅓'],2,'Q = Cd A₂ √(2gΔh/(1−(A₂/A₁)²)), so Q ∝ √Δh. Doubling the flow quadruples Δh.'],
- ['Why is the orifice Cd (about 0.6) much lower than the Venturi Cd (about 0.98)?',['The orifice bore is larger','The jet contracts to a vena contracta smaller than the bore and loses energy in eddies','Water is compressed at the orifice','The orifice tappings are further apart'],1,'The sharp edge makes the jet contract below the bore area, and the sudden expansion after it dissipates energy. The Venturi guides the flow smoothly.'],
- ['The weigh beam has a 3:1 lever ratio. You hang the weight stamped 13.6 kg. How much water is collected between the two beam rises?',['4.53 kg','13.6 kg','27.2 kg','40.8 kg'],1,'The stamped values already allow for the 3:1 ratio, so the water collected is 13.6 kg. The weight itself has a mass of about 4.53 kg.'],
- ['Water at 27 °C (ν ≈ 0.86 × 10⁻⁶ m²/s) flows at 0.5 m/s in the 25.4 mm inlet. The flow is:',['Laminar, Re ≈ 1 500','Turbulent, Re ≈ 14 800','Turbulent, Re ≈ 148 000','Laminar, Re ≈ 5 900'],1,'Re = VD/ν = 0.5 × 0.0254 / 0.86×10⁻⁶ ≈ 14 800, well above about 4 000, so turbulent.'],
- ['A manometer difference of 250 mm of water is a pressure difference of about:',['0.25 kPa','2.45 kPa','24.5 kPa','250 Pa'],1,'Δp = ρgΔh = 997 × 9.81 × 0.25 ≈ 2 450 Pa.'],
- ['Why do you set h₁ to about 350 mm with the air valve at the highest flow?',['To calibrate the rotameter','So that all eight levels stay on the 0 to 380 mm scale over the whole range','To remove the need for a zero reading','To raise the pump pressure'],1,'At full flow the levels are spread furthest apart. Placing h₁ near the top of the scale keeps h₂ above zero, and at lower flows every level moves towards the middle.'],
- ['A rotameter works on which principle?',['Constant area, the pressure drop varies with flow','Variable area: the float rises until the annular gap passes the flow at a nearly constant pressure drop','A spinning turbine counts the flow','A magnetic field measures velocity'],1,'The tube is tapered, so the higher the float, the larger the annulus. The float settles where the pressure difference across it balances its weight.']],
-post:[
- ['A 2 % error in Δh produces roughly what error in the calculated flow rate?',['4 %','2 %','1 %','0.5 %'],2,'Q ∝ Δh^½, so the relative error halves: 1 %.'],
- ['Your Cd values scatter most at the lowest flows. The main reason is:',['Laminar flow at low flow','Δh is small there, so a 1 to 2 mm reading error is a large fraction of it','The weigh tank is less accurate at low flow','Temperature rises at low flow'],1,'At low flow Δh may be only 10 to 30 mm, so reading and offset errors of a millimetre or two matter. That is why the zero-flow reading helps.'],
- ['A run gives a Venturi Cd of 1.03. What is the most likely explanation?',['The Venturi creates energy','An error in reading Δh or in timing the weigh tank','The flow became laminar','The orifice is blocked'],1,'Cd cannot exceed 1 physically. A low Δh reading or a long timing error inflates it.'],
- ['On the graph of Q against √Δh through the origin, the slope equals:',['Cd','Cd A₂ √(2g/(1−(A₂/A₁)²))','A₂/A₁','√(2g)'],1,'Rearranging the meter equation, Cd = slope / (A₂ √(2g/(1−(A₂/A₁)²))). Watch the units if Δh is in mm.'],
- ['Across the gradual enlargement h₄ is higher than h₃, yet energy is lost. How?',['The manometer is faulty','The velocity falls, so static head rises; the loss is the ideal rise minus the measured rise','Energy is added by the pump','Friction raises pressure'],1,'Bernoulli predicts a static head rise of (V₃² − V₄²)/2g. The measured rise is smaller, and the shortfall is the head loss Kₑ V₁²/2g.'],
- ['For a large cooling-water line where pumping cost matters, the better choice is:',['Orifice plate, because it is cheap to install','Venturi meter, because its permanent loss is small','Either, since losses are equal','Neither can measure water'],1,'Running cost follows permanent head loss. Your data should show the orifice losing several times more head than the Venturi.'],
- ['Your rotameter calibration graph is close to a straight line. Why?',['The float is weightless','In a linearly tapered tube the annular area grows almost in proportion to float height, at a nearly constant pressure drop','The flow is laminar','The scale is logarithmic'],1,'With a near-constant pressure drop the flow is roughly proportional to the annular area, which grows almost linearly with height in a gently tapered tube.'],
- ['Why are the head losses expressed as multiples of V₁²/2g?',['To make them larger','It gives dimensionless loss coefficients that stay nearly constant with flow in turbulent flow','Because V₁ is the throat velocity','To include the pump head'],1,'In turbulent flow, losses scale with the velocity head, so K = h/(V²/2g) is roughly constant and can be compared across flows and fittings.']]};
-function renderQuiz(w){const box=$('q-'+w),A=S.quiz[w];
- box.innerHTML=QZ[w].map((q,i)=>{const a=A[i];return `<div class="q"><h3>${i+1}. ${q[0]}</h3><ol>${q[1].map((o,j)=>`<li><button data-q="${i}" data-o="${j}" ${a!=null?'disabled':''} class="${a!=null&&j==q[2]?'right':''} ${a==j&&j!=q[2]?'wrong':''}">${o}</button></li>`).join('')}</ol>${a!=null?`<p class="why"><b class="${a==q[2]?'ok':'bad'}">${a==q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`}).join('');
- const done=Object.keys(A).length,sc=QZ[w].filter((q,i)=>A[i]==q[2]).length;
- $('s-'+w).textContent=sc+' / '+done+(done?' ('+Math.round(100*sc/done)+' %)':'');$('d-'+w).textContent=done<QZ[w].length?(QZ[w].length-done)+' of '+QZ[w].length+' questions left.':'Finished: '+Math.round(sc/QZ[w].length*100)+' %.'}
-['pre','post'].forEach(w=>{$('q-'+w).addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b||b.disabled)return;S.quiz[w][b.dataset.q]=+b.dataset.o;save();renderQuiz(w);const A=S.quiz[w];if(window.CHE&&Object.keys(A).length==QZ[w].length)CHE.score('u3f',w,QZ[w].filter((q,i)=>A[i]==q[2]).length,QZ[w].length)});
- $('r-'+w).addEventListener('click',()=>{S.quiz[w]={};save();renderQuiz(w)})});
-/* time-up hook for the quiz timer: unanswered questions count as wrong */
-window.CHE_FINISH=w=>{QZ[w].forEach((q,i)=>{if(S.quiz[w][i]==null)S.quiz[w][i]=-1});save();renderQuiz(w);if(window.CHE)CHE.score('u3f',w,QZ[w].filter((q,i)=>S.quiz[w][i]==q[2]).length,QZ[w].length)};
+/* Quizzes: quiz.js and the shared engine in che2003.js. */
+function renderQuiz(){}
 
 // ---------- routing ----------
 const VIEWS=['prelab','rig','analysis','postlab'];

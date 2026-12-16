@@ -110,6 +110,7 @@ textarea{width:100%;min-height:120px;font:13px "IBM Plex Mono",monospace;backgro
 </style>
 <script src="../../config.js"></script>
 <script src="../../assets/che2003.js" data-lab="u2c"></script>
+<script src="quiz.js"></script>
 </head>
 <body>
 <header class="band">
@@ -706,37 +707,7 @@ $('#parForm').addEventListener('submit',e=>{e.preventDefault();
 /* =========================================================
    QUIZZES
    ========================================================= */
-const PRE=[
- ["At terminal velocity a falling particle's weight is balanced by",["buoyancy plus drag", "drag alone", "buoyancy alone", "the wall force"],0,"The force balance gives equation (2) for C<sub>D</sub>."],
- ["For a sphere in the Stokes region (Reₚ below about 0.3) the drag coefficient is",["0.44", "24/Reₚ", "18.5/Re<sup>0.6</sup>", "64/Reₚ"],1,"0.44 is the Newton region value."],
- ["In the Newton region the drag coefficient of a sphere is",["24/Reₚ", "proportional to Reₚ", "about 0.44, independent of Reₚ", "zero"],2,"About 1000 &lt; Reₚ &lt; 2 × 10⁵."],
- ["The volume-equivalent diameter is found from",["the fall time", "the caliper length", "the drag curve", "the particle mass and density: (6m/πρ<sub>p</sub>)<sup>1/3</sup>"],3,"Equation (4)."],
- ["The Stokes diameter is the diameter of a sphere of the same density that",["has the same terminal velocity in the Stokes region", "has the same volume", "has the same surface area", "just fits in the column"],0,"Equation (5)."],
- ["Sphericity ψ is",["the particle's volume divided by its mass", "the surface area of the volume-equivalent sphere divided by the particle's actual surface area", "always greater than 1", "the ratio d/D of particle to column"],1,"ψ = 1 for a sphere and below 1 for other shapes."],
- ["The time between the marks is converted to terminal velocity by",["u<sub>t</sub> = 1.0 m / time", "u<sub>t</sub> = 0.200 m / time", "u<sub>t</sub> = 0.600 m / mean time", "u<sub>t</sub> = 0.800 m / time"],2,"The marks are 200 and 800 mm below the surface, 600 mm apart."],
- ["Hand timing (about ±0.1 s) matters most for",["particles with long fall times", "the glycerol solutions only", "spheres only", "particles with short fall times"],3,"0.1 s is a large fraction of a short time."]];
-const POST=[
- ["A sphere takes 4.00 s between the marks. Its terminal velocity is",["0.200 m/s", "0.150 m/s", "0.250 m/s", "0.0667 m/s"],1,"0.600/4.00 = 0.150 m/s."],
- ["A point plots at Reₚ = 0.05 on the drag curve. It is in",["the Newton region", "the intermediate region", "the Stokes region", "turbulent flow"],2,"Reₚ below about 0.3."],
- ["A flat disc falls more slowly than a sphere of the same mass and material because",["it is less dense", "it has a larger volume", "buoyancy is higher", "its lower sphericity gives more drag for its volume"],3,"Low ψ means more drag, so its Stokes and free-falling diameters are smaller than d<sub>v</sub>."],
- ["For a non-spherical particle, compared with d<sub>v</sub>, its Stokes diameter is usually",["smaller", "larger", "exactly equal", "undefined"],0,"It falls more slowly than its volume-equivalent sphere."],
- ["The glycerol solutions are used for small and light particles mainly to",["speed them up", "slow them so Reₚ is low and the timing is long enough", "raise their density", "avoid wall effects entirely"],1,"Higher viscosity gives longer fall times and Stokes-region flow."],
- ["At Reₚ = 300 you should report the",["Stokes diameter from equation (5)", "caliper diameter only", "free-falling diameter, found from the standard drag curve", "sphericity only"],2,"Equation (5) is valid only at low Reₚ."]];
-function quiz(el,key,title,Qs){
- const st=store.quiz[key]||{};
- el.innerHTML=`<h3 style="margin-top:0">${title}</h3><form><ol>${Qs.map((q,i)=>`<li><div>${q[0]}</div><fieldset><legend class="note" hidden>Question ${i+1}</legend>${q[1].map((o,j)=>`<label><input type="radio" name="${key}${i}" value="${j}" ${st.a&&st.a[i]===j?'checked':''}> <span>${o}</span></label>`).join('')}</fieldset><div class="why" hidden>${q[3]}</div></li>`).join('')}</ol>
- <div class="btns"><button class="pri" type="submit">Check answers</button><button type="button" data-r>Clear</button></div><p class="score" aria-live="polite"></p></form>`;
- const f=el.querySelector('form');
- function mark(fresh){const a=Qs.map((q,i)=>{const c=f.querySelector(`input[name="${key}${i}"]:checked`);return c?+c.value:null});let sc=0;
-  Qs.forEach((q,i)=>{const li=f.querySelectorAll('li')[i];li.querySelectorAll('label').forEach((l,j)=>{l.className=j===q[2]?'ok':a[i]===j?'bad':''});li.querySelector('.why').hidden=false;if(a[i]===q[2])sc++});
-  f.querySelector('.score').textContent=`${sc} of ${Qs.length} correct (${Math.round(100*sc/Qs.length)} %)`;store.quiz[key]={a,done:true};save();if(fresh&&window.CHE)CHE.score('u2c',key,sc,Qs.length)}
- f.addEventListener('submit',e=>{e.preventDefault();mark(true)});
- f.addEventListener('change',()=>{if(store.quiz[key]&&store.quiz[key].done)return;store.quiz[key]={a:Qs.map((q,i)=>{const c=f.querySelector(`input[name="${key}${i}"]:checked`);return c?+c.value:null})};save()});
- f.querySelector('[data-r]').addEventListener('click',()=>{store.quiz[key]={};save();quiz(el,key,title,Qs)});
- if(st.done)mark();
-}
-quiz($('#q-pre'),'pre','Pre-lab quiz',PRE);
-quiz($('#q-post'),'post','Post-lab quiz',POST);
+/* Quizzes: quiz.js and the shared engine in che2003.js. */
 
 /* ---------- routing ---------- */
 const ROUTES=['quizzes','particle-size','notes'];

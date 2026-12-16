@@ -31,14 +31,15 @@
   ];
   /* One entry per lab. quiz = pre-lab quiz container (locked until the manual is read);
      lock = parts locked until the pre-lab quiz is passed; ex = exercise number shown on the manual.
-     Quiz timer: tq = what stays hidden until Start, rst = the lab's own reset button (clicked on Start),
-     fin = its submit button (clicked when time is up), 'hook' = the page provides window.CHE_FINISH(kind).
+     Quiz timer: tq = what stays hidden until Start, rst = the quiz engine's new-attempt button (clicked on Start),
+     fin = its submit button (clicked when time is up).
      {k} is pre or post, {id} the lab id. */
   const TQV = { tq: { pre: '#v-prelab', post: '#v-postlab' } };
-  const U1 = { pre: '#prelab', quiz: '#v-prelab', ...TQV, rst: '#{k}-re', fin: '#{k}-go' },
-    U2 = { pre: '#quizzes', quiz: '#q-pre', tq: { pre: '#q-pre', post: '#q-post' }, rst: '#q-{k} [data-r]', fin: '#q-{k} button.pri' },
-    U3 = { pre: '#prelab', quiz: '#v-prelab', ...TQV, rst: '#r-{k}', fin: 'hook' },
-    U4 = { pre: '#prelab', quiz: 'section[data-v="prelab"]', tq: { pre: 'section[data-v="prelab"]', post: 'section[data-v="postlab"]' }, rst: '#{id}{k}-rst', fin: '#{id}{k}-chk' };
+  const QB = { rst: '#che-{k}-new', fin: '#che-{k}-go' };   /* the shared quiz engine's buttons */
+  const U1 = { pre: '#prelab', quiz: '#v-prelab', ...TQV, ...QB },
+    U2 = { pre: '#quizzes', quiz: '#q-pre', tq: { pre: '#q-pre', post: '#q-post' }, ...QB },
+    U3 = { pre: '#prelab', quiz: '#v-prelab', ...TQV, ...QB },
+    U4 = { pre: '#prelab', quiz: 'section[data-v="prelab"]', tq: { pre: 'section[data-v="prelab"]', post: 'section[data-v="postlab"]' }, ...QB };
   const LABS = {
     u1a: { ...U1, unit: 1, n: 1, title: 'Momentum transport simulation', sub: 'Start-up and steady flow between parallel plates; Newton\'s law and the power-law model',
       path: 'labs/u1-momentum-simulation/', lock: '#v-sim,#v-postlab' },
@@ -55,7 +56,7 @@
     u3f: { unit: 3, n: 1, ex: 4, title: 'Flow measuring apparatus', sub: 'Venturi, orifice and rotameter, with enlargement and bend losses, on a hydraulic bench',
       path: 'labs/flow-measurement/', ...U3, lock: '#v-rig,#v-analysis,#v-postlab' },
     u3m: { unit: 3, n: 2, ex: 1, title: 'Marcet boiler', sub: 'Saturation pressure and temperature of steam, Clausius-Clapeyron',
-      path: 'labs/marcet-boiler/', pre: '#prelab', quiz: '#prelab', tq: { pre: '#prelab', post: '#postlab' }, rst: '#{k}Rst', fin: '#{k}Chk', lock: '#experiment,#results,#postlab' },
+      path: 'labs/marcet-boiler/', pre: '#prelab', quiz: '#prelab', tq: { pre: '#prelab', post: '#postlab' }, ...QB, lock: '#experiment,#results,#postlab' },
     u3l: { unit: 3, n: 3, ex: 8, title: 'Laminar and turbulent flow in a pipe', sub: 'Friction loss in a 3 mm smooth pipe, transition and critical Reynolds number',
       path: 'labs/pipe-friction/', ...U3, lock: '#v-rig,#v-analysis,#v-postlab' },
     u3p: { unit: 3, n: 4, ex: 9, title: 'Centrifugal pump characteristics', sub: 'Head, hydraulic power and efficiency at 60, 70 and 80 rps, affinity laws',
@@ -103,7 +104,7 @@
   const cleanCls = v => String(v || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
   function applyClass() {
     const c = DB.cls, st = DB.student;
-    ['passMark', 'submitMark', 'showCheckValues', 'gating', 'labs', 'quizMinutes', 'report'].forEach(k => S[k] = JSON.parse(JSON.stringify(SITE[k] == null ? null : SITE[k])));
+    ['passMark', 'submitMark', 'showCheckValues', 'gating', 'labs', 'quizMinutes', 'report', 'showAnswers', 'quizAttempts'].forEach(k => S[k] = JSON.parse(JSON.stringify(SITE[k] == null ? null : SITE[k])));
     S.gating = S.gating || {}; S.labs = S.labs || {};
     if (c && st && c.code === st.cls && c.settings) {
       const x = c.settings;
@@ -111,6 +112,8 @@
       Object.assign(S.gating, x.gating || {}); Object.assign(S.labs, x.labs || {});
       if (x.quizMinutes) S.quizMinutes = Object.assign({}, S.quizMinutes, x.quizMinutes);
       if (x.report) S.report = x.report;
+      if (x.showAnswers != null) S.showAnswers = !!x.showAnswers;
+      if (x.quizAttempts) S.quizAttempts = Object.assign({}, x.quizAttempts);
     }
     fillGating();
   }
@@ -259,14 +262,14 @@
 
   /* Called by each lab when a quiz is submitted (a complete attempt). */
   function score(lab, kind, sc, total) {
-    if (!LABS[lab] || (kind !== 'pre' && kind !== 'post') || !(total > 0)) return;
-    if (!DB.student) { ensureStudent(); return; }
+    if (!LABS[lab] || (kind !== 'pre' && kind !== 'post') || !(total > 0)) return false;
+    if (!DB.student) { ensureStudent(); return false; }
     sc = Math.max(0, Math.min(total, Math.round(sc)));
     /* a timed quiz only counts inside a started attempt */
     let tm = null;
     if (LAB === lab && tLimit(kind)) {
       const T = timers(lab)[kind];
-      if (!T || T.done) { toast(`Press Start to begin a timed attempt of the ${qName(kind)} quiz. This answer was not recorded.`); applyLocks(); tick(); return; }
+      if (!T || T.done) { toast(`Press Start to begin a timed attempt of the ${qName(kind)} quiz. This answer was not recorded.`); applyLocks(); tick(); return false; }
       const el = Date.now() - T.start;
       tm = { ms: forcing ? Math.min(el, T.limit) : el, limit: T.limit };
       Object.assign(T, { done: Date.now(), time: tm.ms, sc, total, auto: forcing });
@@ -285,10 +288,11 @@
       const hint = () => st === 'ready' || st === 'improved' ? ' Press "Submit to instructor" in the top bar to send it.' : st === 'below' ? ` You can submit it once you reach ${subMark()} %.` : '';
       if (kind === 'pre') {
         if (wasLocked && !isLocked(lab)) toast(up + `Pre-lab quiz passed with ${sc} / ${total} (${p} %). The lab is now open.${hint()}`);
-        else if (isLocked(lab)) toast(up + `${sc} / ${total} (${p} %). You need ${S.passMark} % to open the lab. Read the explanations and try again.`);
+        else if (isLocked(lab)) toast(up + `${sc} / ${total} (${p} %). You need ${S.passMark} % to open the lab. Revise the manual and try again.`);
         else toast(up + `Pre-lab score saved: ${sc} / ${total}.${hint()}`);
       } else toast(up + `Post-lab score saved: ${sc} / ${total} (${p} %).${hint()}`);
     }
+    return true;
   }
 
   /* ---------- submitting scores to the instructor ----------
@@ -358,6 +362,16 @@
 #che-report .che-rub th{background:#eef2f6}#che-report .che-rub td:first-child{font-weight:600;white-space:nowrap}#che-report .che-rub .mk{text-align:right;white-space:nowrap}#che-report .che-rub .tot td{font-weight:700;background:#f6f8fa}.che-rnote{font-size:13px;color:#556}
 @media (max-width:420px){#che-report .che-rub td:first-child{white-space:normal}}
 @media print{.che-rbtns{display:none!important}}
+.che-qz{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#0f2133}
+.che-qz .che-q{border:1px solid #d6dee6;border-radius:10px;padding:12px 14px;margin:0 0 12px;background:#fff;min-width:0}
+.che-qz legend{padding:0;margin-bottom:6px;font-weight:500;float:left;width:100%}.che-qz legend+*{clear:both}
+.che-qz .che-q p{margin:0 0 6px}.che-qz label{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:8px;cursor:pointer;margin:2px 0}
+.che-qz label:hover{background:#f2f5f8}.che-qz input[type=radio]{width:20px;height:20px;margin:2px 0 0;flex:0 0 auto;accent-color:#0f2133}
+.che-qz label.right{background:#e4f3ea}.che-qz label.wrong{background:#fbe6e2}.che-qz em{font-style:normal;font-size:13px;font-weight:600;margin-left:6px;color:#2e7d55}.che-qz label.wrong em{color:#a3361f}
+.che-qz .che-q.ok{border-color:#9ccfb2}.che-qz .che-q.bad{border-color:#e3a99c}.che-qz .che-why{margin:8px 0 0;padding:8px 10px;background:#f6f8fa;border-radius:8px;font-size:14.5px}
+.che-qz .che-qnum{display:flex;gap:8px;align-items:center;max-width:320px}.che-qz .che-qnum input{flex:1;font:inherit;padding:8px 10px;border:1px solid #a9b8c6;border-radius:8px;min-width:0}
+.che-qfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}.che-qscore{font-weight:700;font-size:18px;flex-basis:100%}.che-qnote{color:#445;font-size:14.5px;margin:0;flex-basis:100%}
+.che-qbtn{font:600 15px system-ui,-apple-system,"Segoe UI",sans-serif;background:#0f2133;color:#fff;border:1px solid #0f2133;border-radius:8px;padding:10px 18px;cursor:pointer}.che-qbtn.sec{background:#fff;color:#0f2133}.che-qmsg{color:#a3361f;font-size:14px}
 .che-steps{max-width:1200px;margin:36px auto 44px;padding:0 16px;display:flex;gap:12px;font:15px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;box-sizing:border-box;clear:both}
 .che-steps a{flex:0 1 50%;display:block;border:1px solid #c7d2dc;border-radius:10px;padding:12px 16px;background:#fff;color:#0f2133;text-decoration:none;font-weight:600;box-shadow:0 2px 8px rgba(15,33,51,.06)}
 .che-steps a:hover{border-color:#0f2133}.che-steps small{display:block;color:#5a6b7c;font-weight:500;font-size:13px;margin-bottom:2px}
@@ -373,6 +387,7 @@
 .che-modal .card{background:#fff;color:#122;border-radius:12px;max-width:520px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .che-modal h3{margin:0 0 8px;font:700 19px system-ui,sans-serif}.che-modal label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}
 .che-modal input,.che-modal textarea{width:100%;box-sizing:border-box;font:15px system-ui,sans-serif;padding:8px 10px;border:1px solid #9fb0c0;border-radius:6px;color:#122;background:#fff}
+.che-modal .che-qz label{display:flex;font-weight:400;margin:2px 0;font-size:15px}.che-modal .che-qz input[type=radio]{width:20px;padding:0}.che-modal .che-qz input[type=number]{width:9em}
 .che-modal textarea{font:13px ui-monospace,Menlo,Consolas,monospace;height:96px;word-break:break-all}
 .che-modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.che-modal .err{color:#a3361f;font-size:14px;min-height:1.4em;margin:6px 0 0}
 .che-modal button.sec{background:#fff;color:#0f2133}
@@ -489,8 +504,20 @@
     const L = LABS[LAB];
     const msg = a.st === 'soon' ? `This lab opens on <b>${esc(fmtWhen(a.at))}</b>. Come back then.` : a.st === 'closed' ? `This lab closed on <b>${esc(fmtWhen(a.at))}</b>. You can still read its manual.` : 'Your instructor has not released this lab yet.';
     [...document.body.children].forEach(c => { if (!c.classList.contains('che-bar')) c.setAttribute('inert', ''); });
-    const m = modal(`<h3>${a.st === 'closed' ? 'Lab closed' : 'Not available yet'}</h3><p style="margin:0 0 14px;color:#445">${esc(L.title)}. ${msg}</p><div class="row" style="justify-content:flex-start">${a.st === 'closed' ? '<a class="che-mbtn" href="manual/">Read the manual</a>' : ''}<a class="che-mbtn" href="${BASE}">← All labs</a></div>`);
+    const m = modal(`<h3>${a.st === 'closed' ? 'Lab closed' : 'Not available yet'}</h3><p style="margin:0 0 14px;color:#445">${esc(L.title)}. ${msg}</p><div class="row" style="justify-content:flex-start">${a.st === 'closed' ? '<a class="che-mbtn" href="manual/">Read the manual</a>' : ''}${a.st === 'closed' && DB.student && (rec(LAB, 'pre') || rec(LAB, 'post')) ? '<button type="button" class="che-mbtn" data-rev>Review my quiz answers</button>' : ''}<a class="che-mbtn" href="${BASE}">← All labs</a></div>`);
     m.dataset.k = 'closed';
+    const rv = m.querySelector('[data-rev]');
+    if (rv) rv.onclick = () => {
+      /* read-only copy of the last marked attempts, with the answers now released */
+      const parts = ['pre', 'post'].map(k => { const z = QZ[k], el = z && document.querySelector(z.el), st = z && DB.student && qzState(k);
+        if (!el || !st || !st.marked) return ''; const c = el.cloneNode(true);
+        c.querySelectorAll('button, .che-tbar').forEach(b => b.remove()); c.querySelectorAll('input, select, textarea').forEach(i => { i.disabled = true; });
+        c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+        return `<h4 style="margin:14px 0 6px">${k === 'pre' ? 'Pre-lab' : 'Post-lab'} quiz, last attempt</h4>${c.innerHTML}`; }).join('');
+      const card = m.querySelector('.card'); card.style.maxHeight = '88vh'; card.style.overflow = 'auto'; card.style.maxWidth = '760px';
+      card.innerHTML = `<h3>Your quiz answers</h3>${parts || '<p>No marked attempt to show.</p>'}<div class="row" style="justify-content:flex-start;margin-top:12px"><a class="che-mbtn" href="manual/">Read the manual</a><a class="che-mbtn" href="${BASE}">← All labs</a></div>`;
+      card.scrollTop = 0;
+    };
   }
 
   /* re-check everything that depends on class settings */
@@ -507,6 +534,7 @@
   function startQuiz(kind) {
     if (!DB.student) { ensureStudent(); return; }
     if (tState(kind) !== 'none' && tState(kind) !== 'done') return;
+    if (attemptsLeft(LAB, kind) <= 0) { toast(`You have used all ${attemptCap(kind)} attempts at the ${qName(kind)} quiz.`); return; }
     const L = LABS[LAB];
     timers()[kind] = { start: Date.now(), limit: tLimit(kind) }; save(); backup();
     applyLocks();
@@ -532,7 +560,7 @@
     if (b.dataset.key === key) return; b.dataset.key = key;
     b.innerHTML = st === 'run'
       ? `<span>⏱ <b data-che-clock="${kind}">${fmtDur(tLeft(kind))}</b> left on this ${qName(kind)} attempt</span><span class="sp"></span><a href="manual/" target="_blank" rel="noopener">Reopen the manual ↗</a><small>The clock keeps running while the manual is open. Your answers are kept as you go; when time is up they are marked as they stand.</small>`
-      : `<span>Last attempt: <b>${T.sc != null ? `${T.sc} / ${T.total} (${Math.round(100 * T.sc / T.total)} %)` : 'not marked'}</b> in ${fmtDur(T.time)} of ${fmtDur(T.limit)}${T.time > T.limit + 30000 ? ' (over time)' : T.auto ? ' (time ran out)' : ''}.</span><span class="sp"></span><button type="button" data-che-start="${kind}">Start a new attempt (${Math.round(tLimit(kind) / 60000)} min)</button>`;
+      : `<span>Last attempt: <b>${T.sc != null ? `${T.sc} / ${T.total} (${Math.round(100 * T.sc / T.total)} %)` : 'not marked'}</b> in ${fmtDur(T.time)} of ${fmtDur(T.limit)}${T.time > T.limit + 30000 ? ' (over time)' : T.auto ? ' (time ran out)' : ''}.</span><span class="sp"></span>${attemptsLeft(LAB, kind) > 0 ? `<button type="button" data-che-start="${kind}">Start a new attempt (${Math.round(tLimit(kind) / 60000)} min)</button>` : '<span>No attempts left.</span>'}`;
   }
   const warned = {};
   function tick() {
@@ -692,6 +720,104 @@
       const t = document.getElementById(h.slice(1)); setTimeout(() => { if (t && t.offsetParent !== null) t.scrollIntoView(); else window.scrollTo(0, 0); }, 0); }; });
   }
 
+  /* ---------- quizzes ----------
+     One engine for every lab. Each lab gives a question bank per quiz; every attempt draws n questions
+     (numeric questions on the student's own data are always included), in a new order with the options
+     shuffled. The attempt is marked as a whole. Correct answers and explanations stay hidden until the
+     lab closes for the class, unless the class shows them straight away. Attempt state is kept per
+     student (backed up with the recovery code). */
+  const attemptCap = kind => { const a = S.quizAttempts || {}; return Math.max(0, Math.round(+a[kind] || 0)); };
+  function attemptsLeft(lab, kind) { const cap = attemptCap(kind); if (!cap || isInstructor()) return Infinity; const r = rec(lab, kind); return cap - (r ? r.att : 0); }
+  function answersOpen(lab) {
+    if (isInstructor() || S.showAnswers) return true;
+    const a = (S.labs || {})[lab] || {}, c = a.close ? Date.parse(a.close) : NaN;
+    return isFinite(c) && Date.now() >= c;
+  }
+  function revealNote(lab) {
+    const a = (S.labs || {})[lab] || {}, c = a.close ? Date.parse(a.close) : NaN;
+    return isFinite(c) ? `Correct answers and explanations appear after this lab closes for your class (${fmtWhen(c)}).` : 'Correct answers and explanations appear once your instructor releases them.';
+  }
+  const hashStr = t => { let h = 1779033703 ^ t.length; for (let i = 0; i < t.length; i++) { h = Math.imul(h ^ t.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return h >>> 0; };
+  const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const shuffle = (a, r) => { a = a.slice(); for (let j = a.length - 1; j > 0; j--) { const k = Math.floor(r() * (j + 1)); [a[j], a[k]] = [a[k], a[j]]; } return a; };
+  const QZ = {};   /* kind -> { el, bank, n, num } */
+  const normQ = q => Array.isArray(q) ? { q: q[0], o: q[1], a: q[2], w: q[3] } : q;
+  function qzState(kind) { const L = myScores()[LAB] || (myScores()[LAB] = {}), z = L.qz || (L.qz = {}); return z[kind]; }
+  function newAttempt(kind) {
+    if (!QZ[kind] || !DB.student) return;
+    if (attemptsLeft(LAB, kind) <= 0) { renderQuiz(kind); return; }
+    const L = myScores()[LAB] || (myScores()[LAB] = {}), z = L.qz || (L.qz = {});
+    z[kind] = { seed: Math.floor(Math.random() * 4294967295), ans: {}, marked: null, at: Date.now() };
+    save(); renderQuiz(kind);
+  }
+  function drawn(kind) {
+    const Z = QZ[kind], st = qzState(kind), r = rng(st.seed), idx = Z.bank.map((q, i) => i);
+    const pin = i => typeof Z.bank[i].num === 'string', pinned = idx.filter(pin), rest = shuffle(idx.filter(i => !pin(i)), r);
+    const n = Math.max(1, Math.min(Z.bank.length, Z.n || Z.bank.length));
+    return shuffle(pinned.concat(rest.slice(0, Math.max(0, n - pinned.length))), r);
+  }
+  function optOrder(kind, i) { const st = qzState(kind), q = QZ[kind].bank[i]; return shuffle(q.o.map((o, j) => j), rng((st.seed ^ hashStr('o' + i)) >>> 0)); }
+  function numInfo(kind, q) {
+    if (typeof q.num === 'number') return { text: q.q, ref: q.num, tol: q.tol, unit: q.unit, explain: q.w };
+    try { return (QZ[kind].num && QZ[kind].num(q.num)) || {}; } catch (e) { return {}; }
+  }
+  function renderQuiz(kind) {
+    const Z = QZ[kind]; if (!Z) return; const el = document.querySelector(Z.el); if (!el) return;
+    if (!DB.student) { el.innerHTML = '<p class="che-qnote">Sign in to take this quiz.</p>'; return; }
+    let st = qzState(kind);
+    if (!st) { if (tLimit(kind)) { el.innerHTML = '<p class="che-qnote">Press Start above to begin.</p><button type="button" hidden id="che-' + kind + '-new"></button>'; el.querySelector('button').onclick = () => newAttempt(kind); return; } newAttempt(kind); return; }
+    const picks = drawn(kind), M = st.marked, open = answersOpen(LAB), left = attemptsLeft(LAB, kind), timed = !!tLimit(kind);
+    el.innerHTML = `${Z.title ? `<h3>${Z.title}</h3>` : ''}<div class="che-qz">${picks.map((i, n) => {
+      const q = Z.bank[i], a = st.ans[i], res = M && M.res ? M.res[i] : null, show = M && open;
+      if (q.num) {
+        const ni = numInfo(kind, q);
+        return `<div class="che-q${M ? (show ? (res ? ' ok' : ' bad') : ' done') : ''}" data-i="${i}"><p><b>${n + 1}.</b> ${ni.text || ''}</p>
+          <div class="che-qnum"><input type="number" step="any" inputmode="decimal" data-n="${i}" value="${a != null ? esc(a) : ''}" ${M ? 'disabled' : ''} aria-label="Answer to question ${n + 1}">${ni.unit ? `<span>${ni.unit}</span>` : ''}</div>
+          ${show ? `<p class="che-why"><b>${res ? 'Correct.' : 'Not quite.'}</b> ${ni.explain || ''}</p>` : ''}</div>`;
+      }
+      return `<fieldset class="che-q${M ? (show ? (res ? ' ok' : ' bad') : ' done') : ''}" data-i="${i}"><legend><b>${n + 1}.</b> ${q.q}</legend>
+        ${optOrder(kind, i).map(j => `<label class="${show && j === q.a ? 'right' : ''}${show && a === j && j !== q.a ? ' wrong' : ''}"><input type="radio" name="che-${kind}-${i}" value="${j}" ${a === j ? 'checked' : ''} ${M ? 'disabled' : ''}><span>${q.o[j]}${show && j === q.a ? ' <em>correct answer</em>' : ''}${show && a === j && j !== q.a ? ' <em>your answer</em>' : ''}</span></label>`).join('')}
+        ${show && q.w ? `<p class="che-why">${q.w}</p>` : ''}</fieldset>`;
+    }).join('')}
+    <div class="che-qfoot">${M ? `<div class="che-qscore">Score: ${M.sc} / ${M.total} (${Math.round(100 * M.sc / M.total)} %)</div>
+      <p class="che-qnote">${open ? 'Correct answers and explanations are shown above.' : esc(revealNote(LAB))}${left !== Infinity ? ` ${left > 0 ? `${left} attempt${left === 1 ? '' : 's'} left.` : 'No attempts left.'}` : ''}</p>
+      ${left > 0 ? `<button type="button" class="che-qbtn sec" id="che-${kind}-re">Start a new attempt</button>` : ''}`
+      : `<button type="button" class="che-qbtn" id="che-${kind}-go">Submit answers</button><span class="che-qmsg" aria-live="polite"></span>`}
+      <button type="button" hidden id="che-${kind}-new"></button></div></div>`;
+    el.querySelector(`#che-${kind}-new`).onclick = () => newAttempt(kind);
+    const re = el.querySelector(`#che-${kind}-re`); if (re) re.onclick = () => { if (timed) startQuiz(kind); else newAttempt(kind); };
+    const go = el.querySelector(`#che-${kind}-go`); if (go) go.onclick = () => markQuiz(kind);
+    if (!M) el.querySelector('.che-qz').oninput = e => {
+      const t = e.target; if (t.name && t.name.startsWith('che-' + kind + '-')) st.ans[+t.name.split('-').pop()] = +t.value;
+      else if (t.dataset && t.dataset.n != null) { if (t.value === '') delete st.ans[+t.dataset.n]; else st.ans[+t.dataset.n] = t.value; }
+      save();
+    };
+  }
+  function markQuiz(kind) {
+    const Z = QZ[kind], st = qzState(kind); if (!Z || !st || st.marked) return;
+    const picks = drawn(kind), el = document.querySelector(Z.el), msg = el && el.querySelector('.che-qmsg');
+    const miss = picks.filter(i => st.ans[i] == null || st.ans[i] === '').length;
+    const pend = picks.filter(i => Z.bank[i].num && numInfo(kind, Z.bank[i]).ref == null).length;
+    if (!forcing && pend) { if (msg) msg.textContent = 'Record the readings the numeric questions need first.'; return; }
+    if (!forcing && miss) { if (msg) msg.textContent = `${miss} unanswered.`; return; }
+    const res = {}; let sc = 0;
+    picks.forEach(i => { const q = Z.bank[i], a = st.ans[i];
+      let ok;
+      if (q.num) { const ni = numInfo(kind, q), v = parseFloat(a); ok = ni.ref != null && isFinite(v) && Math.abs(v - ni.ref) <= Math.abs(ni.ref) * (ni.tol || 0.03); }
+      else ok = a === q.a;
+      res[i] = ok; if (ok) sc++; });
+    if (!score(LAB, kind, sc, picks.length)) return;
+    st.marked = { sc, total: picks.length, res, at: Date.now() }; save(); renderQuiz(kind);
+  }
+  /* a lab registers its quizzes: { pre: { el, bank, n }, post: { el, bank, n, num } } */
+  function mountQuiz(cfg) {
+    ['pre', 'post'].forEach(k => { if (!cfg[k]) return; QZ[k] = Object.assign({}, cfg[k], { bank: cfg[k].bank.map(normQ) }); });
+    const go = () => { ['pre', 'post'].forEach(renderQuiz); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+    document.addEventListener('che:student', go); document.addEventListener('che:class', go);
+  }
+  const refreshQuiz = kind => (kind ? [kind] : ['pre', 'post']).forEach(k => { const st = QZ[k] && DB.student && qzState(k); if (st && !st.marked) { /* keep typed answers */ renderQuiz(k); } else if (st) renderQuiz(k); });
+
   /* ---------- lab report: the instructor's write-up instructions and the student's data ----------
      Instructions and due dates come from the class settings (report.all for every lab, report.labs[id]
      for one lab). Reports are handed in on Moodle, not here. Each lab page may set window.CHE_DATA to a
@@ -777,7 +903,7 @@
   }
 
   window.CHE = { settings: S, site: SITE, hubOn, signIn, checkClass, refreshClass, classInfo: () => (DB.cls && DB.student && DB.cls.code === DB.student.cls ? DB.cls : null), LABS, UNITS, LAB_IDS, exNo, avail, fmtWhen, manualRead, student, setStudent, signOut, score, rec, pct, prePassed, isLocked, isInstructor,
-    storeOn, outbox, flush, submit, showSymbols, reportInfo, DEFAULT_RUBRIC, downloadData, recoveryCode, showRecovery, backup, NOMEN, quizMinutes: k => Math.round(tLimit(k) / 60000), fmtDur, subState, subMark, showSubmit, ensureStudent, toast, esc, BASE,
+    storeOn, outbox, flush, submit, showSymbols, mountQuiz, refreshQuiz, answersOpen, attemptsLeft, reportInfo, DEFAULT_RUBRIC, downloadData, recoveryCode, showRecovery, backup, NOMEN, quizMinutes: k => Math.round(tLimit(k) / 60000), fmtDur, subState, subMark, showSubmit, ensureStudent, toast, esc, BASE,
     showCheckValues: () => !!S.showCheckValues || isInstructor(), all: () => DB };
 
   /* installable app: offline copies of every page (see sw.js) */

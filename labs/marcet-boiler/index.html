@@ -14,6 +14,7 @@
 <meta name="claude:search" content="An interactive virtual chemical engineering lab of a Marcet boiler. Students purge air through the water level cock, heat the sealed boiler to 17 bar gauge, read a Bourdon gauge, a pocket thermometer and a Fortin barometer, record temperatures at each 1 bar mark while heating and cooling, and compare them with steam tables and the Clausius-Clapeyron gradient dp/dT. Includes pre-lab and post-lab quizzes. Also called a saturated steam pressure and temperature experiment.">
 <script src="../../config.js"></script>
 <script src="../../assets/che2003.js" data-lab="u3m"></script>
+<script src="quiz.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -218,15 +219,15 @@ ol,ul{padding-left:1.3em;margin:0 0 12px}li{margin-bottom:6px;max-width:70ch}
 
 <section class="band alt" id="prelab">
 <div class="wrap two">
-<div><h2>Pre-lab quiz</h2><p class="mute">Eight questions on the theory and safe operation of the boiler. Answer them before you switch on the heater.</p><p class="score" id="preScore"></p></div>
-<div><form class="quiz" id="preQ"></form><div class="row" style="margin-top:16px"><button class="main" id="preChk" type="button">Check answers</button><button id="preRst" type="button">Try again</button></div></div>
+<div><h2>Pre-lab quiz</h2><p class="mute">Eight questions on the theory and safe operation of the boiler. Answer them before you switch on the heater.</p></div>
+<div id="preQ"></div>
 </div>
 </section>
 
 <section class="band" id="postlab">
 <div class="wrap two">
-<div><h2>Post-lab quiz</h2><p class="mute">The first three questions use your own readings at 9, 10 and 11 bar gauge and the atmospheric pressure you chose above. Numerical answers are accepted within 3 per cent.</p><p class="score" id="postScore"></p></div>
-<div><form class="quiz" id="postQ"></form><div class="row" style="margin-top:16px"><button class="main" id="postChk" type="button">Check answers</button><button id="postRst" type="button">Try again</button></div></div>
+<div><h2>Post-lab quiz</h2><p class="mute">The first three questions use your own readings at 9, 10 and 11 bar gauge and the atmospheric pressure you chose above. Numerical answers are accepted within 3 per cent.</p></div>
+<div id="postQ"></div>
 </div>
 </section>
 
@@ -447,51 +448,14 @@ $('#copy').onclick=async()=>{const {rows,atm}=analyse();
  try{await navigator.clipboard.writeText(csv);$('#copyMsg').textContent='Copied. Paste into Excel or your report.'}catch(e){$('#copyMsg').textContent='Copy was blocked by the browser. Select the table and copy it instead.'}};
 
 // quizzes
-const PRE=[
-{q:'The Bourdon gauge reads 4 bar and atmospheric pressure is 1.013 bar. What absolute pressure do you use with the steam tables?',o:['4.000 bar','5.013 bar','2.987 bar','3.987 bar'],a:1,w:'A Bourdon gauge reads gauge pressure, so absolute = 4 + 1.013 = 5.013 bar.'},
-{q:'Why must steam issue freely from the level cock before you close it?',o:['To check the heater works','To expel the air, so the space above the water holds only steam','To fill the thermometer pocket','To bring the gauge to zero'],a:1,w:'Air left inside adds its own partial pressure (Dalton’s law), so the gauge would read more than the saturation pressure at that temperature.'},
-{q:'Why can the Clausius-Clapeyron equation be simplified to dp/dT = h_fg / (T·v_g)?',o:['Because h_g is much larger than h_f','Because v_g is much larger than v_f','Because steam is an ideal gas','Because T is in kelvin'],a:1,w:'v_g − v_f ≈ v_g, since saturated vapour occupies hundreds of times the volume of the liquid.'},
-{q:'With h_fg in kJ/kg, v_g in m³/kg and T in K, h_fg / (T·v_g) comes out in:',o:['bar/K','kPa/K','Pa/K','kJ/K'],a:1,w:'kJ/m³ is the same as kPa, so the gradient is in kPa/K. Divide by 100 for bar/K.'},
-{q:'From the steam tables, the saturation temperature at 5 bar absolute is closest to:',o:['100.0 °C','133.5 °C','151.8 °C','179.9 °C'],a:2,w:'Tsat at 0.5 MPa is 151.8 °C. 179.9 °C is the value at 10 bar.'},
-{q:'When may you open the water level cock or remove the filler plug?',o:['Any time the heater is off','Only when the gauge reads zero','Whenever the safety valve has lifted','Once the temperature falls below 150 °C'],a:1,w:'Under pressure, superheated water flashes to steam and can spray-scald. Open them only at 0 bar gauge.'},
-{q:'What is the highest pressure you take the boiler to in this experiment?',o:['10 bar gauge','17 bar gauge','18.5 bar gauge','25 bar gauge'],a:1,w:'17 bar gauge is the maximum working pressure. The safety valve is set at 18.5 ± 1 bar and is not part of the procedure.'},
-{q:'Why are temperatures recorded with pressure both increasing and decreasing?',o:['The thermometer lags the steam, so the two errors are opposite and the mean cancels most of it','The steam tables only apply to cooling','The gauge only works in one direction','To double the heater power'],a:0,w:'Thermometer lag makes rising readings low and falling readings high, so the two runs bracket the true value.'}];
-const POST=[
-{num:'ts',q:''},
-{num:'cc',q:''},
-{num:'ge',q:''},
-{q:'Most of your increasing-pressure temperatures are below the steam table value. The most likely cause is:',o:['Thermometer lag while the temperature is rising','Heat loss through the lagging','Barometric pressure changing','The safety valve leaking'],a:0,w:'The thermometer in its pocket always trails a rising temperature. The decreasing-pressure readings err the other way.'},
-{q:'A group closed the level cock before the air was expelled. Compared with the steam tables, their temperature at each gauge reading will be:',o:['Lower','Higher','The same','Unaffected below 5 bar'],a:0,w:'Part of each gauge reading is the partial pressure of the air, so the steam is at a lower saturation pressure and temperature than the gauge suggests.'},
-{q:'Why does dp/dT rise steeply with pressure?',o:['v_g falls much faster than h_fg/T as pressure rises','h_fg rises with pressure','The gauge becomes less accurate','Air dissolves in the water'],a:0,w:'v_g drops from about 1.67 m³/kg at 1 bar to about 0.11 m³/kg at 18 bar, while h_fg falls only from 2256 to about 1910 kJ/kg.'},
-{q:'Using 1 bar instead of a corrected barometer reading of 1.015 bar shifts every absolute pressure by 0.015 bar. Where does this matter most?',o:['At low gauge pressures','At high gauge pressures','Equally everywhere','Nowhere, because it cancels'],a:0,w:'0.015 bar is 0.75 % of 2 bar but under 0.1 % of 18 bar, and dp/dT is smallest at low pressure, so the temperature error is largest there too.'},
-{q:'Which is the least likely source of error in this experiment?',o:['Errors in the published steam tables','Zero error in the Bourdon gauge','Parallax reading the thermometer','Air left in the boiler'],a:0,w:'Modern steam tables (IAPWS-IF97) are far more accurate than any reading you can take on this rig.'}];
 let postCtx={};
 function postText(){const {rows}=analyse(),r10=rows[10],r9=rows[9],r11=rows[11];
  postCtx={pa:r10.pa,ts:r10.m!=null?r10.ts:null,cc:r10.m!=null?r10.cc:null,ge:r9.m!=null&&r10.m!=null&&r11.m!=null&&r11.m>r9.m?(r11.pa-r9.pa)/(r11.m-r9.m):null};
- const q=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
- const pa=r10.pa.toFixed(3);
- q('pq0',`1. Your 10 bar gauge reading is at ${pa} bar absolute. From the steam tables, what is the saturation temperature at that pressure, in °C?${r10.m==null?' (Record a temperature at 10 bar gauge first.)':''}`);
- q('pq1',`2. Using steam table values of h_fg and v_g at that same pressure, what is the Clausius-Clapeyron gradient dp/dT, in bar/K? Use T in kelvin.${r10.m==null?' (Record a temperature at 10 bar gauge first.)':''}`);
- q('pq2',`3. From your mean temperatures at 9 and 11 bar gauge, what is the gradient of your P–T curve at 10 bar gauge, in bar/K?${postCtx.ge==null?' (Record temperatures at 9, 10 and 11 bar gauge first.)':''}`)}
-function quiz(form,Q,pref){form.innerHTML=Q.map((x,i)=>x.num?`<div class="q"><p id="pq${i}"></p><input type="number" step="any" id="${pref}${i}" inputmode="decimal" aria-label="Answer to question ${i+1}"><div class="fb" id="${pref}f${i}"></div></div>`
- :`<div class="q"><p>${i+1}. ${CHEesc(x.q)}</p>${x.o.map((o,j)=>`<label><input type="radio" name="${pref}${i}" value="${j}">${CHEesc(o)}</label>`).join('')}<div class="fb" id="${pref}f${i}"></div></div>`).join('');
- /* answers are kept while the page is closed (e.g. to reread the manual) */
- let sv={};try{sv=JSON.parse(localStorage.getItem('che2003-u3m-q'+pref)||'{}')}catch(e){}
- Object.keys(sv).forEach(n=>{const r=form.querySelector(`input[name="${n}"][value="${sv[n]}"]`),t=document.getElementById(n);if(r)r.checked=true;else if(t&&t.type==='number')t.value=sv[n]});
- form.oninput=()=>{const o={};form.querySelectorAll('input').forEach(e=>{if(e.type==='radio'){if(e.checked)o[e.name]=e.value}else if(e.value!=='')o[e.id]=e.value});try{localStorage.setItem('che2003-u3m-q'+pref,JSON.stringify(o))}catch(e){}}}
-function CHEesc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function check(form,Q,pref,out){let sc=0,tot=0;Q.forEach((x,i)=>{const fb=$('#'+pref+'f'+i);fb.className='fb show';
- if(x.num){const ref=postCtx[x.num];const v=parseFloat($('#'+pref+i).value);
-  if(ref==null){fb.className='fb show bad';fb.textContent='Not marked yet: record the readings this question needs first.';return}
-  tot++;const ok=isFinite(v)&&Math.abs(v-ref)<=Math.abs(ref)*0.03;if(ok)sc++;fb.classList.add(ok?'good':'bad');
-  fb.textContent=(ok?'Correct. ':'Not quite. ')+(x.num=='ts'?`The tables give ${ref.toFixed(1)} °C at ${postCtx.pa.toFixed(3)} bar.`:x.num=='cc'?`h_fg/(T·v_g) gives ${ref.toFixed(4)} bar/K (${(ref*100).toFixed(2)} kPa/K).`:`(P11 − P9)/(T11 − T9) from your means gives ${ref.toFixed(4)} bar/K.`);return}
- tot++;const c=form.querySelector(`input[name="${pref}${i}"]:checked`);const ok=c&&+c.value===x.a;if(ok)sc++;fb.classList.add(ok?'good':'bad');fb.textContent=(ok?'Correct. ':c?'Not quite. ':'No answer. ')+x.w});
- $(out).textContent=`${sc} out of ${tot} (${tot?Math.round(100*sc/tot):0} %)`;if(window.CHE&&(tot===Q.length||window.CHE_FORCE))CHE.score('u3m',pref==='a'?'pre':'post',sc,Q.length)}
-quiz($('#preQ'),PRE,'a');quiz($('#postQ'),POST,'b');
-$('#preChk').onclick=()=>check($('#preQ'),PRE,'a','#preScore');
-$('#postChk').onclick=()=>check($('#postQ'),POST,'b','#postScore');
-$('#preRst').onclick=()=>{try{localStorage.removeItem('che2003-u3m-qa')}catch(e){}quiz($('#preQ'),PRE,'a');$('#preScore').textContent=''};
-$('#postRst').onclick=()=>{try{localStorage.removeItem('che2003-u3m-qb')}catch(e){}quiz($('#postQ'),POST,'b');$('#postScore').textContent='';postText()};
+ if(window.CHE)CHE.refreshQuiz('post')}
+/* the numeric post-lab questions use this student's own readings (quiz.js, shared engine) */
+window.CHE_NUM=k=>{const c=postCtx,pa=c.pa!=null?c.pa.toFixed(3):'';return k==='ts'?{text:`Your 10 bar gauge reading is at ${pa} bar absolute. From the steam tables, what is the saturation temperature at that pressure?`+(c.ts==null?' (Record a temperature at 10 bar gauge first.)':''),unit:'°C',ref:c.ts,explain:c.ts!=null?`The tables give ${c.ts.toFixed(1)} °C at ${pa} bar.`:''}
+ :k==='cc'?{text:'Using steam table values of h<sub>fg</sub> and v<sub>g</sub> at that same pressure, what is the Clausius-Clapeyron gradient dp/dT? Use T in kelvin.'+(c.cc==null?' (Record a temperature at 10 bar gauge first.)':''),unit:'bar/K',ref:c.cc,explain:c.cc!=null?`h<sub>fg</sub>/(T·v<sub>g</sub>) gives ${c.cc.toFixed(4)} bar/K (${(c.cc*100).toFixed(2)} kPa/K).`:''}
+ :{text:'From your mean temperatures at 9 and 11 bar gauge, what is the gradient of your P–T curve at 10 bar gauge?'+(c.ge==null?' (Record temperatures at 9, 10 and 11 bar gauge first.)':''),unit:'bar/K',ref:c.ge,explain:c.ge!=null?`(P<sub>11</sub> − P<sub>9</sub>)/(T<sub>11</sub> − T<sub>9</sub>) from your means gives ${c.ge.toFixed(4)} bar/K.`:''}};
 setBtn();render();
 }
 </script>

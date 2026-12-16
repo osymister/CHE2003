@@ -2,7 +2,7 @@
    Pages and config.js: network first, so updates arrive at once, with the saved copy offline.
    Everything else on this site: saved copy first, refreshed in the background.
    The gradebook (Google) is never cached. */
-const VERSION = 'dcd0553804fa';
+const VERSION = '597c5704b3d8';
 const CACHE = 'che2003-' + VERSION;
 const FILES = [
   './config.js',
@@ -20,28 +20,40 @@ const FILES = [
   './guide/install/',
   './guide/students/',
   './labs/centrifugal-pump/',
+  './labs/centrifugal-pump/quiz.js',
   './labs/centrifugal-pump/manual/',
   './labs/flow-measurement/',
+  './labs/flow-measurement/quiz.js',
   './labs/flow-measurement/manual/',
   './labs/marcet-boiler/',
+  './labs/marcet-boiler/quiz.js',
   './labs/marcet-boiler/manual/',
   './labs/pipe-friction/',
+  './labs/pipe-friction/quiz.js',
   './labs/pipe-friction/manual/',
   './labs/u1-falling-ball-viscometer/',
+  './labs/u1-falling-ball-viscometer/quiz.js',
   './labs/u1-falling-ball-viscometer/manual/',
   './labs/u1-momentum-simulation/',
+  './labs/u1-momentum-simulation/quiz.js',
   './labs/u1-momentum-simulation/manual/',
   './labs/u1-rheometry/',
+  './labs/u1-rheometry/quiz.js',
   './labs/u1-rheometry/manual/',
   './labs/u2-filtration/',
+  './labs/u2-filtration/quiz.js',
   './labs/u2-filtration/manual/',
   './labs/u2-particle-size/',
+  './labs/u2-particle-size/quiz.js',
   './labs/u2-particle-size/manual/',
   './labs/u2-sedimentation/',
+  './labs/u2-sedimentation/quiz.js',
   './labs/u2-sedimentation/manual/',
   './labs/u4-power-mixing/',
+  './labs/u4-power-mixing/quiz.js',
   './labs/u4-power-mixing/manual/',
   './labs/u4-scale-up/',
+  './labs/u4-scale-up/quiz.js',
   './labs/u4-scale-up/manual/'
 ];
 self.addEventListener('install', e => {

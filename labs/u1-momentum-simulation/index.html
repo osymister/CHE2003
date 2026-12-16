@@ -98,6 +98,7 @@ footer{color:var(--mute);font-size:14px}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="../../config.js"></script>
 <script src="../../assets/che2003.js" data-lab="u1a"></script>
+<script src="quiz.js"></script>
 </head>
 <body>
 <header><div class="band"><div class="wrap">
@@ -482,33 +483,8 @@ $('#x-b').onclick=()=>{const ty=+$('#x-ty').value||0,K=+$('#x-K').value,n=+$('#x
  o.className='msg '+(okT&&okK&&okN?'good':'bad');
  o.textContent=okT&&okK&&okN?'All three parameters are within tolerance. Well done.':`Yield stress ${okT?'ok':'off'}, K ${okK?'ok':'off'}, n ${okN?'ok':'off'}. Check your shear-rate conversion and fitting range.`};
 
-/* ================= QUIZZES ================= */
-const QZ={pre:[
- ["Newton's law of viscosity states that the shear stress τ<sub>yx</sub> is proportional to",["the velocity gradient du/dy", "the absolute velocity u", "the pressure gradient", "the fluid density"],0,"τ<sub>yx</sub> = −μ du/dy (equation 1). The constant of proportionality is the dynamic viscosity."],
- ["Kinematic viscosity ν = μ/ρ acts as",["a mass flow rate", "a momentum diffusivity, in m²/s", "a shear rate, in s⁻¹", "a pressure, in Pa"],1,"ν has units of m²/s and sets how fast momentum diffuses through the fluid, as in equation (2)."],
- ["In start-up flow between plates, the only time scale in the problem is",["B/U", "ν/B²", "B²/ν", "μ/ρ"],2,"Equation (2) contains only ν and the gap B, so time scales with B²/ν and u/U depends only on tν/B²."],
- ["If the gap between the plates is doubled, the time to reach steady flow becomes",["twice as long", "the same", "half as long", "four times longer"],3,"The time scale is B²/ν, so doubling B multiplies it by 4."],
- ["Glycerol (ν ≈ 1.1 × 10⁻³ m²/s) and water (ν ≈ 1.0 × 10⁻⁶ m²/s) are started from rest in the same gap. Which reaches steady Couette flow first?",["Glycerol", "Water", "Both together", "Neither ever reaches steady flow"],0,"Glycerol has about 1000 times the momentum diffusivity, so tν/B² reaches 0.5 about 1000 times sooner."],
- ["At steady state in plane Couette flow (no pressure gradient), the wall shear stress is",["μB/U", "μU/B", "U/(μB)", "μU²/B"],1,"The profile is linear, u = Uy/B, so τ<sub>w</sub> = μU/B (equation 3)."],
- ["A power-law fluid has a flow behaviour index n = 0.6. It is",["shear-thickening (dilatant)", "Newtonian", "shear-thinning (pseudoplastic)", "a Bingham plastic"],2,"For n &lt; 1 the apparent viscosity μ<sub>a</sub> = Kγ̇<sup>n−1</sup> falls as the shear rate rises."],
- ["For pressure-driven flow of a power-law fluid between fixed plates, a log–log plot of q against −dp/dx has a slope of",["n", "1", "2", "1/n"],3,"Equation (6): q ∝ (−dp/dx)<sup>1/n</sup>."]],
-post:[
- ["Your Part A plot of τ<sub>w</sub> against U/B is a straight line through the origin. Its slope is",["the kinematic viscosity ν", "the dynamic viscosity μ", "the gap B", "the density ρ"],1,"From equation (3), τ<sub>w</sub> = μ(U/B)."],
- ["A wall shear stress of 14.1 Pa is read with U = 0.10 m/s and B = 10 mm. The viscosity is",["0.141 Pa·s", "14.1 Pa·s", "1.41 Pa·s", "0.0141 Pa·s"],2,"μ = τ<sub>w</sub>B/U = 14.1 × 0.010 / 0.10 = 1.41 Pa·s, the value for glycerol at 20 °C."],
- ["When you plot u/U against tν/B² for water and glycerol at both gaps, the curves",["stay four separate curves", "are all straight lines", "cross at tν/B² = 1", "collapse onto one curve"],3,"u/U depends only on tν/B² and the probe position, so the four start-up runs fall on one curve."],
- ["Your log q against log(−dp/dx) for CMC has a slope of 1.6. The flow index n is about",["0.62", "1.6", "2.6", "0.38"],0,"The slope is 1/n, so n = 1/1.6 ≈ 0.62."],
- ["Compared with glycerol under the same conditions, the steady velocity profile of CMC between fixed plates is",["exactly parabolic", "flatter than a parabola", "more sharply peaked", "linear"],1,"Its viscosity is low near the walls (high shear) and high near the centre, so the profile flattens towards plug flow."],
- ["Newton's law of viscosity fails when",["the fluid is a gas", "the flow is steady", "the viscosity depends on the shear rate", "the plates are far apart"],2,"Non-Newtonian liquids have an apparent viscosity that depends on γ̇, which τ = μₐ(γ̇)γ̇ allows for."]]};
-function quiz(k){const qs=QZ[k],ans=st.quiz[k],g=st.graded[k];let sc=0;
- const h=qs.map((q,i)=>{const ord=order(k,i,q[1].length),a=ans[i];if(g&&a===q[2])sc++;
-  return `<div class="q ${g?'graded':''}"><p>${i+1}. ${q[0]}</p>${ord.map(j=>`<label><input type="radio" name="${k}${i}" value="${j}" ${a===j?'checked':''} ${g?'disabled':''}><span>${q[1][j]}${g&&j===q[2]?' <span class="right">correct answer</span>':''}${g&&a===j&&j!==q[2]?' <span class="wrong">your answer</span>':''}</span></label>`).join('')}<div class="why">${q[3]}</div></div>`}).join('');
- $('#q-'+k).innerHTML=h+`<div class="row" style="margin-top:16px">${g?`<div><div class="score">${sc} / ${qs.length} (${Math.round(100*sc/qs.length)} %)</div><div class="note">${esc(g)}</div></div><button id="${k}-cp">Copy result</button><button id="${k}-re">Try again</button>`:`<button class="go" id="${k}-go">Submit answers</button><span class="note" id="${k}-n"></span>`}</div>`;
- if(g){$('#'+k+'-re').onclick=()=>{st.quiz[k]={};delete st.graded[k];save();quiz(k)};
-  $('#'+k+'-cp').onclick=e=>{const t=`CHE2003 Exercise 1.1 ${k==='pre'?'pre-lab':'post-lab'} quiz. Student ID: ${st.id||'guest'}. Score ${sc}/${qs.length} (${Math.round(100*sc/qs.length)} %). ${g}`;navigator.clipboard?.writeText(t).then(()=>e.target.textContent='Copied',()=>showOvl(t))??showOvl(t)}}
- else{$('#q-'+k).onchange=e=>{const m=e.target.name?.match(/(\d+)$/);if(m){st.quiz[k][m[1]]=+e.target.value;save()}};
-  $('#'+k+'-go').onclick=()=>{const miss=qs.length-Object.keys(st.quiz[k]).length;if(miss&&!window.CHE_FORCE){$('#'+k+'-n').textContent=`${miss} unanswered.`;return}
-   const d=new Date();st.graded[k]=`Submitted ${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`;save();quiz(k);$('#q-'+k).scrollIntoView();if(window.CHE)CHE.score('u1a',k,qs.filter((q,i)=>st.quiz[k][i]===q[2]).length,qs.length)}}}
-function order(k,i,n){const r=mul(hash((st.id||'guest')+k+i)),a=[...Array(n).keys()];for(let j=n-1;j>0;j--){const s=Math.floor(r()*(j+1));[a[j],a[s]]=[a[s],a[j]]}return a}
+/* Quizzes: quiz.js and the shared engine in che2003.js. */
+function quiz(){}
 
 /* ================= ROUTING + BOOT ================= */
 let view='sim';

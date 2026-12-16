@@ -110,6 +110,7 @@ textarea{width:100%;min-height:120px;font:13px "IBM Plex Mono",monospace;backgro
 </style>
 <script src="../../config.js"></script>
 <script src="../../assets/che2003.js" data-lab="u2a"></script>
+<script src="quiz.js"></script>
 </head>
 <body>
 <header class="band">
@@ -706,37 +707,7 @@ $('#parForm').addEventListener('submit',e=>{e.preventDefault();
 /* =========================================================
    QUIZZES
    ========================================================= */
-const PRE=[
- ["A concentrated, flocculated slurry settling in a cylinder shows",["a sharp sludge line falling at a constant rate at first (zone settling)", "no interface, only gradual clearing", "particles all at their own velocities", "no settling at all"],0,"The slurry settles as one mass, so a clear interface forms (zone settling)."],
- ["A dilute suspension of discrete particles settles",["as a single mass with a sharp interface", "selectively, each particle at its own velocity, with no sharp interface", "only after flocculation", "upwards"],1,"This is selective settling; it is sampled with a pipette instead of read from an interface."],
- ["In the pipette method, the concentration at depth h after time t contains only particles with",["u<sub>t</sub> &gt; h/t", "u<sub>t</sub> = 0", "u<sub>t</sub> &lt; h/t", "d larger than the pipette tip"],2,"Every particle faster than h/t has already fallen past the sampling point."],
- ["The nominal residence time of a 40 L tank fed at 4 L/min is",["160 min", "0.1 min", "36 min", "10 min"],3,"tₕ = V/Q = 40/4 = 10 min (equation 3)."],
- ["A measured mean residence time t<sub>m</sub> well below t<sub>h</sub> indicates",["dead (stagnant) volume", "perfect plug flow", "a tracer that is too concentrated", "an evaporating tank"],0,"The active volume fraction is t<sub>m</sub>/t<sub>h</sub>."],
- ["The Morrill dispersion index t<sub>90</sub>/t<sub>10</sub> is",["0 for plug flow", "1 for plug flow and about 22 for a fully mixed tank", "22 for plug flow", "always 1"],1,"A narrow RTD gives t<sub>90</sub> ≈ t<sub>10</sub>."],
- ["In an ideal (Hazen) settling tank, a particle is fully removed if its settling velocity is at least",["the horizontal flow velocity", "the tank depth", "the overflow rate Q/A", "the Stokes velocity of the largest particle"],2,"Equation (5): u<sub>0</sub> = Q/A. Tank depth drops out."],
- ["The main job of the inlet baffle is to",["raise the overflow rate", "compress the sludge", "heat the water", "break the inlet jet and spread the flow over the full cross-section"],3,"Spreading the flow reduces short-circuiting and dead zones."]];
-const POST=[
- ["From your batch test, the initial settling rate of a slurry is",["the final sludge height", "the slope of the straight part of the interface height–time curve", "the height at t = 0", "the curvature in the compression zone"],1,"The interface falls at a constant rate before compression sets in."],
- ["A slurry of 40 g/L settles initially at 2.0 mm/min. The solids flux is",["20 g m⁻² min⁻¹", "8 g m⁻² min⁻¹", "80 g m⁻² min⁻¹ (0.080 kg m⁻² min⁻¹)", "800 g m⁻² min⁻¹"],2,"G = cu = 40 kg/m³ × 0.0020 m/min = 0.080 kg m⁻² min⁻¹."],
- ["With the inlet baffle fitted, your tracer curve should show",["an earlier first appearance", "no change", "a mean residence time of zero", "a later first appearance and a mean residence time closer to tₕ"],3,"The baffle reduces short-circuiting (later first arrival) and dead volume (t<sub>m</sub> nearer t<sub>h</sub>)."],
- ["The tank is 800 mm × 200 mm in plan and fed at 4.8 L/min. The overflow rate is about",["0.50 mm/s", "5.0 mm/s", "0.050 mm/s", "30 mm/s"],0,"Q = 8.0 × 10⁻⁵ m³/s, A = 0.16 m², Q/A = 5.0 × 10⁻⁴ m/s."],
- ["Your measured settling efficiency is well below the Hazen prediction. The most likely reason is",["the feed was too dilute", "short-circuiting and dead zones cut the real residence time of much of the flow", "the particles were too dense", "the balance was not tared"],1,"Hazen assumes ideal flow; your tracer data show the tank is not ideal."],
- ["Inlet solids 1.20 g/L, outlet 0.42 g/L. The settling efficiency is",["35 %", "42 %", "65 %", "78 %"],2,"η = (1.20 − 0.42)/1.20 = 0.65 (equation 6)."]];
-function quiz(el,key,title,Qs){
- const st=store.quiz[key]||{};
- el.innerHTML=`<h3 style="margin-top:0">${title}</h3><form><ol>${Qs.map((q,i)=>`<li><div>${q[0]}</div><fieldset><legend class="note" hidden>Question ${i+1}</legend>${q[1].map((o,j)=>`<label><input type="radio" name="${key}${i}" value="${j}" ${st.a&&st.a[i]===j?'checked':''}> <span>${o}</span></label>`).join('')}</fieldset><div class="why" hidden>${q[3]}</div></li>`).join('')}</ol>
- <div class="btns"><button class="pri" type="submit">Check answers</button><button type="button" data-r>Clear</button></div><p class="score" aria-live="polite"></p></form>`;
- const f=el.querySelector('form');
- function mark(fresh){const a=Qs.map((q,i)=>{const c=f.querySelector(`input[name="${key}${i}"]:checked`);return c?+c.value:null});let sc=0;
-  Qs.forEach((q,i)=>{const li=f.querySelectorAll('li')[i];li.querySelectorAll('label').forEach((l,j)=>{l.className=j===q[2]?'ok':a[i]===j?'bad':''});li.querySelector('.why').hidden=false;if(a[i]===q[2])sc++});
-  f.querySelector('.score').textContent=`${sc} of ${Qs.length} correct (${Math.round(100*sc/Qs.length)} %)`;store.quiz[key]={a,done:true};save();if(fresh&&window.CHE)CHE.score('u2a',key,sc,Qs.length)}
- f.addEventListener('submit',e=>{e.preventDefault();mark(true)});
- f.addEventListener('change',()=>{if(store.quiz[key]&&store.quiz[key].done)return;store.quiz[key]={a:Qs.map((q,i)=>{const c=f.querySelector(`input[name="${key}${i}"]:checked`);return c?+c.value:null})};save()});
- f.querySelector('[data-r]').addEventListener('click',()=>{store.quiz[key]={};save();quiz(el,key,title,Qs)});
- if(st.done)mark();
-}
-quiz($('#q-pre'),'pre','Pre-lab quiz',PRE);
-quiz($('#q-post'),'post','Post-lab quiz',POST);
+/* Quizzes: quiz.js and the shared engine in che2003.js. */
 
 /* ---------- routing ---------- */
 const ROUTES=['quizzes','sedimentation','notes'];

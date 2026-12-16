@@ -95,6 +95,7 @@ footer{border-top:1px solid var(--line)}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="../../config.js"></script>
 <script src="../../assets/che2003.js" data-lab="u4a"></script>
+<script src="quiz.js"></script>
 </head>
 <body>
 <header class="band">
@@ -478,29 +479,7 @@ function drawImp(c,type,x,y,R,D){const blades=type==='rt'?6:type==='pbt'?4:3;con
  if(type==='rt'){c.fillStyle='#c4ccdc';c.fillRect(x-R*0.75,y-1.5,R*1.5,3)}}
 requestAnimationFrame(frame);
 
-// ---------- quizzes ----------
-const PRE=[
-{q:"The power number is defined as",o:["W/(ρN³D⁵)", "W/(ρN²D³)", "W/(μN²D³)", "W/(ρND²)"],a:0,w:"Equation (1), with N in rev/s and D the impeller diameter."},
-{q:"The impeller Reynolds number uses",o:["the tank diameter and tip speed", "the impeller diameter D and velocity ND", "the liquid height and ND", "the baffle width"],a:1,w:"Re = ρND²/μ."},
-{q:"Two tanks are geometrically similar when",o:["they hold the same volume", "they run at the same speed", "every length ratio such as D/Dₜ and H/Dₜ is the same", "they use the same liquid"],a:2,w:"Geometric similarity is the one criterion that can always be kept."},
-{q:"Scaling up at constant W/V in turbulent flow, the speed in the large tank is",o:["N<sub>B</sub> = N<sub>A</sub>(D<sub>A</sub>/D<sub>B</sub>)", "N<sub>B</sub> = N<sub>A</sub>(D<sub>A</sub>/D<sub>B</sub>)²", "N<sub>B</sub> = N<sub>A</sub>", "N<sub>B</sub> = N<sub>A</sub>(D<sub>A</sub>/D<sub>B</sub>)<sup>2/3</sup>"],a:3,w:"W/V ∝ N³D² when Np is constant."},
-{q:"Keeping the tip speed πND constant on scale-up is chosen for",o:["shear-sensitive products, to keep the maximum shear the same", "the shortest mixing time", "dynamic similarity", "the lowest capital cost"],a:0,w:"See the scale-up table."},
-{q:"In turbulent flow in a baffled tank, the power number",o:["is proportional to 1/Re", "is constant", "is proportional to Re", "is zero"],a:1,w:"So W ∝ ρN³D⁵."},
-{q:"In the turbulent regime the mixing time θ<sub>95</sub>",o:["is independent of N", "rises with N", "varies as 1/N, since Nθ<sub>95</sub> is constant", "depends only on the liquid density"],a:2,w:"Equation (3)."},
-{q:"The bearing friction torque Γ<sub>dry</sub> is measured so that",o:["the tank can be filled", "the speed can be calibrated", "the baffles can be removed", "it can be subtracted from the measured torque before calculating W"],a:3,w:"W = 2πN(Γ − Γ<sub>dry</sub>), equation (2)."}];
-const POST=[
-{q:"Tank A runs at N<sub>A</sub> = 400 rpm with D<sub>B</sub>/D<sub>A</sub> = 2.25. For constant W/V, N<sub>B</sub> is about",o:["178 rpm", "233 rpm", "79 rpm", "400 rpm"],a:1,w:"400 × 2.25<sup>−2/3</sup> = 400 × 0.582 ≈ 233 rpm."},
-{q:"For constant Re, N<sub>B</sub> is about",o:["178 rpm", "233 rpm", "79 rpm", "900 rpm"],a:2,w:"400/2.25² = 79 rpm."},
-{q:"Keeping N constant (400 rpm) in Tank B raises W/V by a factor of about",o:["2.25", "11.4", "1", "5.1"],a:3,w:"W/V ∝ N³D², so (2.25)² ≈ 5.1."},
-{q:"You scaled up at constant W/V. Compared with Tank A, the mixing time in Tank B is",o:["longer", "shorter", "the same", "zero"],a:0,w:"Nθ is constant and N falls, so θ rises as D<sup>2/3</sup>."},
-{q:"At 300 rpm with torque 0.110 N·m and Γ<sub>dry</sub> = 0.008 N·m, the power is about",o:["3.5 W", "3.2 W", "32 W", "0.32 W"],a:1,w:"W = 2π × 5 × 0.102 ≈ 3.2 W."},
-{q:"Some scale-up rules could not be run in Tank B because",o:["they need a smaller impeller", "they break geometric similarity", "they need a speed above the drive's 350 rpm limit", "they need a different liquid"],a:2,w:"Constant N at 400 rpm is above the 350 rpm limit of the Tank B drive."}];
-function quiz(el,items,key){let ans={};try{ans=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
- el.innerHTML=items.map((it,i)=>`<div class="q" id="${key}-${i}"><p>${i+1}. ${it.q}</p>${it.o?it.o.map((o,j)=>`<label><input type="radio" name="${key}-${i}" value="${j}" ${ans[i]==j?'checked':''}><span>${o}</span></label>`).join(''):`<div class="row" style="max-width:320px"><input type="number" step="any" id="${key}-n${i}" value="${ans[i]??''}" aria-label="Answer"><span style="flex:0 0 auto">${it.u}</span></div>`}<div class="fb"></div></div>`).join('')+`<div class="row" style="margin-top:16px;align-items:center"><button type="button" id="${key}-chk" style="flex:0 0 auto">Check answers</button><button type="button" class="alt" id="${key}-rst" style="flex:0 0 auto">Start again</button><span class="score" id="${key}-sc" style="flex:1 1 auto"></span></div>`;
- el.oninput=()=>{const a={};items.forEach((it,i)=>{if(it.o){const r=el.querySelector(`input[name="${key}-${i}"]:checked`);if(r)a[i]=+r.value}else{const v=el.querySelector(`#${key}-n${i}`).value;if(v!=='')a[i]=+v}});try{localStorage.setItem(key,JSON.stringify(a))}catch(e){}};
- $('#'+key+'-chk').onclick=()=>{let sc=0;items.forEach((it,i)=>{const q=$('#'+key+'-'+i);let ok=false,giv=null;if(it.o){const r=el.querySelector(`input[name="${key}-${i}"]:checked`);ok=r&&+r.value===it.a}else{const v=el.querySelector(`#${key}-n${i}`).value;ok=v!==''&&Math.abs(+v-it.num)<=it.tol*it.num}if(ok)sc++;q.classList.add('done');q.classList.toggle('right',ok);q.classList.toggle('wrong',!ok);q.querySelector('.fb').innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${it.w}`});$('#'+key+'-sc').textContent=`${sc} / ${items.length} (${Math.round(100*sc/items.length)} %)`;if(window.CHE)CHE.score('u4a',key==='u4apre'?'pre':'post',sc,items.length)};
- $('#'+key+'-rst').onclick=()=>{try{localStorage.removeItem(key)}catch(e){}quiz(el,items,key)}}
-quiz($('#qpre'),PRE,'u4apre');quiz($('#qpost'),POST,'u4apost');
+// ---------- quizzes: quiz.js and the shared engine in che2003.js ----------
 
 route();
 }

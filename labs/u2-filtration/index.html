@@ -110,6 +110,7 @@ textarea{width:100%;min-height:120px;font:13px "IBM Plex Mono",monospace;backgro
 </style>
 <script src="../../config.js"></script>
 <script src="../../assets/che2003.js" data-lab="u2b"></script>
+<script src="quiz.js"></script>
 </head>
 <body>
 <header class="band">
@@ -706,37 +707,7 @@ $('#parForm').addEventListener('submit',e=>{e.preventDefault();
 /* =========================================================
    QUIZZES
    ========================================================= */
-const PRE=[
- ["Permeate flux is",["volume filtered per unit membrane area per unit time", "mass of cake per unit area", "pressure per unit area", "total volume filtered"],0,"J = (1/A) dV/dt, usually in L m⁻² h⁻¹ (LMH)."],
- ["In the resistances-in-series model, raising the permeate viscosity μ at fixed ΔP makes the flux",["rise", "fall", "stay the same", "oscillate"],1,"J = ΔP/(μ(R<sub>m</sub> + R<sub>c</sub>)), equation (1)."],
- ["The membrane resistance R<sub>m</sub> is found from",["the turbidity of the permeate", "the retentate volume", "the clean-water flux: R<sub>m</sub> = ΔP/(μJ<sub>w</sub>)", "the slope of t/V against V"],2,"With clean water there is no cake, so equation (2) applies."],
- ["In a constant-pressure dead-end run, a plot of t/V against V gives",["R<sub>m</sub> from the slope and α from the intercept", "the flux directly", "the rejection", "α from the slope and R<sub>m</sub> from the intercept"],3,"Equation (3): slope μαc/(2A²ΔP), intercept μR<sub>m</sub>/(AΔP)."],
- ["A compressible cake is one whose specific resistance α",["rises with pressure", "is independent of pressure", "falls with pressure", "is zero"],0,"α = α<sub>0</sub>ΔP<sup>s</sup> with s &gt; 0."],
- ["In crossflow filtration the flux levels off because",["the membrane pores open up", "the feed sweeps the surface and stops the cake growing", "the pressure falls to zero", "the feed is diluted"],1,"Shear removes deposit, so a steady cake thickness is reached."],
- ["Concentration factor is defined as",["V<sub>permeate</sub>/V<sub>feed</sub>", "1 − c<sub>p</sub>/c<sub>f</sub>", "V<sub>feed</sub>/V<sub>retentate</sub>", "V<sub>retentate</sub>/V<sub>feed</sub>"],2,"Equation (4). V<sub>permeate</sub>/V<sub>feed</sub> is the recovery."],
- ["The effective area of the dead-end cell is",["50 cm²", "47 cm²", "500 cm²", "17.3 cm²"],3,"A 47 mm disc gives 17.3 cm² effective area; the crossflow cassette is 50 cm²."]];
-const POST=[
- ["Clean water at 1.0 bar gives 600 LMH at 25 °C (μ = 0.89 mPa·s). R<sub>m</sub> is about",["6.7 × 10⁸ m⁻¹", "6.7 × 10¹¹ m⁻¹", "1.7 × 10¹¹ m⁻¹", "6.7 × 10¹⁴ m⁻¹"],1,"J = 600/3.6 × 10⁻⁶ = 1.67 × 10⁻⁴ m/s; R<sub>m</sub> = 10⁵ / (0.00089 × 1.67 × 10⁻⁴) ≈ 6.7 × 10¹¹ m⁻¹."],
- ["At the same pressure and feed, your crossflow flux stays well above your dead-end flux after a few minutes because",["crossflow uses a larger pore size", "dead-end runs are at a lower temperature", "the crossflow shear limits the cake thickness", "crossflow has no membrane resistance"],2,"In dead-end mode the cake grows with every litre filtered."],
- ["Your α at 2 bar is 1.37 times α at 1 bar. The compressibility s is about",["1.37", "0.137", "2.0", "0.45"],3,"s = ln(1.37)/ln(2) ≈ 0.45."],
- ["In crossflow at high TMP the flux stops rising with pressure. This is",["the limiting flux, set by back-transport of solids from the membrane", "a sign the membrane has burst", "caused by the pump stopping", "the clean-water flux"],0,"Above the limiting flux extra pressure only builds more deposit."],
- ["2.0 L of feed gives 1.5 L of permeate. The recovery and concentration factor are",["25 % and 1.33", "75 % and 4.0", "75 % and 1.33", "50 % and 2.0"],1,"Recovery = 1.5/2.0; retentate = 0.5 L, so CF = 2.0/0.5 = 4.0."],
- ["Feed turbidity 120 NTU, permeate 3 NTU. The rejection is",["2.5 %", "40 %", "97.5 %", "100 %"],2,"Rejection = 1 − 3/120 = 0.975."]];
-function quiz(el,key,title,Qs){
- const st=store.quiz[key]||{};
- el.innerHTML=`<h3 style="margin-top:0">${title}</h3><form><ol>${Qs.map((q,i)=>`<li><div>${q[0]}</div><fieldset><legend class="note" hidden>Question ${i+1}</legend>${q[1].map((o,j)=>`<label><input type="radio" name="${key}${i}" value="${j}" ${st.a&&st.a[i]===j?'checked':''}> <span>${o}</span></label>`).join('')}</fieldset><div class="why" hidden>${q[3]}</div></li>`).join('')}</ol>
- <div class="btns"><button class="pri" type="submit">Check answers</button><button type="button" data-r>Clear</button></div><p class="score" aria-live="polite"></p></form>`;
- const f=el.querySelector('form');
- function mark(fresh){const a=Qs.map((q,i)=>{const c=f.querySelector(`input[name="${key}${i}"]:checked`);return c?+c.value:null});let sc=0;
-  Qs.forEach((q,i)=>{const li=f.querySelectorAll('li')[i];li.querySelectorAll('label').forEach((l,j)=>{l.className=j===q[2]?'ok':a[i]===j?'bad':''});li.querySelector('.why').hidden=false;if(a[i]===q[2])sc++});
-  f.querySelector('.score').textContent=`${sc} of ${Qs.length} correct (${Math.round(100*sc/Qs.length)} %)`;store.quiz[key]={a,done:true};save();if(fresh&&window.CHE)CHE.score('u2b',key,sc,Qs.length)}
- f.addEventListener('submit',e=>{e.preventDefault();mark(true)});
- f.addEventListener('change',()=>{if(store.quiz[key]&&store.quiz[key].done)return;store.quiz[key]={a:Qs.map((q,i)=>{const c=f.querySelector(`input[name="${key}${i}"]:checked`);return c?+c.value:null})};save()});
- f.querySelector('[data-r]').addEventListener('click',()=>{store.quiz[key]={};save();quiz(el,key,title,Qs)});
- if(st.done)mark();
-}
-quiz($('#q-pre'),'pre','Pre-lab quiz',PRE);
-quiz($('#q-post'),'post','Post-lab quiz',POST);
+/* Quizzes: quiz.js and the shared engine in che2003.js. */
 
 /* ---------- routing ---------- */
 const ROUTES=['quizzes','filtration','notes'];

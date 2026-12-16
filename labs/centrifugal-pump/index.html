@@ -94,6 +94,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="../../config.js"></script>
 <script src="../../assets/che2003.js" data-lab="u3p"></script>
+<script src="quiz.js"></script>
 </head>
 <body>
 <header class="band">
@@ -191,8 +192,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 
 <!-- PRE-LAB -->
 <section id="v-prelab" class="view band"><div class="wrap grid2">
- <div><h2>Pre-lab quiz</h2><p class="mute">Answer before you run the rig. Each question locks after one try and shows the reasoning. Take g = 9.784 N/kg and ρ = 997 kg/m³ unless told otherwise.</p><div id="q-pre"></div></div>
- <div class="card soft" style="border:0"><p class="mute" style="margin:0">Your score</p><p class="score" id="s-pre">0 / 0</p><p class="note" id="d-pre"></p><button id="r-pre">Reset quiz</button></div>
+ <div><h2>Pre-lab quiz</h2><p class="mute">Answer before you run the rig. Submit the whole quiz to see your score. Take g = 9.784 N/kg and ρ = 997 kg/m³ unless told otherwise.</p><div id="q-pre"></div></div>
 </div></section>
 
 <!-- RIG -->
@@ -384,7 +384,6 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 <!-- POST-LAB -->
 <section id="v-postlab" class="view band"><div class="wrap grid2">
  <div><h2>Post-lab quiz</h2><p class="mute">Take this after your analysis. It asks you to interpret what the rig showed.</p><div id="q-post"></div></div>
- <div class="card soft" style="border:0"><p class="mute" style="margin:0">Your score</p><p class="score" id="s-post">0 / 0</p><p class="note" id="d-post"></p><button id="r-post">Reset quiz</button></div>
 </div></section>
 </main>
 
@@ -616,35 +615,8 @@ $('chk').addEventListener('click',()=>{const k=+$('crun').value,r=S.rows[k];if(!
   const e=t==0?Math.abs(v):Math.abs(v-t)/Math.abs(t);return `<p style="margin:4px 0">${n}: ${(t==0?e<1e-3:e<=tol)?'<span class="ok">correct</span>':`<span class="bad">off by ${t==0?fx(v,3):fx(e*100,1)+' %'}</span>`}</p>`}).join('')});
 
 // ---------- quizzes ----------
-const QZ={pre:[
- ['The pump speed is raised from 60 rps to 80 rps. By the affinity laws, the flow at a corresponding point is multiplied by:',['1.33','1.78','2.37','0.75'],0,'Q ∝ N, so Q₂/Q₁ = 80/60 = 1.33.'],
- ['For the same change, 60 to 80 rps, the head at a corresponding point is multiplied by:',['1.33','1.78','2.37','1.15'],1,'H ∝ N², so (80/60)² = 1.78.'],
- ['And the shaft power at a corresponding point is multiplied by:',['1.33','1.78','2.37','3.16'],2,'W ∝ N³, so (80/60)³ = 2.37.'],
- ['With the bench regulating valve fully closed, a running centrifugal pump gives:',['Zero head and maximum flow','Maximum (shut-off) head, zero flow and its lowest power draw','Zero head and zero power','A pressure that rises until the pipe bursts'],1,'At shut-off the impeller still churns the liquid, so it holds its highest head with no flow. Power is lowest but not zero. It should not run like this for long, as the trapped water heats up.'],
- ['Why must 0.076 bar be added to the measured pressure rise?',['To convert gauge to absolute pressure','The delivery gauge sits 0.780 m above the pump centre-line, and ρg × 0.78 m ≈ 0.076 bar','To allow for friction in the rotameter','To correct for the temperature of the water'],1,'The gauge reads lower than the pressure at the pump outlet by the hydrostatic head of the 0.78 m water column: 997 × 9.784 × 0.78 ≈ 7.6 kPa = 0.076 bar.'],
- ['P₁ = −0.10 bar and P₂ = 20 psi (1.379 bar). After the 0.076 bar correction, the manometric head is about:',['14.1 m','15.9 m','13.2 m','21.4 m'],1,'ΔP = 1.379 + 0.076 − (−0.10) = 1.555 bar. Hₘ = 155 500 / (997 × 9.784) ≈ 15.9 m. Note the minus sign on a suction gauge reading below atmospheric.'],
- ['ΔP = 1.5 bar and Q = 0.8 L/s. The hydraulic power is:',['1.2 W','12 W','120 W','1 200 W'],2,'Wₕ = ΔP · Q = 1.5 × 10⁵ Pa × 0.8 × 10⁻³ m³/s = 120 W.'],
- ['The wattmeter reads 300 W and Wₕ = 100 W. With η_em = 0.85, the overall pump efficiency is:',['28 %','33 %','39 %','85 %'],2,'W_SH = 0.85 × 300 = 255 W, so ηₒ = 100 / 255 = 0.39.'],
- ['After you open the regulating valve further, the speed display drops below the test speed. Why, and what do you do?',['The display is faulty; ignore it','The motor slows (slips) under the higher load; trim the speed control back to the test speed before reading','The pump is cavitating; close the valve','Speed does not matter for this test'],1,'An induction motor slows as its load rises. The characteristics are for constant speed, so restore the speed after every valve change.'],
- ['Cavitation in a centrifugal pump happens when:',['The delivery pressure is too high','The pressure at the impeller eye falls to the vapour pressure of the liquid','The flow rate is zero','The motor is overloaded'],1,'Vapour bubbles form where the pressure is lowest, at the impeller eye, then collapse violently further on. That is why NPSH available must exceed NPSH required.']],
-post:[
- ['At constant speed, as the flow rate rises, the manometric head:',['Rises steadily','Falls, slowly at first and then more steeply','Stays constant','Falls to zero at once'],1,'A centrifugal pump curve is nearly flat near shut-off and falls more steeply at high flow, roughly H = a + bQ − cQ².'],
- ['Over the range you tested, hydraulic power Wₕ against Q:',['Is zero at shut-off and rises, levelling off at the highest flows','Is highest at shut-off','Is constant','Falls steadily'],0,'Wₕ = ρgHₘQ is zero at Q = 0 and rises, but as Hₘ falls the curve flattens and would turn down near the maximum flow.'],
- ['Your peak overall efficiency is probably about 35 to 40 %. The main reason it is this low is:',['The wattmeter is wrong','Small pumps have large relative losses: leakage past the impeller, disc friction and hydraulic losses, and η_em is only an assumed value','Water is compressible','The flow is laminar'],1,'Small bench pumps are seldom above 40 to 50 % efficient. Using an assumed η_em = 0.85 also hides how the motor efficiency changes with load.'],
- ['When you scale the best efficiency point from the lowest to the highest speed with the affinity laws, the efficiency your data give there is close to, but not exactly, the low-speed maximum. Why?',['The affinity laws are only exact for perfect similarity; Reynolds-number effects, fixed mechanical losses and reading error shift the efficiency slightly','The affinity laws do not apply to centrifugal pumps','Speed was not changed','Efficiency is always the same at every flow'],0,'The laws assume dynamic similarity. In a real pump, friction and leakage do not scale exactly with N, so efficiency usually rises a little with speed.'],
- ['For a geometrically similar pump with a 1.15D impeller at the same speed, the flow and head at corresponding points change by:',['Q × 1.15, H × 1.15','Q × 1.52, H × 1.32','Q × 1.32, H × 1.52','Q × 2.01, H × 1.75'],1,'Q ∝ D³ = 1.15³ = 1.52 and H ∝ D² = 1.15² = 1.32. (For a trimmed impeller in the same casing, Q ∝ D is often used instead.)'],
- ['As Q increases at a fixed speed, the NPSH available at the pump inlet:',['Increases','Decreases, because the suction pressure falls with rising velocity and losses','Stays the same','Becomes negative at once'],1,'P₁ falls roughly with Q², and the gain in velocity head is smaller than the pressure fall, so NPSHₐ drops while NPSH required rises. Cavitation risk is greatest at high flow.'],
- ['Which of your three flow measurements is the least precise?',['Timed volume in the measuring tank','Rotameter','V-notch scale on the weir channel','They are all equally precise'],2,'The V-notch scale is a crude indication: Q ∝ h^2.5, the scale is coarse and the level lags and ripples. The timed volume is the reference.'],
- ['Why does the procedure put 60 to 70 % of the readings in the first half of the Δp range?',['Because the pump is unstable at high flow','Near shut-off the head changes little with flow, so the first half of Δp covers most of the flow range; this spreads the readings more evenly in Q','To save time','The rotameter only reads at low flow'],1,'The H-Q curve is flat at low flow, so equal steps in pressure would bunch the points at high flow and leave a gap at low flow.'],
- ['To reduce the error in the timed flow rate, you should:',['Collect a larger volume and repeat the timing','Use the smallest volume possible','Time with the ball valve open','Read the sight glass from above'],0,'Reaction-time error is a fixed fraction of a second, so a longer collection time and a repeat timing make it relatively smaller.']]};
-function renderQuiz(w){const box=$('q-'+w),A=S.quiz[w];
- box.innerHTML=QZ[w].map((q,i)=>{const a=A[i];return `<div class="q"><h3>${i+1}. ${q[0]}</h3><ol>${q[1].map((o,j)=>`<li><button data-q="${i}" data-o="${j}" ${a!=null?'disabled':''} class="${a!=null&&j==q[2]?'right':''} ${a==j&&j!=q[2]?'wrong':''}">${o}</button></li>`).join('')}</ol>${a!=null?`<p class="why"><b class="${a==q[2]?'ok':'bad'}">${a==q[2]?'Correct.':'Not quite.'}</b> ${q[3]}</p>`:''}</div>`}).join('');
- const done=Object.keys(A).length,sc=QZ[w].filter((q,i)=>A[i]==q[2]).length;
- $('s-'+w).textContent=sc+' / '+done+(done?' ('+Math.round(100*sc/done)+' %)':'');$('d-'+w).textContent=done<QZ[w].length?(QZ[w].length-done)+' of '+QZ[w].length+' questions left.':'Finished: '+Math.round(sc/QZ[w].length*100)+' %.'}
-['pre','post'].forEach(w=>{$('q-'+w).addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b||b.disabled)return;S.quiz[w][b.dataset.q]=+b.dataset.o;save();renderQuiz(w);const A=S.quiz[w];if(window.CHE&&Object.keys(A).length==QZ[w].length)CHE.score(LAB,w,QZ[w].filter((q,i)=>A[i]==q[2]).length,QZ[w].length)});
- $('r-'+w).addEventListener('click',()=>{S.quiz[w]={};save();renderQuiz(w)})});
-/* time-up hook for the quiz timer: unanswered questions count as wrong */
-window.CHE_FINISH=w=>{QZ[w].forEach((q,i)=>{if(S.quiz[w][i]==null)S.quiz[w][i]=-1});save();renderQuiz(w);if(window.CHE)CHE.score('u3p',w,QZ[w].filter((q,i)=>S.quiz[w][i]==q[2]).length,QZ[w].length)};
+/* Quizzes: quiz.js and the shared engine in che2003.js. */
+function renderQuiz(){}
 
 // ---------- routing ----------
 const VIEWS=['prelab','rig','analysis','postlab'];

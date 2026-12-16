@@ -98,6 +98,7 @@ footer{color:var(--mute);font-size:14px}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="../../config.js"></script>
 <script src="../../assets/che2003.js" data-lab="u1b"></script>
+<script src="quiz.js"></script>
 </head>
 <body>
 <header><div class="band"><div class="wrap">
@@ -482,33 +483,8 @@ $('#x-b').onclick=()=>{const ty=+$('#x-ty').value||0,K=+$('#x-K').value,n=+$('#x
  o.className='msg '+(okT&&okK&&okN?'good':'bad');
  o.textContent=okT&&okK&&okN?'All three parameters are within tolerance. Well done.':`Yield stress ${okT?'ok':'off'}, K ${okK?'ok':'off'}, n ${okN?'ok':'off'}. Check your shear-rate conversion and fitting range.`};
 
-/* ================= QUIZZES ================= */
-const QZ={pre:[
- ["A ball falls at terminal velocity when",["its weight equals buoyancy plus drag", "drag is zero", "buoyancy equals its weight", "it reaches the bottom of the tube"],0,"At terminal velocity there is no net force: weight = buoyancy + drag (equation 1)."],
- ["Stokes' law gives the viscosity as",["μ = 18u<sub>t</sub>/(d²gρ<sub>p</sub>)", "μ = d²g(ρ<sub>p</sub> − ρ)/(18u<sub>t</sub>)", "μ = d g ρ uₜ/18", "μ = ρvd"],1,"Substituting F<sub>D</sub> = 3πμdv into the force balance gives equation (2)."],
- ["Stokes' law is valid only when the particle Reynolds number is",["between 1 and 1000", "above 2000", "below about 0.5", "exactly 1"],2,"Stokes' law assumes creeping flow (equation 3). At higher Re<sub>p</sub> inertia adds drag."],
- ["If Re<sub>p</sub> is too large, the viscosity calculated from Stokes' law is",["too low, so use a bigger ball", "unaffected", "negative", "too high, so use a smaller or lighter ball"],3,"Extra inertial drag slows the ball, and equation (2) interprets the slower fall as a higher viscosity."],
- ["The Faxén wall correction is needed because",["the tube walls slow the ball, so the raw viscosity is too high", "the walls speed the ball up", "the walls change the liquid density", "the ball rotates"],0,"Equation (4) multiplies μ<sub>Stokes</sub> by a factor below 1, larger for larger d/D."],
- ["Fall times should be between 5 and 60 s because",["Stokes' law fails above 5 s", "short times give a large timing error, and very long ones waste time", "the bath cannot hold temperature for 60 s", "the ball dissolves"],1,"A ±0.1 s reaction error is 2 % of 5 s but only 0.2 % of 50 s."],
- ["The ball must already be at terminal velocity when it passes mark A because",["Stokes' law only applies to accelerating balls", "the stopwatch starts automatically", "uₜ = L/t assumes a constant speed between the marks", "the wall correction needs it"],2,"If the ball is still accelerating, the measured mean speed is too low and μ too high."],
- ["According to equation (5), a plot that should give a straight line is",["μ against T in °C", "μ against 1/T in °C", "ln μ against T", "ln μ against 1/T, with T in kelvin"],3,"μ = μ<sub>0</sub> exp(E<sub>a</sub>/RT), so ln μ = ln μ<sub>0</sub> + (E<sub>a</sub>/R)(1/T)."]],
-post:[
- ["A 3.175 mm steel ball (7850 kg/m³) falls 200 mm in 7.80 s through a liquid of 1260 kg/m³. Ignoring the wall, μ is about",["0.71 Pa·s", "1.41 Pa·s", "2.82 Pa·s", "0.141 Pa·s"],1,"uₜ = 0.200/7.80 = 0.0256 m/s; μ = (0.003175)² × 9.81 × 6590 / (18 × 0.0256) ≈ 1.41 Pa·s."],
- ["For the same run, Re<sub>p</sub> is about",["7, so Stokes' law fails", "700", "0.07, so Stokes' law holds", "0.0007"],2,"Re<sub>p</sub> = 1260 × 0.0256 × 0.003175 / 1.41 ≈ 0.073."],
- ["Stokes' law gives 1.00 Pa·s with d/D = 0.10. After the Faxén correction the viscosity is about",["1.26 Pa·s", "1.00 Pa·s", "0.90 Pa·s", "0.79 Pa·s"],3,"Factor = 1 − 0.2104 + 0.00209 − 0.0000095 ≈ 0.792."],
- ["Your ln μ against 1/T plot has a slope of 6000 K. The activation energy for viscous flow is about",["50 kJ/mol", "6.0 kJ/mol", "722 J/mol", "0.72 kJ/mol"],0,"E<sub>a</sub> = slope × R = 6000 × 8.314 ≈ 49.9 kJ/mol."],
- ["Your repeat drops at one condition differ by ±0.3 s on a 6 s fall time. The uncertainty this gives in μ is about",["±0.5 %", "±5 %", "±50 %", "±0.05 %"],1,"μ ∝ t (uₜ = L/t), so a 5 % spread in t gives about 5 % in μ."],
- ["As the glycerol content of the mixture rises, the viscosity",["falls steeply", "stays about constant", "rises very steeply", "rises in proportion to mass fraction"],2,"Glycerol is about 1400 times more viscous than water at 20 °C, and mixture viscosity rises steeply with glycerol content."]]};
-function quiz(k){const qs=QZ[k],ans=st.quiz[k],g=st.graded[k];let sc=0;
- const h=qs.map((q,i)=>{const ord=order(k,i,q[1].length),a=ans[i];if(g&&a===q[2])sc++;
-  return `<div class="q ${g?'graded':''}"><p>${i+1}. ${q[0]}</p>${ord.map(j=>`<label><input type="radio" name="${k}${i}" value="${j}" ${a===j?'checked':''} ${g?'disabled':''}><span>${q[1][j]}${g&&j===q[2]?' <span class="right">correct answer</span>':''}${g&&a===j&&j!==q[2]?' <span class="wrong">your answer</span>':''}</span></label>`).join('')}<div class="why">${q[3]}</div></div>`}).join('');
- $('#q-'+k).innerHTML=h+`<div class="row" style="margin-top:16px">${g?`<div><div class="score">${sc} / ${qs.length} (${Math.round(100*sc/qs.length)} %)</div><div class="note">${esc(g)}</div></div><button id="${k}-cp">Copy result</button><button id="${k}-re">Try again</button>`:`<button class="go" id="${k}-go">Submit answers</button><span class="note" id="${k}-n"></span>`}</div>`;
- if(g){$('#'+k+'-re').onclick=()=>{st.quiz[k]={};delete st.graded[k];save();quiz(k)};
-  $('#'+k+'-cp').onclick=e=>{const t=`CHE2003 Exercise 1.2 ${k==='pre'?'pre-lab':'post-lab'} quiz. Student ID: ${st.id||'guest'}. Score ${sc}/${qs.length} (${Math.round(100*sc/qs.length)} %). ${g}`;navigator.clipboard?.writeText(t).then(()=>e.target.textContent='Copied',()=>showOvl(t))??showOvl(t)}}
- else{$('#q-'+k).onchange=e=>{const m=e.target.name?.match(/(\d+)$/);if(m){st.quiz[k][m[1]]=+e.target.value;save()}};
-  $('#'+k+'-go').onclick=()=>{const miss=qs.length-Object.keys(st.quiz[k]).length;if(miss&&!window.CHE_FORCE){$('#'+k+'-n').textContent=`${miss} unanswered.`;return}
-   const d=new Date();st.graded[k]=`Submitted ${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`;save();quiz(k);$('#q-'+k).scrollIntoView();if(window.CHE)CHE.score('u1b',k,qs.filter((q,i)=>st.quiz[k][i]===q[2]).length,qs.length)}}}
-function order(k,i,n){const r=mul(hash((st.id||'guest')+k+i)),a=[...Array(n).keys()];for(let j=n-1;j>0;j--){const s=Math.floor(r()*(j+1));[a[j],a[s]]=[a[s],a[j]]}return a}
+/* Quizzes: quiz.js and the shared engine in che2003.js. */
+function quiz(){}
 
 /* ================= ROUTING + BOOT ================= */
 let view='visc';
