@@ -268,7 +268,7 @@ ol,ul{padding-left:1.3em;margin:0 0 12px}li{margin-bottom:6px;max-width:70ch}
 <li><span class="tag">Heater</span>2 kW, adjustable. The lab sheet does not give the rating.</li>
 <li><span class="tag">Heat</span>Boiler and water hold about 23 kJ/K; lagging loses about 4 W/K to a 26 to 30 °C room.</li>
 <li><span class="tag">Gauge</span>0 to 25 bar dial with a hidden zero error up to ±0.05 bar and small needle flutter.</li>
-<li><span class="tag">Thermometer</span>Hidden calibration error up to ±0.5 °C and a 40 s lag in the pocket, so readings run low while heating and high while cooling. UTech classes (2024 to 2026) read up to 9 °C apart (typically 0 to 2 °C above 8 bar g) at the same pressure going up and coming down; the mean stayed within about 1 to 2.5 % of the steam tables.</li>
+<li><span class="tag">Thermometer</span>Hidden calibration error up to ±0.5 °C, a 25 s lag in the pocket (readings run low while heating and high while cooling, about 2 °C apart) and heat loss along the pocket that reads about 2 to 3 °C low above 8 bar g. Fitted to UTech classes (2024 to 2026), whose heating and cooling readings were 0 to 2 °C apart above 6 bar g, up to 9 °C apart at low pressure, and sat 2 to 4 °C below the steam tables at the same pressure going up and coming down; the mean stayed within about 1 to 2.5 % of the steam tables.</li>
 <li><span class="tag">Air</span>Air left in the boiler adds its partial pressure. Steaming through the open cock removes it over about a minute.</li>
 <li><span class="tag">Water</span>The level does not fall during the run.</li>
 </ul></div>
@@ -316,12 +316,12 @@ function step(dt){
  const ps=psat(S.T),Tk=S.T+273.15;
  if(S.cock&&ps<D.patm&&mdot==0)S.A=Math.max(0,(D.patm-ps)/Tk);
  else if(mdot>0)S.A*=Math.exp(-dt*mdot/0.018);
- S.Tm+=(S.T-S.Tm)*(1-Math.exp(-dt/40));
+ S.Tm+=(S.T-S.Tm)*(1-Math.exp(-dt/25));
  S.t+=dt;
 }
 const gaugeTrue=()=>Math.max(-0.15,(P()-D.patm)/100+D.goff);
 const gaugeNow=()=>Math.max(0,gaugeTrue()+S.noiseP);
-const thermo=()=>Math.round((S.Tm+D.toff+S.noiseT)*2)/2;
+const thermo=()=>Math.round((S.Tm-0.015*(S.Tm-D.troom)+D.toff+S.noiseT)*2)/2; /* pocket stem loss reads low */
 const baroRaw=()=>D.patm/MM/(1-BC*D.troom);
 
 // gauge face 0-25 bar
