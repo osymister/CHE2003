@@ -63,12 +63,12 @@ CHE.mountQuiz({
 "q": "A manometer difference of 250 mm of water is a pressure difference of about:",
 "o": [
 "0.25 kPa",
-"2.45 kPa",
+"2.44 kPa",
 "24.5 kPa",
 "250 Pa"
 ],
 "a": 1,
-"w": "Δp = ρgΔh = 997 × 9.81 × 0.25 ≈ 2 450 Pa."
+"w": "Δp = ρgΔh = 997 × 9.784 × 0.25 ≈ 2 440 Pa."
 },
 {
 "q": "Why do you set h₁ to about 350 mm with the air valve at the highest flow?",
@@ -217,7 +217,7 @@ CHE.mountQuiz({
 "The orifice is blocked"
 ],
 "a": 1,
-"w": "Cd cannot exceed 1 physically. A low Δh reading or a long timing error inflates it."
+"w": "Cd cannot exceed 1 physically. A Δh read too low, or a weigh-tank time that is too short (stopping the watch early), inflates it."
 },
 {
 "q": "On the graph of Q against √Δh through the origin, the slope equals:",

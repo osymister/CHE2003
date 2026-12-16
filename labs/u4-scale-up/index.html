@@ -120,7 +120,7 @@ footer{border-top:1px solid var(--line)}
 <div class="rig">
 <div>
 <div class="bench">
-<canvas id="cv" aria-label="Animated cross-section of the stirred tank"></canvas>
+<canvas id="cv" role="img" aria-label="Animated cross-section of the stirred tank"></canvas>
 <div class="meters">
 <div class="meter">Tachometer<b id="mN">0</b>rpm</div>
 <div class="meter">Torque meter<b id="mT">0.000</b>N·m</div>
@@ -135,7 +135,7 @@ footer{border-top:1px solid var(--line)}
 <div id="baffrow"><label>Baffles</label><div class="seg" id="baffseg"><button type="button" data-b="1" aria-pressed="true">4 baffles fitted</button><button type="button" data-b="0" aria-pressed="false">Unbaffled</button></div></div>
 <div><label for="fl">Test fluid</label><select id="fl"></select></div>
 <div><label for="nr">Set speed (rpm)</label>
-<div class="row"><input type="range" id="nr" min="20" max="600" step="5" style="flex:3 1 160px"><input type="number" id="nn" min="20" max="600" step="1" style="flex:1 1 90px"></div>
+<div class="row"><input type="range" id="nr" min="20" max="600" step="5" style="flex:3 1 160px"><input type="number" id="nn" aria-label="Impeller speed in rpm" min="20" max="600" step="1" style="flex:1 1 90px"></div>
 <div class="note" id="maxn"></div></div>
 <div class="row">
 <button type="button" id="bRead">Record torque reading</button>
@@ -359,7 +359,7 @@ function worked(e){const g=geom(e.tank),f=FL[e.fl],N=e.Nm/60;const Re=f.rho*N*g.
 function renderLog(){const rows=S.log.filter(x=>x.lab===view);const rev=$('#rev').checked;
  if(!rows.length){$('#log').innerHTML='<div class="empty">No readings yet. Set the conditions above and record a torque reading or inject tracer.</div>';$('#anal').style.display='none';return}
  const kinds={tq:'Torque',dry:'Dry run',mix:'Tracer'};
- $('#log').innerHTML=`<table class="stack"><thead><tr><th>#</th><th>Type</th>${view==='scaleup'?'<th>Tank</th>':''}<th>Impeller</th>${view==='power'?'<th>Baffles</th>':''}<th>Fluid</th><th class="num">N (rpm)</th><th class="num">Torque (N·m)</th><th class="num">T (°C)</th>${rev?'<th class="num"><span class="w">Re</span></th><th class="num"><span class="w">Np</span></th><th class="num"><span class="w">P/V (W/m³)</span></th><th class="num"><span class="w">θ95 (s)</span></th>':''}<th></th></tr></thead><tbody>${rows.map(e=>{const w=rev?worked(e):null;return `<tr><td>${e.id}</td><td>${kinds[e.kind]}${e.air?' (air)':''}</td>${view==='scaleup'?`<td>${e.tank}</td>`:''}<td>${IMP[e.imp].s}</td>${view==='power'?`<td>${e.baff?'Yes':'No'}</td>`:''}<td>${FL[e.fl].n}</td><td class="num">${f3(e.Nm,1)}</td><td class="num">${e.kind==='mix'?'':f3(e.tq,4)}</td><td class="num">${f3(e.temp,1)}</td>${rev?`<td class="num">${e.kind==='dry'?'':sig(w.Re)}</td><td class="num">${w.Np!=null?sig(w.Np):''}</td><td class="num">${w.PV!=null?sig(w.PV):''}</td><td class="num">${e.kind==='mix'?(isNaN(w.th)?'not settled':sig(w.th)):''}</td>`:''}<td>${e.kind==='mix'?`<button type="button" class="alt sm" data-show="${e.id}">Show</button> <button type="button" class="alt sm" data-copy="${e.id}">Copy trace</button>`:''}</td></tr>`}).join('')}</tbody></table>`;
+ $('#log').innerHTML=`<table class="stack"><thead><tr><th>#</th><th>Type</th>${view==='scaleup'?'<th>Tank</th>':''}<th>Impeller</th>${view==='power'?'<th>Baffles</th>':''}<th>Fluid</th><th class="num">N (rpm)</th><th class="num">Torque (N·m)</th><th class="num">T (°C)</th>${rev?'<th class="num"><span class="w">Re</span></th><th class="num"><span class="w">Np</span></th><th class="num"><span class="w"><i>W</i>/<i>V</i> (W/m³)</span></th><th class="num"><span class="w">θ95 (s)</span></th>':''}<th></th></tr></thead><tbody>${rows.map(e=>{const w=rev?worked(e):null;return `<tr><td>${e.id}</td><td>${kinds[e.kind]}${e.air?' (air)':''}</td>${view==='scaleup'?`<td>${e.tank}</td>`:''}<td>${IMP[e.imp].s}</td>${view==='power'?`<td>${e.baff?'Yes':'No'}</td>`:''}<td>${FL[e.fl].n}</td><td class="num">${f3(e.Nm,1)}</td><td class="num">${e.kind==='mix'?'':f3(e.tq,4)}</td><td class="num">${f3(e.temp,1)}</td>${rev?`<td class="num">${e.kind==='dry'?'':sig(w.Re)}</td><td class="num">${w.Np!=null?sig(w.Np):''}</td><td class="num">${w.PV!=null?sig(w.PV):''}</td><td class="num">${e.kind==='mix'?(isNaN(w.th)?'not settled':sig(w.th)):''}</td>`:''}<td>${e.kind==='mix'?`<button type="button" class="alt sm" data-show="${e.id}">Show</button> <button type="button" class="alt sm" data-copy="${e.id}">Copy trace</button>`:''}</td></tr>`}).join('')}</tbody></table>`;
  const pts=rows.filter(e=>e.kind==='tq');$('#anal').style.display=rev&&pts.length?'block':'none';if(rev&&pts.length)drawNp(pts)}
 $('#rev').onchange=renderLog;
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('Copy was blocked by the browser')}}

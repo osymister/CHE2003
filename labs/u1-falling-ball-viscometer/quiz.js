@@ -24,14 +24,14 @@ CHE.mountQuiz({
 "μ = ρvd"
 ],
 "a": 1,
-"w": "Substituting F<sub>D</sub> = 3πμdv into the force balance gives equation (2)."
+"w": "Substituting F<sub>D</sub> = 3πμdu<sub>t</sub> into the force balance gives equation (2)."
 },
 {
 "q": "Stokes' law is valid only when the particle Reynolds number is",
 "o": [
 "between 1 and 1000",
 "above 2000",
-"below about 0.5",
+"below about 0.3",
 "exactly 1"
 ],
 "a": 2,

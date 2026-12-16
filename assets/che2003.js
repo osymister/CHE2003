@@ -415,7 +415,15 @@
   function toast(t) { let e = document.querySelector('.che-toast'); if (!e) { e = document.createElement('div'); e.className = 'che-toast'; e.setAttribute('role', 'status'); document.body.appendChild(e); }
     e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 6000); }
 
-  function modal(html) { const m = document.createElement('div'); m.className = 'che-modal'; m.innerHTML = `<div class="card" role="dialog" aria-modal="true">${html}</div>`; document.body.appendChild(m); return m; }
+  function modal(html) {
+    const m = document.createElement('div'); m.className = 'che-modal'; m.innerHTML = `<div class="card" role="dialog" aria-modal="true">${html}</div>`; document.body.appendChild(m);
+    /* keep keyboard focus inside the pop-up */
+    const foc = () => [...m.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(e => e.offsetParent !== null);
+    m.addEventListener('keydown', e => { if (e.key !== 'Tab') return; const f = foc(); if (!f.length) return; const a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
+    setTimeout(() => { if (!m.contains(document.activeElement)) { const f = foc(); (f.find(e => e.matches('input,select,textarea')) || f[0] || m.querySelector('.card')).focus?.(); } }, 0);
+    return m;
+  }
 
   function ensureStudent(force) {
     if (DB.student && !force && !needsClass()) return;
@@ -855,7 +863,7 @@
     if (typeof d === 'string') d = [{ title: 'Data', csv: d }];
     if (Array.isArray(d)) return d.filter(x => x && String(x.csv || '').trim());
     /* fallback: every table on the page except the symbols table */
-    const q = v => { v = String(v ?? '').replace(/\s+/g, ' ').trim(); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    const q = v => { v = String(v ?? '').replace(/\s+/g, ' ').trim(); if (/^[=+\-@]/.test(v) && !/^[+-]?\d+(\.\d+)?(e[+-]?\d+)?%?$/i.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     return [...document.querySelectorAll('main table, body > table, section table')].filter(t => !t.closest('.che-nom,#che-nom,.che-modal') && t.rows.length > 1)
       .map((t, i) => ({ title: 'Table ' + (i + 1), csv: [...t.rows].map(r => [...r.cells].map(c => q(c.querySelector('input') ? c.querySelector('input').value : c.textContent)).join(',')).join('\n') }));
   }

@@ -117,11 +117,11 @@ footer{color:var(--mute);font-size:14px}
  <h2>Measure how fluids resist flow, then explain why</h2>
  <p style="max-width:70ch">Take the pre-lab quiz, work through the three labs, copy your data into your report, then take the post-lab quiz. Your student ID seeds the instrument noise and the unknown sample, so your data set is your own and it is the same every time you return with the same ID.</p>
  <ol class="steps" style="max-width:760px">
-  <li><span><b>Pre-lab quiz.</b> Ten questions on Newton's law of viscosity, Stokes' law and rheological models.</span></li>
+  <li><span><b>Pre-lab quiz.</b> Eight questions on Newton's law of viscosity, Stokes' law and rheological models.</span></li>
   <li><span><b>Lab 1 Simulation.</b> Watch momentum diffuse between parallel plates. Test Newton's law and the generalized Newtonian (power-law) model.</span></li>
   <li><span><b>Lab 2 Viscometry.</b> Falling-ball viscometer with glycerol and water mixtures. Find viscosity against composition and temperature.</span></li>
   <li><span><b>Lab 3 Rheology.</b> Concentric-cylinder rheometer. Build flow curves for five fluids and identify an unknown.</span></li>
-  <li><span><b>Post-lab quiz.</b> Ten applied questions using the same calculations as your report.</span></li>
+  <li><span><b>Post-lab quiz.</b> Six applied questions using the same calculations as your report.</span></li>
  </ol>
  <div class="cols">
   <div><h3>Unit objectives covered</h3>
@@ -142,7 +142,7 @@ footer{color:var(--mute);font-size:14px}
 
 <!-- PRELAB -->
 <section id="v-prelab" class="band"><div class="wrap" style="max-width:820px">
- <h2>Pre-lab quiz</h2><p class="note">Questions on the lab manual. Answers are saved in this browser. Submit to see your score and an explanation for each answer.</p>
+ <h2>Pre-lab quiz</h2><p class="note">Eight questions on the lab manual. Submit the whole quiz to see your score.</p>
  <div id="q-pre"></div>
 </div></section>
 
@@ -163,7 +163,7 @@ footer{color:var(--mute);font-size:14px}
     <label class="f"><span>Gap B (mm)</span><input id="s-h" type="number" step="0.5" min="1" max="50" value="10"></label>
     <label class="f"><span>Top plate speed U (m/s)</span><input id="s-U" type="number" step="0.01" min="0" max="1" value="0.05"></label>
     <label class="f"><span>Pressure gradient −dp/dx (Pa/m)</span><input id="s-G" type="number" step="10" min="0" max="50000" value="0"></label>
-    <label class="f full"><span>Probe height y/B = <output id="s-yo">0.50</output></span><input id="s-y" type="range" min="0.05" max="0.95" step="0.05" value="0.5"></label>
+    <label class="f full"><span>Probe height y/B = <output id="s-yo">0.50</output></span><input id="s-y" aria-label="Probe height y/B" type="range" min="0.05" max="0.95" step="0.05" value="0.5"></label>
     <label class="f"><span>Playback</span><select id="s-sp"><option value="0.25">Slow</option><option value="1" selected>Normal</option><option value="4">Fast</option></select></label>
    </div>
    <div class="row" style="margin-top:12px"><button class="go" id="s-run">Start</button><button id="s-reset">Reset</button><button id="s-rec">Record reading</button></div>
@@ -211,7 +211,7 @@ footer{color:var(--mute);font-size:14px}
    <p class="msg" id="v-msg"></p>
    <h3>Check a result</h3>
    <p class="note">Enter the viscosity you calculated for the current fluid and bath temperature.</p>
-   <div class="row"><input id="v-chk" type="number" step="any" placeholder="μ in Pa·s" style="max-width:180px"><button id="v-chkb">Check</button></div>
+   <div class="row"><input id="v-chk" aria-label="Your viscosity in Pa·s" type="number" step="any" placeholder="μ in Pa·s" style="max-width:180px"><button id="v-chkb">Check</button></div>
    <p class="msg" id="v-chkm"></p>
   </div>
  </div>
@@ -224,7 +224,7 @@ footer{color:var(--mute);font-size:14px}
    <li>Measure viscosity for at least four glycerol concentrations at 25 °C, then for one concentration at four temperatures.</li>
    <li>For each condition: mean time, terminal velocity u<sub>t</sub> = 0.200 m / t, then Stokes' law μ = d²g(ρ<sub>p</sub> − ρ)/(18u<sub>t</sub>).</li>
    <li>Apply the Faxén wall correction: μ = μ<sub>Stokes</sub> · (1 − 2.104β + 2.09β³ − 0.95β⁵), with β = d/D and D = 40 mm.</li>
-   <li>Check the particle Reynolds number Re = ρvd/μ is below about 0.5. Discuss any runs where it is not.</li>
+   <li>Check the particle Reynolds number Re<sub>p</sub> = ρu<sub>t</sub>d/μ is below about 0.3. Discuss any runs where it is not.</li>
    <li>Plot μ against glycerol %, and ln μ against 1/T. Report an activation energy from the slope.</li>
    <li>Give uncertainty from your repeat timings and the ±0.1 °C temperature reading.</li>
   </ol>
@@ -254,7 +254,7 @@ footer{color:var(--mute);font-size:14px}
  <div class="row" style="margin-top:8px"><button data-copy="rheo">Copy data</button><button data-dl="rheo">Download CSV</button><button data-clr="rheo">Clear table</button></div>
  <h3>Identify the unknown sample</h3>
  <p class="note">Fit τ = τ<sub>y</sub> + Kγ̇ⁿ to your Unknown X data at 25 °C, then check your parameters.</p>
- <div class="row"><input id="x-ty" type="number" step="any" placeholder="τy (Pa)" style="max-width:140px"><input id="x-K" type="number" step="any" placeholder="K (Pa·sⁿ)" style="max-width:140px"><input id="x-n" type="number" step="any" placeholder="n" style="max-width:110px"><button id="x-b">Check</button></div>
+ <div class="row"><input id="x-ty" aria-label="Yield stress τy in Pa" type="number" step="any" placeholder="τy (Pa)" style="max-width:140px"><input id="x-K" aria-label="Consistency index K in Pa·sⁿ" type="number" step="any" placeholder="K (Pa·sⁿ)" style="max-width:140px"><input id="x-n" aria-label="Flow behaviour index n" type="number" step="any" placeholder="n" style="max-width:110px"><button id="x-b">Check</button></div>
  <p class="msg" id="x-m"></p>
  <details open><summary>Procedure and what goes in your report</summary>
   <ol>
@@ -271,13 +271,13 @@ footer{color:var(--mute);font-size:14px}
 
 <!-- POSTLAB -->
 <section id="v-postlab" class="band"><div class="wrap" style="max-width:820px">
- <h2>Post-lab quiz</h2><p class="note">Ten applied questions. Have a calculator ready. Use g = 9.81 m/s².</p>
+ <h2>Post-lab quiz</h2><p class="note">Six applied questions. Have a calculator ready. Use g = 9.81 m/s².</p>
  <div id="q-post"></div>
 </div></section>
 </main>
 
 <footer class="band"><div class="wrap">CHE2003 Unit 1 virtual lab, first version. Readings are simulated from physical models with instrument noise; see the assumptions in the lab manual.</div></footer>
-<div id="ovl" role="dialog" aria-modal="true" aria-label="Copy data"><div><p>Copy is blocked here. Select all and copy this text.</p><textarea id="ovl-t" readonly></textarea><div class="row" style="margin-top:8px"><button id="ovl-x">Close</button></div></div></div>
+<div id="ovl" role="dialog" aria-modal="true" aria-label="Copy data"><div><p>Copy is blocked here. Select all and copy this text.</p><textarea id="ovl-t" aria-label="Data to copy" readonly></textarea><div class="row" style="margin-top:8px"><button id="ovl-x">Close</button></div></div></div>
 
 <script>
 {

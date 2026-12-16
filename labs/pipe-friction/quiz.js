@@ -220,7 +220,7 @@ CHE.mountQuiz({
 "w": "In the transition zone turbulent puffs come and go. Each puff raises the friction loss, so the differential flickers. Average over time, and expect scatter there."
 },
 {
-"q": "Your critical Re from the intersection of the two lines is about 2 100. A classmate who increased the flow found 3 200. This is because:",
+"q": "Reducing the flow, your points leave the laminar line at about Re = 2 100. A classmate who increased the flow found laminar flow up to 3 200. This is because:",
 "o": [
 "One of you made an error",
 "Laminar flow can persist above Re 2000 on rising flow in a quiet system; the lower critical Re is found on falling flow",
@@ -228,7 +228,7 @@ CHE.mountQuiz({
 "Mercury was used"
 ],
 "a": 1,
-"w": "The upper critical Re depends on disturbances and can be much higher. The lower critical Re, about 2000, is the reliable one, which is why the procedure reduces the flow."
+"w": "The upper critical Re depends on disturbances and can be much higher. The lower critical Re, about 2000, is the reliable one, which is why the procedure reduces the flow. (The extrapolated laminar and turbulent lines cross lower, near Re = 1 200, so read the critical Re where the points leave the laminar line.)"
 },
 {
 "q": "A Part B run reads h₁ + h₂ = 300 mm of mercury. The friction head loss is:",

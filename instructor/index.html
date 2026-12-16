@@ -136,7 +136,7 @@ input[type=datetime-local]{font:inherit;font-size:13.5px;padding:5px 6px;border:
  <div class="card">
   <div class="row" style="margin-top:0;justify-content:space-between"><h2 style="margin:0">Your classes</h2><span class="note" style="margin:0">Current term: <b id="term-now">not named</b></span></div>
   <p class="note">Give each class's code to its students. They enter it once when they sign in on each device, and their submitted scores go to that class. Each class has its own pass marks, and you choose which labs it gets and when.</p>
-  <form id="nc-f" class="row"><input type="text" id="nc-name" placeholder="New class name, e.g. CHE2003 Sem 2 2026/27, Group A" style="flex:1 1 320px"><button type="submit">New class</button></form>
+  <form id="nc-f" class="row"><input type="text" id="nc-name" aria-label="New class name" placeholder="New class name, e.g. CHE2003 Sem 2 2026/27, Group A" style="flex:1 1 320px"><button type="submit">New class</button></form>
   <p class="status" id="nc-st"></p>
   <label class="check" style="margin-top:4px"><input type="checkbox" id="cl-old"><span>Show retired classes</span></label>
  </div>
@@ -144,7 +144,7 @@ input[type=datetime-local]{font:inherit;font-size:13.5px;padding:5px 6px;border:
  <div class="card">
   <h2>Student recovery codes</h2>
   <p class="note">Each student gets a recovery code the first time they sign in. With their student ID and that code they can get back their grades and progress on another device. If a student loses their code, enter their student ID to give them a new one. The old code stops working.</p>
-  <form id="rs-f" class="row"><input type="text" id="rs-id" placeholder="Student ID" autocomplete="off" style="flex:1 1 200px"><button type="submit">New recovery code</button></form>
+  <form id="rs-f" class="row"><input type="text" id="rs-id" aria-label="Student ID to reset" placeholder="Student ID" autocomplete="off" style="flex:1 1 200px"><button type="submit">New recovery code</button></form>
   <p class="status" id="rs-st"></p><div id="rs-out"></div>
  </div>
  <div class="card" data-owner hidden>
@@ -191,7 +191,7 @@ input[type=datetime-local]{font:inherit;font-size:13.5px;padding:5px 6px;border:
  <div class="card">
   <h2>Instructor codes</h2>
   <p class="note">Issue a code to each instructor who teaches a section. They log in here with it and see only their own classes and students. Copy a new code and send it privately. To see a code again later, press <b>Show code</b> and type your owner code; the Sheet keeps codes only in scrambled form.</p>
-  <form id="pi-f" class="row"><input type="text" id="pi-name" placeholder="Instructor's name" style="flex:1 1 260px"><button type="submit">Add instructor</button></form>
+  <form id="pi-f" class="row"><input type="text" id="pi-name" aria-label="Instructor's name" placeholder="Instructor's name" style="flex:1 1 260px"><button type="submit">Add instructor</button></form>
   <div id="pi-new"></div>
   <p class="status" id="pi-st"></p>
   <div class="tbl" id="pi-list"></div>
@@ -532,7 +532,7 @@ const gbName=ext=>(GB.gname&&GB.grade?GB.gname+' with virtual labs':'che2003-vir
 function dlXlsx(aoa,name,pctFrom){const ws=XLSX.utils.aoa_to_sheet(aoa);if(pctFrom!=null)for(let i=1;i<aoa.length;i++)for(let j=pctFrom;j<aoa[0].length;j++){const c=ws[XLSX.utils.encode_cell({r:i,c:j})];if(c&&c.t==='n')c.z='0.00%'}
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Grades');XLSX.writeFile(wb,name)}
 $('#gb-xlsx').onclick=()=>{const t=GB.table,n0=t[0].length-GB.ncols;dlXlsx(t.map((r,i)=>i?r.map((x,j)=>j>=n0&&x==null?'-':x):r),gbName('xlsx'),n0)};
-$('#gb-csv').onclick=()=>{const t=GB.table,n0=t[0].length-GB.ncols;const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+$('#gb-csv').onclick=()=>{const t=GB.table,n0=t[0].length-GB.ncols;const q=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v)&&!/^[+-]?\d+(\.\d+)?%?$/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  const csv=t.map((r,i)=>r.map((x,j)=>q(i&&j>=n0?pctTxt(x):x)).join(',')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=gbName('csv');a.click()};
 $('#gb-raw').onclick=()=>dlXlsx(GB.raw,'che2003-all-submissions-'+new Date().toISOString().slice(0,10)+'.xlsx');

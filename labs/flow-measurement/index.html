@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CHE2003 Labs">
-<title>Flow measurement lab</title>
+<title>Flow measuring apparatus · CHE2003</title>
 <meta name="claude:search" content="An interactive virtual laboratory for a flow measuring apparatus on a hydraulic bench, with a Venturi meter, gradual enlargement, orifice plate, 90 degree bend and rotameter. Students take a pre-lab quiz, set the supply valve, adjust the manometer air valve, read eight manometer tubes and the rotameter through a magnifier, time a weigh tank, then compute discharge coefficients, loss coefficients and a rotameter calibration and take a post-lab quiz. It looks like a deep blue lab poster with a drawn rig, manometer board and charts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
@@ -155,7 +155,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <thead><tr><th>T (°C)</th><th>ρ (kg/m³)</th><th>μ (mPa·s)</th><th>ν (10⁻⁶ m²/s)</th></tr></thead>
     <tbody id="props"></tbody>
    </table></div>
-   <p class="note">Interpolate linearly for your measured temperature. Take g = 9.81 m/s².</p>
+   <p class="note">Interpolate linearly for your measured temperature. Take g = 9.784 m/s² (the local value used in the UTech handouts).</p>
   </div>
   <div class="card soft" style="border:0">
    <h3>Treatment of results</h3>
@@ -287,7 +287,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
    <div>
     <div class="row" style="justify-content:space-between"><span class="mute">Magnifier</span><span class="note" id="magnote"></span></div>
     <div class="row" id="magbtns" style="gap:6px;margin:6px 0"></div>
-    <svg id="mag" viewBox="0 0 260 330" aria-label="Magnified scale"></svg>
+    <svg id="mag" viewBox="0 0 260 330" role="img" aria-label="Magnified scale"></svg>
    </div>
    <div>
     <div class="row" style="justify-content:space-between"><span class="mute">Weigh tank</span><span class="note" id="beamnote"></span></div>
@@ -354,7 +354,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 <script>
 {
 const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
-const g=9.81,area=d=>Math.PI*d*d/4;
+const g=9.784,area=d=>Math.PI*d*d/4;
 const D1=0.0254,DT=0.0159,D2=0.0508,DO=0.0222,D3=0.0381;
 const A1=area(D1),AT=area(DT),A2=area(D2),AO=area(DO),A3=area(D3),BV=DT/D1,BO=DO/D2,QMAX=0.45e-3,TARE=2.0,TANKMAX=90;
 const TX=[80,142,204,266,328,390,452,514],H2Y=h=>392-h*0.92,R2Y=r=>425-r;
