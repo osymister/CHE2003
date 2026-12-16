@@ -338,9 +338,9 @@ function classCard(c){const s=Object.assign(defSettings(),c.settings||{}),qm=Obj
    <label class="f" for="rall-${E(c.code)}">Instructions for every lab</label>
    <textarea id="rall-${E(c.code)}" data-rall rows="4" maxlength="2000" placeholder="${E(REPORT_DEFAULT)}">${E(R.all||'')}</textarea>
    <label class="f" for="rrub-${E(c.code)}">Marking rubric for every lab</label>
-   <p class="note" style="margin-top:0">One criterion per line: <code>Criterion | marks | what is assessed</code>. It starts from the syllabus performance criteria; change the marks or wording to suit. Students see it as a table with the total. Leave the marks out (<code>Criterion | what is assessed</code>) to show criteria only.</p>
+   <p class="note" style="margin-top:0">One criterion per line: <code>Criterion | marks | what is assessed</code>. It starts from the standard report rubric (title page to references, 100 marks); change the marks or wording to suit. Students see it as a table with the total. Leave the marks out (<code>Criterion | what is assessed</code>) to show criteria only.</p>
    <textarea id="rrub-${E(c.code)}" data-rrub rows="6" maxlength="3000">${E(R.rubric||CHE.DEFAULT_RUBRIC)}</textarea>
-   <div class="row" style="margin-top:6px"><button type="button" class="sec small" data-rdef>Reset to the syllabus criteria</button></div>
+   <div class="row" style="margin-top:6px"><button type="button" class="sec small" data-rdef>Reset to the standard rubric</button></div>
    <div class="tbl"><table class="rtab"><thead><tr><th>Lab</th><th>Extra instructions for this lab (optional)</th><th>Due (optional)</th></tr></thead><tbody>${rrows}</tbody></table></div>
   </details>
   <div class="row"><button data-save>Save class</button><span class="status" data-st style="margin:0"></span></div></div>`}

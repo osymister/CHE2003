@@ -832,7 +832,7 @@
      function returning its recorded data as CSV text, or as [{title, csv}] sections. */
   const DEFAULT_REPORT = 'Write a lab report on this exercise using your own data from this lab. Follow the report format your instructor gives you, and hand it in on Moodle within one week of doing the lab.';
   /* rubric text: one criterion per line, "Criterion | marks | what is assessed". Default: the syllabus performance criteria. */
-  const DEFAULT_RUBRIC = 'Manipulation | 20 | Proper use of laboratory equipment\nOrganisation | 20 | Presentation of the laboratory report\nObservation | 20 | Accurate report of observations and collection of data\nInterpretation | 20 | Predictions and conclusions drawn from the data collected\nAttitude | 20 | Enthusiasm and perseverance, teamwork';
+  const DEFAULT_RUBRIC = 'Title page | 5 | With name, ID# and the title\nObjective | 5 | The objective of the experiment\nTheory | 5 | The background or theory of the topic\nExperimental technique | 5 | The method or experimental technique, written in paragraph form\nResults | 15 | Including graphs and tables\nSample calculations | 15 | \nAnalysis or discussion | 40 | \nConclusions | 5 | \nReferences | 5 | ';
   const parseRubric = t => String(t || '').split(/\n/).map(l => l.trim()).filter(Boolean).map(l => {
     const p = l.split('|').map(x => x.trim()), m = p.length > 1 ? parseFloat(p[1]) : NaN;
     return isFinite(m) ? { c: p[0], m, d: p.slice(2).join(' | ') } : { c: p[0], m: null, d: p.slice(1).join(' | ') };
